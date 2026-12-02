@@ -1,0 +1,4 @@
+[submodule "beanification"]
+	path = beanification
+	url = https://github.com/a6tumn/beanification-fabric-connector.git
+	branch = fabric

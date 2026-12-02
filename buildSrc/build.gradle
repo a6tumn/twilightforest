@@ -1,0 +1,55 @@
+plugins {
+	id 'java-gradle-plugin'
+	id 'groovy'
+}
+
+java {
+	toolchain {
+		languageVersion.set(JavaLanguageVersion.of(25))
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs.addAll([
+		"-Xlint:all,-classfile,-processing,-deprecation,-this-escape",
+		"-Werror",
+		"-Xmaxerrs", "1000000",
+		"-Xmaxwarns", "1000000"
+	])
+	options.encoding = 'UTF-8'
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		name = 'Fabric'
+		url = 'https://maven.fabricmc.net/'
+	}
+	gradlePluginPortal()
+}
+
+dependencies {
+	implementation gradleApi()
+	implementation localGroovy()
+	implementation "net.fabricmc:fabric-loom:${project.loom_version}"
+	implementation "org.ow2.asm:asm-tree:${project.asm_version}"
+}
+
+gradlePlugin {
+	plugins {
+		beanification {
+			id = 'beanification'
+			implementationClass = 'beanification.BeanificationPlugin'
+		}
+	}
+}
+
+tasks.register('agentJar', Jar) {
+	archiveClassifier.set('agent')
+	from sourceSets.main.output
+	manifest {
+		attributes(
+			'Premain-Class': 'beanification.asm.ConfigurableHotswapAgent'
+		)
+	}
+}
