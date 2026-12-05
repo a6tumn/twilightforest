@@ -1,11 +1,10 @@
 package twilightforest.init;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import twilightforest.TwilightForestMod;
+import tamaized.beanification.Autowired;
+import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.feature.*;
 import twilightforest.world.components.feature.config.*;
 import twilightforest.world.components.feature.templates.*;
@@ -16,45 +15,46 @@ import twilightforest.world.components.feature.trollcave.TrollHugeRedMushroomFea
 
 public class TFFeatureTypes {
 
-	public static final DeferredRegister<MapCodec<? extends Feature>> FEATURES = DeferredRegister.create(Registries.FEATURE_TYPE, TwilightForestMod.ID);
+	@Autowired
+	private static RegistryUtil registryUtil;
 
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<TFSmallLakeFeature>> SMALL_LAKE = FEATURES.register("small_lake", () -> TFSmallLakeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BigMushgloomFeature>> BIG_MUSHGLOOM = FEATURES.register("big_mushgloom", () -> BigMushgloomFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BrownCanopyMushroomFeature>> CANOPY_BROWN_MUSHROOM = FEATURES.register("canopy_brown_mushroom", () -> BrownCanopyMushroomFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<RedCanopyMushroomFeature>> CANOPY_RED_MUSHROOM = FEATURES.register("canopy_red_mushroom", () -> RedCanopyMushroomFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<MegaOakTreeFeature>> MEGA_OAK = FEATURES.register("mega_oak", () -> MegaOakTreeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<MegaCanopyTreeFeature>> MEGA_CANOPY = FEATURES.register("mega_canopy", () -> MegaCanopyTreeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BlockSpikeFeature>> CAVE_STALACTITE = FEATURES.register("block_spike", () -> BlockSpikeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<DarkCanopyTreeFeature>> DARK_CANOPY_TREE = FEATURES.register("dark_canopy_tree", () -> DarkCanopyTreeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<DruidHutFeature>> DRUID_HUT = FEATURES.register("druid_hut", () -> DruidHutFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FallenHollowLogFeature>> FALLEN_HOLLOW_LOG = FEATURES.register("fallen_hollow_log", () -> FallenHollowLogFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FallenLeavesFeature>> FALLEN_LEAVES = FEATURES.register("fallen_leaves", () -> FallenLeavesFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<SmallFallenLogFeature>> FALLEN_SMALL_LOG = FEATURES.register("fallen_small_log", () -> SmallFallenLogFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FireJetFeature>> FIRE_JET = FEATURES.register("fire_jet", () -> FireJetFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FoundationFeature>> FOUNDATION = FEATURES.register("foundation", () -> FoundationFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<GraveyardFeature>> GRAVEYARD = FEATURES.register("graveyard", () -> GraveyardFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<GroveRuinsFeature>> GROVE_RUINS = FEATURES.register("grove_ruins", () -> GroveRuinsFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<HollowStumpFeature>> HOLLOW_STUMP = FEATURES.register("hollow_stump", () -> HollowStumpFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<HugeLilypadFeature>> HUGE_LILY_PAD = FEATURES.register("huge_lily_pad", () -> HugeLilypadFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<HugeWaterLilyFeature>> HUGE_WATER_LILY = FEATURES.register("huge_water_lily", () -> HugeWaterLilyFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<LampostFeature>> LAMPPOSTS = FEATURES.register("lampposts", () -> LampostFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<LargeWinterTreeFeature>> LARGE_WINTER_TREE = FEATURES.register("large_winter_tree", () -> LargeWinterTreeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<MiningTreeFeature>> MINERS_TREE = FEATURES.register("miners_tree", () -> MiningTreeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<MonolithFeature>> MONOLITH = FEATURES.register("monolith", () -> MonolithFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<CheckAbovePatchFeature>> MYCELIUM_BLOB = FEATURES.register("mycelium_blob", () -> CheckAbovePatchFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BerryBushFeature>> BERRY_BUSH = FEATURES.register("berry_bush", () -> BerryBushFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<UndergroundPlantFeature>> UNDERGROUND_PLANTS = FEATURES.register("underground_plants", () -> UndergroundPlantFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<TrollBigMushgloomFeature>> TROLL_BIG_MUSHGLOOM = FEATURES.register("troll_cave_big_mushgloom", () -> TrollBigMushgloomFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<TrollHugeRedMushroomFeature>> TROLL_HUGE_RED_MUSHROOM = FEATURES.register("troll_cave_huge_red_mushroom", () -> TrollHugeRedMushroomFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<TrollHugeBrownMushroomFeature>> TROLL_HUGE_BROWN_MUSHROOM = FEATURES.register("troll_cave_huge_brown_mushroom", () -> TrollHugeBrownMushroomFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<StoneCircleFeature>> STONE_CIRCLE = FEATURES.register("stone_circle", () -> StoneCircleFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<ThornFeature>> THORNS = FEATURES.register("thorns", () -> ThornFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<TimeTreeFeature>> TREE_OF_TIME = FEATURES.register("tree_of_time", () -> TimeTreeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WebFeature>> WEBS = FEATURES.register("webs", () -> WebFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<SimpleWellFeature>> SIMPLE_WELL = FEATURES.register("simple_well", () -> SimpleWellFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FancyWellFeature>> FANCY_WELL = FEATURES.register("fancy_well", () -> FancyWellFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WoodRootFeature>> WOOD_ROOTS = FEATURES.register("wood_roots", () -> WoodRootFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<SnowUnderTreeFeature>> SNOW_UNDER_TREES = FEATURES.register("snow_under_trees", () -> SnowUnderTreeFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<EnchantedForestVinesFeature>> ENCHANTED_FOREST_VINES = FEATURES.register("enchanted_forest_vines", () -> EnchantedForestVinesFeature.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WeightedListFeature>> WEIGHTED_LIST_SELECTOR = FEATURES.register("weighted_list", () -> WeightedListFeature.MAP_CODEC); // TODO: Perhaps we should use WeightedRandomSelectorFeature instead?
+	public static final Holder<MapCodec<? extends Feature>> SMALL_LAKE = registryUtil.registerFeatureType("small_lake", TFSmallLakeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> BIG_MUSHGLOOM = registryUtil.registerFeatureType("big_mushgloom", BigMushgloomFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> CANOPY_BROWN_MUSHROOM = registryUtil.registerFeatureType("canopy_brown_mushroom", BrownCanopyMushroomFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> CANOPY_RED_MUSHROOM = registryUtil.registerFeatureType("canopy_red_mushroom", RedCanopyMushroomFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> MEGA_OAK = registryUtil.registerFeatureType("mega_oak", MegaOakTreeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> MEGA_CANOPY = registryUtil.registerFeatureType("mega_canopy", MegaCanopyTreeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> CAVE_STALACTITE = registryUtil.registerFeatureType("block_spike", BlockSpikeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> DARK_CANOPY_TREE = registryUtil.registerFeatureType("dark_canopy_tree", DarkCanopyTreeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> DRUID_HUT = registryUtil.registerFeatureType("druid_hut", DruidHutFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> FALLEN_HOLLOW_LOG = registryUtil.registerFeatureType("fallen_hollow_log", FallenHollowLogFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> FALLEN_LEAVES = registryUtil.registerFeatureType("fallen_leaves", FallenLeavesFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> FALLEN_SMALL_LOG = registryUtil.registerFeatureType("fallen_small_log", SmallFallenLogFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> FIRE_JET = registryUtil.registerFeatureType("fire_jet", FireJetFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> FOUNDATION = registryUtil.registerFeatureType("foundation", FoundationFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> GRAVEYARD = registryUtil.registerFeatureType("graveyard", GraveyardFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> GROVE_RUINS = registryUtil.registerFeatureType("grove_ruins", GroveRuinsFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> HOLLOW_STUMP = registryUtil.registerFeatureType("hollow_stump", HollowStumpFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> HUGE_LILY_PAD = registryUtil.registerFeatureType("huge_lily_pad", HugeLilypadFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> HUGE_WATER_LILY = registryUtil.registerFeatureType("huge_water_lily", HugeWaterLilyFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> LAMPPOSTS = registryUtil.registerFeatureType("lampposts", LampostFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> LARGE_WINTER_TREE = registryUtil.registerFeatureType("large_winter_tree", LargeWinterTreeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> MINERS_TREE = registryUtil.registerFeatureType("miners_tree", MiningTreeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> MONOLITH = registryUtil.registerFeatureType("monolith", MonolithFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> MYCELIUM_BLOB = registryUtil.registerFeatureType("mycelium_blob", CheckAbovePatchFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> BERRY_BUSH = registryUtil.registerFeatureType("berry_bush", BerryBushFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> UNDERGROUND_PLANTS = registryUtil.registerFeatureType("underground_plants", UndergroundPlantFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> TROLL_BIG_MUSHGLOOM = registryUtil.registerFeatureType("troll_cave_big_mushgloom", TrollBigMushgloomFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> TROLL_HUGE_RED_MUSHROOM = registryUtil.registerFeatureType("troll_cave_huge_red_mushroom", TrollHugeRedMushroomFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> TROLL_HUGE_BROWN_MUSHROOM = registryUtil.registerFeatureType("troll_cave_huge_brown_mushroom", TrollHugeBrownMushroomFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> STONE_CIRCLE = registryUtil.registerFeatureType("stone_circle", StoneCircleFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> THORNS = registryUtil.registerFeatureType("thorns", ThornFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> TREE_OF_TIME = registryUtil.registerFeatureType("tree_of_time", TimeTreeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> WEBS = registryUtil.registerFeatureType("webs", WebFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> SIMPLE_WELL = registryUtil.registerFeatureType("simple_well", SimpleWellFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> FANCY_WELL = registryUtil.registerFeatureType("fancy_well", FancyWellFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> WOOD_ROOTS = registryUtil.registerFeatureType("wood_roots", WoodRootFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> SNOW_UNDER_TREES = registryUtil.registerFeatureType("snow_under_trees", SnowUnderTreeFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> ENCHANTED_FOREST_VINES = registryUtil.registerFeatureType("enchanted_forest_vines", EnchantedForestVinesFeature.MAP_CODEC);
+	public static final Holder<MapCodec<? extends Feature>> WEIGHTED_LIST_SELECTOR = registryUtil.registerFeatureType("weighted_list", WeightedListFeature.MAP_CODEC); // TODO: Perhaps we should use WeightedRandomSelectorFeature instead?
 }
