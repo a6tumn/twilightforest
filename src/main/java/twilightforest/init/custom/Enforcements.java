@@ -1,12 +1,11 @@
 package twilightforest.init.custom;
 
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import tamaized.beanification.Autowired;
+import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.init.TFDamageTypes;
 import twilightforest.init.TFMobEffects;
 import twilightforest.init.TFSounds;
@@ -14,15 +13,16 @@ import twilightforest.util.Enforcement;
 
 public class Enforcements {
 
-	public static final DeferredRegister<Enforcement> ENFORCEMENTS = DeferredRegister.create(TFRegistries.Keys.ENFORCEMENT, TwilightForestMod.ID);
+	@Autowired
+	private static RegistryUtil registryUtil;
 
-	public static final DeferredHolder<Enforcement, Enforcement> DARKNESS = ENFORCEMENTS.register("darkness", () -> new Enforcement((player, level, restriction) -> {
+	public static final Holder<Enforcement> DARKNESS = registryUtil.registerEnforcement("darkness", new Enforcement((player, level, restriction) -> {
 		if (player.tickCount % 60 == 0 && level.tickRateManager().runsNormally()) {
 			player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 200, (int) restriction.multiplier(), false, true));
 		}
 	}));
 
-	public static final DeferredHolder<Enforcement, Enforcement> HUNGER = ENFORCEMENTS.register("hunger", () -> new Enforcement((player, level, restriction) -> {
+	public static final Holder<Enforcement> HUNGER = registryUtil.registerEnforcement("hunger", new Enforcement((player, level, restriction) -> {
 		if (player.tickCount % 60 == 0 && level.tickRateManager().runsNormally()) {
 			MobEffectInstance currentHunger = player.getEffect(MobEffects.HUNGER);
 			int hungerLevel = currentHunger != null ? currentHunger.getAmplifier() + (int) restriction.multiplier() : (int) restriction.multiplier();
@@ -30,19 +30,19 @@ public class Enforcements {
 		}
 	}));
 
-	public static final DeferredHolder<Enforcement, Enforcement> FIRE = ENFORCEMENTS.register("fire", () -> new Enforcement((player, level, restriction) -> {
+	public static final Holder<Enforcement> FIRE = registryUtil.registerEnforcement("fire", new Enforcement((player, level, restriction) -> {
 		if (player.tickCount % 60 == 0 && level.tickRateManager().runsNormally()) {
 			player.igniteForSeconds((int) restriction.multiplier());
 		}
 	}));
 
-	public static final DeferredHolder<Enforcement, Enforcement> FROST = ENFORCEMENTS.register("frost", () -> new Enforcement((player, level, restriction) -> {
+	public static final Holder<Enforcement> FROST = registryUtil.registerEnforcement("frost", new Enforcement((player, level, restriction) -> {
 		if (player.tickCount % 60 == 0 && level.tickRateManager().runsNormally()) {
 			player.addEffect(new MobEffectInstance(TFMobEffects.FROSTY, 100, (int) restriction.multiplier(), false, true));
 		}
 	}));
 
-	public static final DeferredHolder<Enforcement, Enforcement> ACID_RAIN = ENFORCEMENTS.register("acid_rain", () -> new Enforcement((player, level, restriction) -> {
+	public static final Holder<Enforcement> ACID_RAIN = registryUtil.registerEnforcement("acid_rain", new Enforcement((player, level, restriction) -> {
 		if (player.tickCount % 5 == 0 && level.tickRateManager().runsNormally()) {
 			if (player.hurtServer(level, TFDamageTypes.getDamageSource(level, TFDamageTypes.ACID_RAIN), restriction.multiplier())) {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), TFSounds.ACID_RAIN_BURNS.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
