@@ -1,6 +1,7 @@
 package twilightforest.fabric.util;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -102,7 +103,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<CriterionTrigger<?>> registerCriterionTrigger(String name, CriterionTrigger<?> value) {
+	public <T extends CriterionTriggerInstance, C extends CriterionTrigger<T>> Holder<C> registerCriterionTrigger(String name, C value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.TRIGGER_TYPES,
 			TwilightForestMod.prefix(name),

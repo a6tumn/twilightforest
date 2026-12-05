@@ -1,5 +1,8 @@
 package twilightforest.action;
 
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -16,10 +19,6 @@ import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Component;
 import twilightforest.block.LightableBlock;
@@ -36,7 +35,7 @@ public class PeacockFeatherFanAction {
 	}
 
 	public int fan(ServerLevel level, Vec3 origin, Vec3 direction, ItemStack stack) {
-		return fan(level, origin, direction, FakePlayerFactory.getMinecraft(level), null, stack);
+		return fan(level, origin, direction, FakePlayer.get(level), null, stack);
 	}
 
 	public void spawnParticles(Level level, Vec3 origin, Vec3 direction) {
@@ -59,13 +58,13 @@ public class PeacockFeatherFanAction {
 						direction.z()
 					);
 				}
-				PacketDistributor.sendToPlayer(serverplayer, packet);
+				ServerPlayNetworking.send(serverplayer, packet);
 			}
 		}
 	}
 
 	public void playWhoosh(Level level, BlockPos pos, SoundSource soundSource) {
-		level.playSound(null, pos, TFSounds.FAN_WHOOSH.get(), soundSource, 1.0F + level.getRandom().nextFloat(), level.getRandom().nextFloat() * 0.7F + 0.3F);
+		level.playSound(null, pos, TFSounds.FAN_WHOOSH.value(), soundSource, 1.0F + level.getRandom().nextFloat(), level.getRandom().nextFloat() * 0.7F + 0.3F);
 	}
 
 	private AABB getEffectAABB(Vec3 origin, Vec3 direction) {
@@ -93,7 +92,7 @@ public class PeacockFeatherFanAction {
 			}
 
 			if (entity instanceof ServerPlayer pushedPlayer && pushedPlayer != user && !pushedPlayer.isShiftKeyDown()) {
-				PacketDistributor.sendToPlayer(pushedPlayer, new MovePlayerPacket(moveVec.x(), moveVec.y(), moveVec.z()));
+				ServerPlayNetworking.send(pushedPlayer, new MovePlayerPacket(moveVec.x(), moveVec.y(), moveVec.z()));
 				if (user != null)
 					user.getCooldowns().addCooldown(stack, 40);
 				fannedEntities += 2;
@@ -116,7 +115,7 @@ public class PeacockFeatherFanAction {
 		BlockState state = level.getBlockState(pos);
 		if (state.getBlock() instanceof FlowerBlock) {
 			if (level.getRandom().nextInt(3) == 0) {
-				if (!NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, breaker)).isCanceled()) {
+				if (PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, breaker, pos, state, null)) {
 					level.destroyBlock(pos, true);
 					cost++;
 				}
