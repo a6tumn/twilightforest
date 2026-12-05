@@ -1,10 +1,11 @@
 import com.github.jengelman.gradle.plugins.shadow.relocation.SimpleRelocator
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
-import net.neoforged.moddevgradle.internal.RunGameTask
+import net.fabricmc.loom.task.FabricModJsonV1Task
 
 buildscript {
 	repositories {
+		mavenLocal()
 		maven {
 			name 'Beanification'
 			url 'https://maven.tamaized.com/releases/'
@@ -14,7 +15,7 @@ buildscript {
 		}
 	}
 	dependencies {
-		classpath "tamaized:beanification-fml-connector:${beanification_version}:gradle"
+		classpath "tamaized:beanification-fabric-connector:${beanification_version}:gradle"
 	}
 }
 
@@ -23,8 +24,8 @@ plugins {
 	id 'eclipse'
 	id 'idea'
 	id 'maven-publish'
-	// Version List: https://projects.neoforged.net/neoforged/ModDevGradle
-	id 'net.neoforged.moddev' version "${mdg_version}"
+	// Version List: https://fabricmc.net/develop/
+	id 'net.fabricmc.fabric-loom' version "${fabric_loom_version}"
 	id "com.dorongold.task-tree" version "4.0.1"
 	id 'com.gradleup.shadow' version "${shadowjar_version}"
 }
@@ -37,11 +38,11 @@ repositories {
 
 dependencies { // Forces intellij to grab sources for the gradle build script
 	compileOnly "com.gradleup.shadow:shadow-gradle-plugin:${shadowjar_version}"
-	compileOnly "net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:${mdg_version}"
+	compileOnly "net.fabricmc:fabric-loom:${project.fabric_loom_version}"
 }
 
 wrapper {
-	gradleVersion = '9.1.0'
+	gradleVersion = '9.9.2'
 	distributionType = Wrapper.DistributionType.ALL
 }
 
@@ -52,7 +53,6 @@ configurations {
 shadowJar {
 	mustRunAfter jar
 	archiveClassifier.set('universal')
-	from tasks.named('jarJar')
 	configurations = [project.configurations.shade]
 	relocate(new SimpleRelocator('tamaized', 'twilightforest')) {
 		exclude 'twilightforest.**'
@@ -106,74 +106,41 @@ base {
 	archivesName = "${project.mod_id}-${project.minecraft_version}"
 }
 
-subprojects {
-	version = project(":").version
-}
-
-sourceSets {
-	data {
-		compileClasspath += main.compileClasspath + main.output
-
-		java {
-			srcDirs = ['src/main/java', 'src/data/java']
-		}
-		resources {
-			srcDirs = ['src/main/resources']
-		}
+fabricApi {
+	configureDataGeneration {
+		outputDirectory = file("src/generated/resources")
+		createSourceSet = true
+		modId = "${mod_id}-data"
+		strictValidation = true
 	}
 }
 
-configurations {
-	dataImplementation.extendsFrom implementation
-}
-
-neoForge {
-	// we need the subprojects to evaluate first so that the sourceSets are properly constructed
-	evaluationDependsOnChildren()
-
+loom {
 	def mod_id = project.mod_id
-	version = project.neoforge_version
+	version = project.fabric_loader_version
 
-	validateAccessTransformers = true
-
-	addModdingDependenciesTo sourceSets.data
+	accessWidenerPath = file("src/main/resources/twilightforest.ct")
 
 	mods {
 		"${mod_id}" {
 			it.sourceSet this.sourceSets.main
+			configuration configurations.shade
 		}
 
 		"${mod_id}-data" {
 			it.sourceSet this.sourceSets.main
-			it.sourceSet this.sourceSets.data
+			it.sourceSet this.sourceSets.datagen
 		}
-
-		'asm' {
-			it.sourceSet project(":asm").sourceSets.main
-		}
-	}
-
-	def mainMod = mods."${project.mod_id}"
-	def dataMod = mods."${project.mod_id}-data"
-	def asmMod = mods."asm"
-
-	unitTest {
-		enable()
-		testedMod = mainMod
-		loadedMods = [mainMod]
 	}
 
 	runs {
 		configureEach {
-			gameDirectory = project.file('run')
-			systemProperty 'forge.logging.console.level', 'debug'
-			logLevel = org.slf4j.event.Level.DEBUG
-			loadedMods = [mainMod, asmMod]
+			runDirectory = project.file("run")
+			systemProperties.put("fabric.log.level", "debug")
 		}
 
 		client {
 			client()
-			systemProperty 'forge.enabledGameTestNamespaces', mod_id
 			programArguments.addAll(
 				'--username', secrets.getProperty("username") ?: 'Dev',
 				'--accessToken', '0',
@@ -183,28 +150,8 @@ neoForge {
 
 		server {
 			server()
-			systemProperty 'forge.enabledGameTestNamespaces', mod_id
-			programArgument '--nogui'
+			programArguments.add('--nogui')
 		}
-
-		clientData {
-			clientData()
-			gameDirectory = project.file('run-data')
-			programArguments.addAll(
-				'--mod', mod_id,
-				'--all',
-				'--output', file('src/generated/resources/').getAbsolutePath(),
-				'--existing', file('src/main/resources/').getAbsolutePath()
-			)
-			sourceSet = this.sourceSets.data
-			loadedMods = [dataMod, asmMod]
-		}
-	}
-}
-
-afterEvaluate { // DO NOT ASK... it fixes the runClient and family tasks :harold:
-	tasks.withType(RunGameTask).configureEach {
-		classpathProvider.setFrom(classpathProvider.files.stream().filter(f -> !f.toString().contains('/asm/build/')).toList())
 	}
 }
 
@@ -226,24 +173,6 @@ repositories {
 		url 'https://maven.blamejared.com/'
 	}
 	maven {
-		name = "Curios" // Curios
-		url = uri("https://maven.theillusivec4.top/")
-	}
-	maven {
-		name 'Shedaniel\'s Maven' //REI
-		url "https://maven.shedaniel.me"
-	}
-	maven {
-		name = "TerraformersMC" //EMI
-		url = "https://maven.terraformersmc.com/"
-	}
-	maven { // TOP
-		url "https://maven.k-4u.nl"
-	}
-	maven { //CS
-		url "https://nexus.resourcefulbees.com/repository/maven-public/"
-	}
-	maven {
 		name 'Curseforge Maven' // Jade
 		url "https://www.cursemaven.com"
 		content {
@@ -253,63 +182,19 @@ repositories {
 }
 
 dependencies {
-	jarJar implementation(project(":asm"))
-
-	def beanification = "tamaized:beanification-fml-connector:${project.beanification_version}"
+	// Beanification
+	def beanification = "tamaized:beanification-fabric-connector:${project.beanification_version}"
 	implementation beanification
 	shade beanification
-	testImplementation "${beanification}:tests"
-	testCompileOnly "${beanification}:test-sources"
 
-	//make sure to only pick one of these when testing (switch others to compileOnly)
-	implementation "mezz.jei:jei-${project.base_minecraft_version}-neoforge:${project.jei_version}"
-//	compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${project.rei_version}"
-//	compileOnly "dev.emi:emi-neoforge:${project.emi_version}+${project.base_minecraft_version}"
+	// Minecraft & Fabric
+	minecraft "com.mojang:minecraft:${project.base_minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// theillusivec4
-	implementation "top.theillusivec4.curios:curios-neoforge:${project.curios_version}+${project.base_minecraft_version}"
-
-	//curse maven
-	implementation "curse.maven:jade-324717:9042207"
-//	implementation "curse.maven:cosmetic-armor-reworked-237307:5961480"
-//	runtimeOnly "curse.maven:jeed-532286:5483315"
-//	runtimeOnly "curse.maven:museum-curator-859070:4629894"
-//	if (project.enable_tips_mod == 'true') {
-//		runtimeOnly "curse.maven:tips-306549:5844057"
-//		runtimeOnly "curse.maven:bookshelf-228525:6098975"
-//		runtimeOnly "curse.maven:prickle-1023259:5836410"
-//	}
-//	runtimeOnly "curse.maven:suggestion-provider-fix-469647:5598604"
-
-//	compileOnly "mcjty.theoneprobe:theoneprobe:${project.top_version}"
-
-	//mods we dont have compat with but are nice to have
-//	runtimeOnly "com.telepathicgrunt:CommandStructures-Neoforge:4.4.3+1.21.4"
-//	runtimeOnly "curse.maven:world-edit-225608:8037379"
-
-	testImplementation "net.neoforged:testframework:${project.neoforge_version}"
-	testImplementation "org.junit.jupiter:junit-jupiter:6.0.1"
-	testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:6.0.1"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher:6.0.1"
-	testImplementation "org.mockito:mockito-junit-jupiter:5.21.0"
-}
-
-configurations.testImplementation {
-	exclude group: 'twilightforest', module: 'asm'
-}
-
-test {
-	useJUnitPlatform()
-	testLogging {
-		events "failed"
-
-		showExceptions true
-		exceptionFormat "full"
-		showCauses true
-		showStackTraces true
-
-		showStandardStreams = false
-	}
+	// Compatibility
+	implementation "mezz.jei:jei-${project.base_minecraft_version}-fabric:${project.jei_version}"
+	implementation "curse.maven:jade-324717:9042194"
 }
 
 sourceSets.main.resources {
@@ -318,14 +203,6 @@ sourceSets.main.resources {
 }
 
 processResources {
-	def ver = project.version
-	filesMatching("META-INF/neoforge.mods.toml") {
-		expand([
-			'file': [
-				'jarVersion': ver
-			]
-		])
-	}
 	def lazyTree = providers.provider {
 		fileTree(dir: getOutputs().getFiles().getAsPath(), includes: ["**/*.json", "**/*.mcmeta"])
 	}
@@ -384,7 +261,7 @@ publishing {
 
 				def deps = depsProvider.get()
 
-				addDep('tamaized', 'beanification-fml-connector', deps.beanification_version)
+				addDep('tamaized', 'beanification-fabric-connector', deps.beanification_version)
 			}
 		}
 	}
@@ -396,6 +273,48 @@ publishing {
 				password mavenToken
 			}
 		}
+	}
+}
+
+tasks.register("generateModJson", FabricModJsonV1Task) {
+	outputFile = file("fabric.mod.json")
+	json {
+		modId = "twilightforest"
+		version = "${project.version}"
+		name = "The Twilight Forest"
+		description = "An enchanted forest dimension."
+		author("Benimatic")
+		author("AtomicBlom")
+		author("Drullkus")
+		author("Killer_Demon")
+		author("quadraxis")
+		author("Tamaized")
+		author("williewillus")
+		author("Andromander")
+		author("GizmoTheMoonPig")
+		author("jodlodi")
+		author("SleepyHorse")
+		contactInformation = [
+			homepage: "https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest",
+			sources : "https://github.com/TeamTwilight/twilightforest-fabric",
+			issues  : "https://github.com/TeamTwilight/twilightforest-fabric/issues"
+		]
+		licenses = ["GNU LESSER GENERAL PUBLIC LICENSE Version 2.1"]
+		icon("twilightforest_icon.png")
+		environment = "*"
+		entrypoint("main", "twilightforest.TFCommon")
+		entrypoint("client", "twilightforest.TFClient")
+		entrypoint("fabric-datagen", "twilightforest.datagen.TFData")
+		accessWidener = "twilightforest.ct"
+		mixin("twilightforest.mixins.json")
+		depends("fabricloader", ">=${project.fabric_loader_version}")
+		depends("minecraft", "~${project.base_minecraft_version}")
+		depends("java", ">=${java.toolchain.languageVersion.get().asInt()}")
+		depends("fabric-api", ">=${project.fabric_api_version}")
+		suggests("forgeconfigapiport", "*")
+		suggests("modmenu", "*")
+		suggests("jei", "*")
+		suggests("jade", "*")
 	}
 }
 
@@ -419,7 +338,7 @@ tasks.register('dataJar', Jar) {
 }
 
 tasks.register('dataSourceJar', Jar) {
-	from sourceSets.data.allSource
+	from sourceSets.datagen.allSource
 	archiveClassifier = 'data-sources'
 }
 
