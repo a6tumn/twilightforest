@@ -1,0 +1,15 @@
+{
+  "package": "twilightforest.fabric.mixin",
+  "mixins": [],
+  "client": [],
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "required": true,
+  "verbose": true,
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

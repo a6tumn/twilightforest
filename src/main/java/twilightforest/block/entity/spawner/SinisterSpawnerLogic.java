@@ -26,12 +26,13 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TwilightForestMod;
+import twilightforest.fabric.interfaces.OwnedSpawner;
 import twilightforest.init.TFBlocks;
 import twilightforest.util.BoundingBoxUtils;
 
 import java.util.*;
 
-public abstract class SinisterSpawnerLogic extends BaseSpawner {
+public abstract class SinisterSpawnerLogic extends BaseSpawner implements OwnedSpawner {
 	private static final Codec<List<ParticleOptions>> PARTICLES_CODEC = ParticleTypes.CODEC.listOf();
 
 	private BlockPos.@Nullable MutableBlockPos checkPos = null;

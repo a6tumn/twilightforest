@@ -25,18 +25,17 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.extensions.IOwnedSpawner;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TwilightForestMod;
 import twilightforest.block.ChiseledCanopyShelfBlock;
+import twilightforest.fabric.interfaces.OwnedSpawner;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class BookshelfSpawner implements IOwnedSpawner {
+public abstract class BookshelfSpawner implements OwnedSpawner {
 	public static final List<Pair<Integer, BooleanProperty>> SLOT_PROPERTIES_AND_INDEXES = List.of(
 		Pair.of(0, BlockStateProperties.SLOT_0_OCCUPIED),
 		Pair.of(1, BlockStateProperties.SLOT_1_OCCUPIED),
@@ -241,9 +240,8 @@ public abstract class BookshelfSpawner implements IOwnedSpawner {
 
 				entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), random.nextFloat() * 360.0F, 0.0F);
 				if (entity instanceof Mob mob) {
-					boolean hasNoConfiguration = data.getEntityToSpawn().size() == 1 && data.getEntityToSpawn().getString("id").isPresent();
-					EventHooks.finalizeMobSpawnSpawner(mob, level, level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null, this, hasNoConfiguration);
-
+					if(data.getEntityToSpawn().size() == 1 && data.getEntityToSpawn().getString("id").isPresent())
+						mob.finalizeSpawn(level, level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
 					data.getEquipment().ifPresent(mob::equip);
 				}
 

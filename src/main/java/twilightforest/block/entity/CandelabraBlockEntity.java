@@ -28,7 +28,7 @@ public class CandelabraBlockEntity extends BlockEntity {
 	private CandelabraData data;
 
 	public CandelabraBlockEntity(BlockPos pos, BlockState state) {
-		super(TFBlockEntities.CANDELABRA.get(), pos, state);
+		super(TFBlockEntities.CANDELABRA.value(), pos, state);
 		this.data = CandelabraData.EMPTY;
 	}
 
@@ -93,13 +93,13 @@ public class CandelabraBlockEntity extends BlockEntity {
 	@Override
 	protected void collectImplicitComponents(DataComponentMap.Builder components) {
 		super.collectImplicitComponents(components);
-		components.set(TFDataComponents.CANDELABRA_DATA, this.data);
+		components.set(TFDataComponents.CANDELABRA_DATA.value(), this.data);
 	}
 
 	@Override
 	protected void applyImplicitComponents(DataComponentGetter components) {
 		super.applyImplicitComponents(components);
-		this.data = components.getOrDefault(TFDataComponents.CANDELABRA_DATA, CandelabraData.EMPTY);
+		this.data = components.getOrDefault(TFDataComponents.CANDELABRA_DATA.value(), CandelabraData.EMPTY);
 	}
 
 	@Override

@@ -1,14 +1,18 @@
 package twilightforest.block.entity;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.ChunkPos;
@@ -21,12 +25,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import twilightforest.init.TFBlockEntities;
 import twilightforest.network.SetMasonJarItemPacket;
 
@@ -36,37 +34,39 @@ import java.util.Optional;
 import static net.minecraft.world.level.block.entity.DecoratedPotBlockEntity.WobbleStyle;
 
 public class MasonJarBlockEntity extends JarBlockEntity {
+	private static final String TAG_ITEM = "item";
 	public static final String TAG_ANGLE = "rotation";
 
-	protected final MasonJarItemStackHandler item;
+	protected final MasonJarItemStorage item;
 	protected int itemRotation = 0;
 
 	public MasonJarBlockEntity(BlockPos pos, BlockState state) {
-		super(TFBlockEntities.MASON_JAR.get(), pos, state);
-		this.item = new MasonJarItemStackHandler(this);
+		super(TFBlockEntities.MASON_JAR.value(), pos, state);
+		this.item = new MasonJarItemStorage(this);
 	}
 
-	public MasonJarItemStackHandler getItemHandler() {
+	public MasonJarItemStorage getItemHandler() {
 		return this.item;
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
-		this.item.serialize(output);
+		if (!this.item.isEmpty()) {
+			output.store(TAG_ITEM, ItemStack.CODEC, this.item.getStack());
+		}
 		output.putInt(TAG_ANGLE, this.itemRotation);
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
-		this.item.deserialize(input);
+		this.item.setStack(input.read(TAG_ITEM, ItemStack.CODEC).orElse(ItemStack.EMPTY));
 		this.itemRotation = input.getIntOr(TAG_ANGLE, 0);
 	}
 
 	public boolean fillFromLootTable(ResourceKey<LootTable> lootTableKey, long seed, ServerLevel level) {
-		MinecraftServer currentServer = ServerLifecycleHooks.getCurrentServer();
-		return this.fillFromLootTable(lootTableKey, seed, level, currentServer.reloadableRegistries());
+		return this.fillFromLootTable(lootTableKey, seed, level, level.getServer().reloadableRegistries());
 	}
 
 	public boolean fillFromLootTable(ResourceKey<LootTable> lootTableKey, long seed, ServerLevel serverLevel, ReloadableServerRegistries.Holder holder) {
@@ -81,11 +81,11 @@ public class MasonJarBlockEntity extends JarBlockEntity {
 	}
 
 	private void acceptLootTable(ItemStack stack) {
-		MasonJarItemStackHandler jarInv = this.getItemHandler();
+		MasonJarItemStorage jarInv = this.getItemHandler();
 		if (jarInv.isEmpty()) {
-			jarInv.setItem(stack);
+			jarInv.setStack(stack);
 		} else {
-			ItemStack contained = jarInv.peekItem();
+			ItemStack contained = jarInv.getStack();
 			// Merge stack in if there's already an item inside
 			if (ItemStack.isSameItemSameComponents(contained, stack)) {
 				contained.setCount(Math.min(contained.getCount() + stack.getCount(), contained.getMaxStackSize()));
@@ -100,19 +100,13 @@ public class MasonJarBlockEntity extends JarBlockEntity {
 	@Override
 	protected void collectImplicitComponents(DataComponentMap.Builder builder) {
 		super.collectImplicitComponents(builder);
-		builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(this.item.getItem())));
+		builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(this.item.getStack().copy())));
 	}
 
 	@Override
 	protected void applyImplicitComponents(DataComponentGetter components) {
 		super.applyImplicitComponents(components);
-		this.item.setItem(components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne());
-	}
-
-	@Override
-	public void removeComponentsFromTag(ValueOutput output) {
-		super.removeComponentsFromTag(output);
-		output.discard(ItemStacksResourceHandler.VALUE_IO_KEY);
+		this.item.setStack(components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne());
 	}
 
 	@Override
@@ -121,14 +115,12 @@ public class MasonJarBlockEntity extends JarBlockEntity {
 		super.setChanged();
 		if (this.level != null) {
 			BlockPos pos = this.getBlockPos();
-			AuxiliaryLightManager lightManager = this.level.getAuxLightManager(pos);
-			if (lightManager != null) {
-				lightManager.setLightAt(pos, this.item.getItem().getItem() instanceof BlockItem blockItem ? blockItem.getBlock().defaultBlockState().getLightEmission() : 0);
-			}
 			this.level.getLightEngine().checkBlock(pos);
 		}
 		if (this.level instanceof ServerLevel serverLevel) {
-			PacketDistributor.sendToPlayersTrackingChunk(serverLevel, ChunkPos.containing(this.getBlockPos()), new SetMasonJarItemPacket(this.getBlockPos(), this.item.getItem(), this.itemRotation));
+			SetMasonJarItemPacket packet = new SetMasonJarItemPacket(this.getBlockPos(), this.item.getStack().copy(), this.itemRotation);
+			for (ServerPlayer serverPlayer : PlayerLookup.tracking(serverLevel, ChunkPos.containing(this.getBlockPos())))
+				ServerPlayNetworking.send(serverPlayer, packet);
 		}
 	}
 
@@ -140,56 +132,59 @@ public class MasonJarBlockEntity extends JarBlockEntity {
 		this.itemRotation = itemRotation;
 	}
 
-	public static class MasonJarItemStackHandler extends ItemStacksResourceHandler {
-		protected final MasonJarBlockEntity jarEntity;
+	public static class MasonJarItemStorage extends SingleStackStorage {
+		private final MasonJarBlockEntity jarEntity;
+		private ItemStack itemStack = ItemStack.EMPTY;
 
-		public MasonJarItemStackHandler(MasonJarBlockEntity jarEntity) {
-			super(1);
+		public MasonJarItemStorage(MasonJarBlockEntity jarEntity) {
 			this.jarEntity = jarEntity;
 		}
 
-		// Used for simple checks of what the one item is, without going through all the hoops. Used by the renderer and when saving contents to item
-		public ItemStack getItem() {
-			return this.stacks.getFirst().copy();
-		}
-
-		// Peeks at the stored item, without cloning it
-		private ItemStack peekItem() {
-			return this.stacks.getFirst();
-		}
-
-		// Used when syncing to client and when placing a jar that already has stored items
-		public void setItem(ItemStack itemStack) {
-			this.stacks.set(0, itemStack);
+		@Override
+		public ItemStack getStack() {
+			return this.itemStack;
 		}
 
 		@Override
-		public boolean isValid(int index, ItemResource resource) {
-			return resource.toStack().canFitInsideContainerItems();
+		public void setStack(ItemStack stack) {
+			this.itemStack = stack;
 		}
 
 		@Override
-		public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-			int extracted = super.extract(index, resource, amount, transaction);
-			if (extracted > 0) {
-				this.jarEntity.wobble(WobbleStyle.NEGATIVE);
-				this.jarEntity.setChanged();
-			}
-			return extracted;
+		protected boolean canInsert(ItemVariant variant) {
+			return variant.toStack().getItem().canFitInsideContainerItems();
 		}
 
 		@Override
-		public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-			int inserted = super.insert(index, resource, amount, transaction);
+		public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+			long inserted = super.insert(resource, maxAmount, transaction);
 			if (inserted > 0) {
-				this.jarEntity.wobble(WobbleStyle.POSITIVE);
-				this.jarEntity.setChanged();
+				transaction.addOuterCloseCallback(result -> {
+					if (result.wasCommitted()) {
+						this.jarEntity.wobble(WobbleStyle.POSITIVE);
+						this.jarEntity.setChanged();
+					}
+				});
 			}
 			return inserted;
 		}
 
+		@Override
+		public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+			long extracted = super.extract(resource, maxAmount, transaction);
+			if (extracted > 0) {
+				transaction.addOuterCloseCallback(result -> {
+					if (result.wasCommitted()) {
+						this.jarEntity.wobble(WobbleStyle.NEGATIVE);
+						this.jarEntity.setChanged();
+					}
+				});
+			}
+			return extracted;
+		}
+
 		public boolean isEmpty() {
-			return this.stacks.getFirst().isEmpty();
+			return this.getStack().isEmpty();
 		}
 	}
 }

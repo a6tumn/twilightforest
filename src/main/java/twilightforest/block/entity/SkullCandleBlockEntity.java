@@ -30,7 +30,7 @@ public class SkullCandleBlockEntity extends SkullBlockEntity {
 
 	@Override
 	public BlockEntityType<?> getType() {
-		return TFBlockEntities.SKULL_CANDLE.get();
+		return TFBlockEntities.SKULL_CANDLE.value();
 	}
 
 	@Override
@@ -48,13 +48,13 @@ public class SkullCandleBlockEntity extends SkullBlockEntity {
 	@Override
 	protected void applyImplicitComponents(DataComponentGetter components) {
 		super.applyImplicitComponents(components);
-		this.candleInfo = components.getOrDefault(TFDataComponents.SKULL_CANDLES, SkullCandles.DEFAULT);
+		this.candleInfo = components.getOrDefault(TFDataComponents.SKULL_CANDLES.value(), SkullCandles.DEFAULT);
 	}
 
 	@Override
 	protected void collectImplicitComponents(DataComponentMap.Builder components) {
 		super.collectImplicitComponents(components);
-		components.set(TFDataComponents.SKULL_CANDLES, this.candleInfo);
+		components.set(TFDataComponents.SKULL_CANDLES.value(), this.candleInfo);
 	}
 
 	@Override
@@ -81,7 +81,7 @@ public class SkullCandleBlockEntity extends SkullBlockEntity {
 
 	public void setCandleInfo(SkullCandles newInfo) {
 		DataComponentPatch patch = DataComponentPatch.builder()
-			.set(TFDataComponents.SKULL_CANDLES.get(), newInfo)
+			.set(TFDataComponents.SKULL_CANDLES.value(), newInfo)
 			.build();
 		applyComponents(collectComponents(), patch);
 	}

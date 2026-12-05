@@ -1,6 +1,9 @@
 package twilightforest.block.entity.bookshelf;
 
 import com.mojang.datafixers.util.Either;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -21,10 +24,6 @@ import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 import twilightforest.block.ChiseledCanopyShelfBlock;
 import twilightforest.init.TFBlockEntities;
@@ -35,7 +34,7 @@ public class ChiseledCanopyShelfBlockEntity extends ChiseledBookShelfBlockEntity
 	private final BookshelfSpawner spawner = new BookshelfSpawner() {
 		@Override
 		public void broadcastEvent(Level level, BlockPos pos, int id) {
-			level.blockEvent(pos, TFBlocks.CHISELED_CANOPY_BOOKSHELF.get(), id, 0);
+			level.blockEvent(pos, TFBlocks.CHISELED_CANOPY_BOOKSHELF.value(), id, 0);
 		}
 
 		@Override
@@ -53,7 +52,7 @@ public class ChiseledCanopyShelfBlockEntity extends ChiseledBookShelfBlockEntity
 		}
 	};
 
-	private final ShelfItemHandler itemHandler = new ShelfItemHandler();
+	private final Storage<ItemVariant> itemHandler = ContainerStorage.of(this, null);
 
 	public ChiseledCanopyShelfBlockEntity(BlockPos pos, BlockState state) {
 		super(pos, state);
@@ -61,7 +60,7 @@ public class ChiseledCanopyShelfBlockEntity extends ChiseledBookShelfBlockEntity
 
 	@Override
 	public boolean isValidBlockState(BlockState state) {
-		return TFBlockEntities.CHISELED_CANOPY_BOOKSHELF.get().isValid(state);
+		return TFBlockEntities.CHISELED_CANOPY_BOOKSHELF.value().isValid(state);
 	}
 
 	public static void tick(Level level, BlockPos pos, BlockState state, ChiseledCanopyShelfBlockEntity te) {
@@ -72,7 +71,7 @@ public class ChiseledCanopyShelfBlockEntity extends ChiseledBookShelfBlockEntity
 
 	@Override
 	public BlockEntityType<?> getType() {
-		return TFBlockEntities.CHISELED_CANOPY_BOOKSHELF.get();
+		return TFBlockEntities.CHISELED_CANOPY_BOOKSHELF.value();
 	}
 
 	@Override
@@ -124,7 +123,7 @@ public class ChiseledCanopyShelfBlockEntity extends ChiseledBookShelfBlockEntity
 		return this.spawner;
 	}
 
-	public ResourceHandler<ItemResource> getItemHandler() {
+	public Storage<ItemVariant> getItemHandler() {
 		return itemHandler;
 	}
 
@@ -147,46 +146,5 @@ public class ChiseledCanopyShelfBlockEntity extends ChiseledBookShelfBlockEntity
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
 		return !this.getBlockState().getValue(ChiseledCanopyShelfBlock.SPAWNER) && super.canPlaceItem(slot, stack);
-	}
-
-	private class ShelfItemHandler extends ItemStacksResourceHandler {
-
-		private ShelfItemHandler() {
-			super(getContainerSize());
-			stacks = getItems();
-		}
-
-		@Override
-		public boolean isValid(int index, ItemResource resource) {
-			return canPlaceItem(index, resource.toStack());
-		}
-
-		@Override
-		protected int getCapacity(int index, ItemResource resource) {
-			return getMaxStackSize();
-		}
-
-		@Override
-		public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-			int inserted = super.insert(index, resource, amount, transaction);
-			if (inserted > 0)
-				onTransfer(index, inserted, transaction);
-			return inserted;
-		}
-
-		@Override
-		public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-			if (getBlockState().getValue(ChiseledCanopyShelfBlock.SPAWNER))
-				return 0;
-			int extracted = super.extract(index, resource, amount, transaction);
-			if (extracted > 0)
-				onTransfer(index, -extracted, transaction);
-			return extracted;
-		}
-
-		@Override
-		protected void onContentsChanged(int index, ItemStack previousContents) {
-			setChanged();
-		}
 	}
 }

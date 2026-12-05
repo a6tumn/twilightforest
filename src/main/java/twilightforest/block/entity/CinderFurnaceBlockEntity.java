@@ -1,5 +1,6 @@
 package twilightforest.block.entity;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +36,7 @@ public class CinderFurnaceBlockEntity extends FurnaceBlockEntity {
 
 	@Override
 	public BlockEntityType<?> getType() {
-		return TFBlockEntities.CINDER_FURNACE.get();
+		return TFBlockEntities.CINDER_FURNACE.value();
 	}
 
 	// [VanillaCopy] AbstactFurnaceBlockEntity.serverTick, edits noted
@@ -129,7 +130,7 @@ public class CinderFurnaceBlockEntity extends FurnaceBlockEntity {
 			BlockState nearbyBlock = level.getBlockState(pos);
 
 			if (!nearbyBlock.is(TFBlocks.CINDER_LOG) && nearbyBlock.is(BlockTags.LOGS)) {
-				level.setBlock(pos, TFBlocks.CINDER_LOG.get().withPropertiesOf(nearbyBlock), Block.UPDATE_CLIENTS);
+				level.setBlock(pos, TFBlocks.CINDER_LOG.value().withPropertiesOf(nearbyBlock), Block.UPDATE_CLIENTS);
 				level.levelEvent(LevelEvent.PARTICLES_MOBBLOCK_SPAWN, pos, 0);
 				level.levelEvent(LevelEvent.PARTICLES_MOBBLOCK_SPAWN, pos, 0);
 				level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -165,7 +166,7 @@ public class CinderFurnaceBlockEntity extends FurnaceBlockEntity {
 			for (int dy = -1; dy <= 1; dy++) {
 				for (int dz = -1; dz <= 1; dz++) {
 					BlockPos pos = getBlockPos().offset(dx, dy, dz);
-					if (level.hasChunkAt(pos) && level.getBlockState(pos).is(TFBlocks.CINDER_LOG.get())) {
+					if (level.hasChunkAt(pos) && level.getBlockState(pos).is(TFBlocks.CINDER_LOG.value())) {
 						count++;
 					}
 				}
@@ -227,7 +228,7 @@ public class CinderFurnaceBlockEntity extends FurnaceBlockEntity {
 	}
 
 	private boolean canMultiply(ItemStack input) {
-		return input.is(ItemTags.LOGS) || input.is(Tags.BlockItems.ORES.item());
+		return input.is(ItemTags.LOGS) || input.is(ConventionalBlockItemTags.ORES.item());
 	}
 
 	/**

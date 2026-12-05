@@ -46,7 +46,7 @@ public class JarBlockEntity extends BlockEntity {
 		addLid(item, () -> true);
 	}
 
-	public Item lid = TFBlocks.TWILIGHT_OAK_LOG.asItem();
+	public Item lid = TFBlocks.TWILIGHT_OAK_LOG.value().asItem();
 	public long wobbleStartedAtTick;
 	@Nullable
 	public WobbleStyle lastWobbleStyle;
@@ -58,7 +58,7 @@ public class JarBlockEntity extends BlockEntity {
 	}
 
 	public JarBlockEntity(BlockPos pos, BlockState state) {
-		this(TFBlockEntities.JAR.get(), pos, state);
+		this(TFBlockEntities.JAR.value(), pos, state);
 	}
 
 	@Override
@@ -70,7 +70,7 @@ public class JarBlockEntity extends BlockEntity {
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
-		this.lid = input.read(TAG_LID, ITEM_CODEC).orElse(TFBlocks.TWILIGHT_OAK_LOG.asItem());
+		this.lid = input.read(TAG_LID, ITEM_CODEC).orElse(TFBlocks.TWILIGHT_OAK_LOG.value().asItem());
 	}
 
 	public ItemStack getJarAsItem() {
@@ -90,13 +90,13 @@ public class JarBlockEntity extends BlockEntity {
 	@Override
 	protected void collectImplicitComponents(DataComponentMap.Builder builder) {
 		super.collectImplicitComponents(builder);
-		builder.set(TFDataComponents.JAR_LID, new JarLid(this.lid));
+		builder.set(TFDataComponents.JAR_LID.value(), new JarLid(this.lid));
 	}
 
 	@Override
 	protected void applyImplicitComponents(DataComponentGetter components) {
 		super.applyImplicitComponents(components);
-		this.lid = components.getOrDefault(TFDataComponents.JAR_LID, new JarLid(TFBlocks.TWILIGHT_OAK_LOG.asItem())).lid();
+		this.lid = components.getOrDefault(TFDataComponents.JAR_LID.value(), new JarLid(TFBlocks.TWILIGHT_OAK_LOG.value().asItem())).lid();
 	}
 
 	@Override

@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
@@ -303,7 +304,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<ParticleType<?>> registerParticleType(String name, ParticleType<?> value) {
+	public <T extends ParticleType<?>> Holder<T> registerParticleType(String name, T value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.PARTICLE_TYPE,
 			TwilightForestMod.prefix(name),
@@ -311,7 +312,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<RecipeSerializer<?>> registerRecipeSerializer(String name, RecipeSerializer<?> value) {
+	public <T extends Recipe<?>> Holder<RecipeSerializer<T>> registerRecipeSerializer(String name, RecipeSerializer<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.RECIPE_SERIALIZER,
 			TwilightForestMod.prefix(name),
@@ -319,7 +320,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<RecipeType<?>> registerRecipeType(String name, RecipeType<?> value) {
+	public <T extends Recipe<?>> Holder<RecipeType<T>> registerRecipeType(String name, RecipeType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.RECIPE_TYPE,
 			TwilightForestMod.prefix(name),

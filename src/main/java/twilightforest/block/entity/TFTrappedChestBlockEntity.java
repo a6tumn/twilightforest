@@ -13,7 +13,7 @@ import twilightforest.init.TFBlockEntities;
 public class TFTrappedChestBlockEntity extends TFChestBlockEntity {
 
 	public TFTrappedChestBlockEntity(BlockPos pos, BlockState state) {
-		super(TFBlockEntities.TF_TRAPPED_CHEST.get(), pos, state);
+		super(TFBlockEntities.TF_TRAPPED_CHEST.value(), pos, state);
 	}
 
 	@Override
