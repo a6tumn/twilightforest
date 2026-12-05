@@ -183,17 +183,16 @@ public abstract class TFBushBlock extends Block implements SnowLoggable {
 	}
 
 	@Override
-	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
+	public boolean twilightforest$onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
 		if (!player.isSecondaryUseActive() && state.getValue(SNOW_LAYERS) > MIN_SNOW_LAYERS) {
 			this.handleBreakingLogic(level, pos, state, player, null);
 			return false;
 		}
-		return super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
+		return super.twilightforest$onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
 	}
 
-	@Nullable
 	@Override
-	public PushReaction getPistonPushReaction(BlockState state) {
+	public @Nullable PushReaction twilightforest$getPistonPushReaction(BlockState state) {
 		return state.getValue(AGE) < 2 ? PushReaction.POPPED : null;
 	}
 

@@ -1,8 +1,11 @@
 classTweaker v2 official
-# Comment each entry with where it needed to be used
 
 # Interface Injections
+
+inject-interface net/minecraft/world/level/block/Block twilightforest/fabric/interfaces/extensions/TwilightForestBlockExtension
+inject-interface net/minecraft/world/level/block/state/BlockState twilightforest/fabric/interfaces/extensions/TwilightForestBlockStateExtension
 
 # Enum Extensions
 
 # Access Wideners
+# Comment each entry with where it needed to be used

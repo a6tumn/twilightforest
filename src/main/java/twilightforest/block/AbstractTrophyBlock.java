@@ -1,8 +1,11 @@
 package twilightforest.block;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -22,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import twilightforest.block.entity.TrophyBlockEntity;
 import twilightforest.enums.BossVariant;
@@ -78,7 +81,7 @@ public abstract class AbstractTrophyBlock extends BaseEntityBlock {
 	@Nullable
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return createTickerHelper(type, TFBlockEntities.TROPHY.get(), TrophyBlockEntity::tick);
+		return createTickerHelper(type, TFBlockEntities.TROPHY.value(), TrophyBlockEntity::tick);
 	}
 
 	public BossVariant getVariant() {
@@ -103,40 +106,40 @@ public abstract class AbstractTrophyBlock extends BaseEntityBlock {
 			float pitch = 0.9F;
 			switch (this.variant) {
 				case NAGA -> {
-					sound = TFSounds.NAGA_RATTLE.get();
+					sound = TFSounds.NAGA_RATTLE.value();
 					volume = 1.25F;
 					pitch = 1.2F;
 				}
 				case LICH -> {
-					sound = TFSounds.LICH_AMBIENT.get();
+					sound = TFSounds.LICH_AMBIENT.value();
 					volume = 0.35F;
 					pitch = 1.1F;
 				}
 				case HYDRA -> {
-					sound = TFSounds.HYDRA_GROWL.get();
+					sound = TFSounds.HYDRA_GROWL.value();
 					pitch = 1.2F;
 				}
 				case UR_GHAST -> {
-					sound = TFSounds.UR_GHAST_AMBIENT.get();
+					sound = TFSounds.UR_GHAST_AMBIENT.value();
 					pitch = 0.6F;
 				}
-				case SNOW_QUEEN -> sound = TFSounds.SNOW_QUEEN_AMBIENT.get();
+				case SNOW_QUEEN -> sound = TFSounds.SNOW_QUEEN_AMBIENT.value();
 				case KNIGHT_PHANTOM -> {
-					sound = TFSounds.KNIGHT_PHANTOM_AMBIENT.get();
+					sound = TFSounds.KNIGHT_PHANTOM_AMBIENT.value();
 					pitch = 1.1F;
 				}
 				case MINOSHROOM -> {
-					sound = TFSounds.MINOSHROOM_AMBIENT.get();
+					sound = TFSounds.MINOSHROOM_AMBIENT.value();
 					volume = 0.75F;
 					pitch = 0.7F;
 				}
 				case ALPHA_YETI -> {
-					sound = level.getRandom().nextInt(50) == 0 ? TFSounds.ALPHA_YETI_ROAR.get() : TFSounds.ALPHA_YETI_GROWL.get();
+					sound = level.getRandom().nextInt(50) == 0 ? TFSounds.ALPHA_YETI_ROAR.value() : TFSounds.ALPHA_YETI_GROWL.value();
 					volume = 0.75F;
 					pitch = 0.75F;
 				}
 				case QUEST_RAM -> {
-					sound = TFSounds.QUEST_RAM_AMBIENT.get();
+					sound = TFSounds.QUEST_RAM_AMBIENT.value();
 					pitch = 0.7F;
 				}
 				default -> {
@@ -164,7 +167,7 @@ public abstract class AbstractTrophyBlock extends BaseEntityBlock {
 					break;
 				case LICH:
 					for (int a = 0; a < 5; a++) {
-						particlePacket.queueParticle(TFParticleType.ANGRY_LICH.get(), false, false,
+						particlePacket.queueParticle(TFParticleType.ANGRY_LICH.value(), false, false,
 							(double) pos.getX() + rand.nextFloat() * 0.5D * 2.0F + rand.nextGaussian() * 0.02D,
 							(double) pos.getY() + 0.5D + rand.nextFloat() * 0.25 + rand.nextGaussian() * 0.02D,
 							(double) pos.getZ() + rand.nextFloat() * 0.5D * 2.0F + rand.nextGaussian() * 0.02D,
@@ -182,7 +185,7 @@ public abstract class AbstractTrophyBlock extends BaseEntityBlock {
 					}
 					break;
 				case KNIGHT_PHANTOM:
-					ParticleOptions knightPhantomParticle = new ItemParticleOption(ParticleTypes.ITEM, TFItems.KNIGHTMETAL_SWORD.get());
+					ParticleOptions knightPhantomParticle = new ItemParticleOption(ParticleTypes.ITEM, TFItems.KNIGHTMETAL_SWORD.value());
 					for (int brek = 0; brek < 10; brek++) {
 						particlePacket.queueParticle(knightPhantomParticle, false, false,
 							pos.getX() + 0.5D + (rand.nextFloat() - 0.5D),
@@ -211,7 +214,7 @@ public abstract class AbstractTrophyBlock extends BaseEntityBlock {
 					break;
 				case SNOW_QUEEN:
 					for (int b = 0; b < 20; b++) {
-						particlePacket.queueParticle(TFParticleType.SNOW_WARNING.get(), false, false,
+						particlePacket.queueParticle(TFParticleType.SNOW_WARNING.value(), false, false,
 							(double) pos.getX() - 1 + (rand.nextDouble() * 3.25D),
 							(double) pos.getY() + 5 + rand.nextGaussian(),
 							(double) pos.getZ() - 1 + (rand.nextDouble() * 3.25D),
@@ -220,7 +223,7 @@ public abstract class AbstractTrophyBlock extends BaseEntityBlock {
 					break;
 				case QUEST_RAM:
 					for (int p = 0; p < 10; p++) {
-						particlePacket.queueParticle(ColorParticleOption.create(TFParticleType.MAGIC_EFFECT.get(), rand.nextFloat(), rand.nextFloat(), rand.nextFloat()), false, false,
+						particlePacket.queueParticle(ColorParticleOption.create(TFParticleType.MAGIC_EFFECT.value(), rand.nextFloat(), rand.nextFloat(), rand.nextFloat()), false, false,
 							(double) pos.getX() + 0.5 + (rand.nextDouble() - 0.5),
 							(double) pos.getY() + (rand.nextDouble() - 0.5),
 							(double) pos.getZ() + 0.5 + (rand.nextDouble() - 0.5),
@@ -231,7 +234,8 @@ public abstract class AbstractTrophyBlock extends BaseEntityBlock {
 					break;
 			}
 
-			PacketDistributor.sendToPlayersNear(server, null, pos.getX(), pos.getY(), pos.getZ(), 32.0F, particlePacket);
+			for (ServerPlayer serverPlayer : PlayerLookup.around(server, new Vec3(pos.getX(), pos.getY(), pos.getZ()), 32.0F))
+				ServerPlayNetworking.send(serverPlayer, particlePacket);
 		}
 	}
 }

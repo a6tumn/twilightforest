@@ -24,6 +24,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
@@ -120,7 +121,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<BlockEntityType<?>> registerBlockEntityType(String name, BlockEntityType<?> value) {
+	public <T extends BlockEntity> Holder<BlockEntityType<T>> registerBlockEntityType(String name, BlockEntityType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			TwilightForestMod.prefix(name),

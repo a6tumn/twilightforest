@@ -6,5 +6,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 public interface OwnedSpawner {
+
 	@Nullable Either<BlockEntity, Entity> getOwner();
 }

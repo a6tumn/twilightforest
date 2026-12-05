@@ -1,7 +1,13 @@
 {
   "package": "twilightforest.fabric.mixin",
-  "mixins": [],
-  "client": [],
+  "mixins": [
+    "extensions.BeaconBlockEntityMixin",
+    "extensions.BlockBehaviour$BlockStateBaseMixin",
+    "extensions.ServerPlayerGameModeMixin"
+  ],
+  "client": [
+    "extensions.MultiPlayerGameModeMixin"
+  ],
   "minVersion": "0.8",
   "compatibilityLevel": "JAVA_25",
   "required": true,

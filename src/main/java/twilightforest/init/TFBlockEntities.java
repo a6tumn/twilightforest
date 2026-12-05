@@ -15,74 +15,74 @@ public class TFBlockEntities {
 	@Autowired
 	private static RegistryUtil registryUtil;
 
-	public static final Holder<BlockEntityType<?>> ANTIBUILDER = registryUtil.registerBlockEntityType("antibuilder",
+	public static final Holder<BlockEntityType<AntibuilderBlockEntity>> ANTIBUILDER = registryUtil.registerBlockEntityType("antibuilder",
 		new BlockEntityType<>(AntibuilderBlockEntity::new, Set.of(TFBlocks.ANTIBUILDER.value())));
-	public static final Holder<BlockEntityType<?>> CINDER_FURNACE = registryUtil.registerBlockEntityType("cinder_furnace",
+	public static final Holder<BlockEntityType<CinderFurnaceBlockEntity>> CINDER_FURNACE = registryUtil.registerBlockEntityType("cinder_furnace",
 		new BlockEntityType<>(CinderFurnaceBlockEntity::new, Set.of(TFBlocks.CINDER_FURNACE.value())));
-	public static final Holder<BlockEntityType<?>> CARMINITE_REACTOR = registryUtil.registerBlockEntityType("carminite_reactor",
+	public static final Holder<BlockEntityType<CarminiteReactorBlockEntity>> CARMINITE_REACTOR = registryUtil.registerBlockEntityType("carminite_reactor",
 		new BlockEntityType<>(CarminiteReactorBlockEntity::new, Set.of(TFBlocks.CARMINITE_REACTOR.value())));
-	public static final Holder<BlockEntityType<?>> REACTOR_DEBRIS = registryUtil.registerBlockEntityType("reactor_debris",
+	public static final Holder<BlockEntityType<ReactorDebrisBlockEntity>> REACTOR_DEBRIS = registryUtil.registerBlockEntityType("reactor_debris",
 		new BlockEntityType<>(ReactorDebrisBlockEntity::new, Set.of(TFBlocks.REACTOR_DEBRIS.value())));
-	public static final Holder<BlockEntityType<?>> FLAME_JET = registryUtil.registerBlockEntityType("flame_jet",
+	public static final Holder<BlockEntityType<FireJetBlockEntity>> FLAME_JET = registryUtil.registerBlockEntityType("flame_jet",
 		new BlockEntityType<>(FireJetBlockEntity::new, Set.of(TFBlocks.FIRE_JET.value(), TFBlocks.ENCASED_FIRE_JET.value())));
-	public static final Holder<BlockEntityType<?>> GHAST_TRAP = registryUtil.registerBlockEntityType("ghast_trap",
+	public static final Holder<BlockEntityType<GhastTrapBlockEntity>> GHAST_TRAP = registryUtil.registerBlockEntityType("ghast_trap",
 		new BlockEntityType<>(GhastTrapBlockEntity::new, Set.of(TFBlocks.GHAST_TRAP.value())));
-	public static final Holder<BlockEntityType<?>> SMOKER = registryUtil.registerBlockEntityType("smoker",
+	public static final Holder<BlockEntityType<TFSmokerBlockEntity>> SMOKER = registryUtil.registerBlockEntityType("smoker",
 		new BlockEntityType<>(TFSmokerBlockEntity::new, Set.of(TFBlocks.SMOKER.value(), TFBlocks.ENCASED_SMOKER.value())));
-	public static final Holder<BlockEntityType<?>> TOWER_BUILDER = registryUtil.registerBlockEntityType("tower_builder",
+	public static final Holder<BlockEntityType<CarminiteBuilderBlockEntity>> TOWER_BUILDER = registryUtil.registerBlockEntityType("tower_builder",
 		new BlockEntityType<>(CarminiteBuilderBlockEntity::new, Set.of(TFBlocks.CARMINITE_BUILDER.value())));
-	public static final Holder<BlockEntityType<?>> TROPHY = registryUtil.registerBlockEntityType("trophy",
+	public static final Holder<BlockEntityType<TrophyBlockEntity>> TROPHY = registryUtil.registerBlockEntityType("trophy",
 		new BlockEntityType<>(TrophyBlockEntity::new, Set.of(TFBlocks.NAGA_TROPHY.value(), TFBlocks.LICH_TROPHY.value(), TFBlocks.MINOSHROOM_TROPHY.value(),
 			TFBlocks.HYDRA_TROPHY.value(), TFBlocks.KNIGHT_PHANTOM_TROPHY.value(), TFBlocks.UR_GHAST_TROPHY.value(), TFBlocks.ALPHA_YETI_TROPHY.value(),
 			TFBlocks.SNOW_QUEEN_TROPHY.value(), TFBlocks.QUEST_RAM_TROPHY.value(), TFBlocks.NAGA_WALL_TROPHY.value(), TFBlocks.LICH_WALL_TROPHY.value(),
 			TFBlocks.MINOSHROOM_WALL_TROPHY.value(), TFBlocks.HYDRA_WALL_TROPHY.value(), TFBlocks.KNIGHT_PHANTOM_WALL_TROPHY.value(), TFBlocks.UR_GHAST_WALL_TROPHY.value(),
 			TFBlocks.ALPHA_YETI_WALL_TROPHY.value(), TFBlocks.SNOW_QUEEN_WALL_TROPHY.value(), TFBlocks.QUEST_RAM_WALL_TROPHY.value())));
-	public static final Holder<BlockEntityType<?>> ALPHA_YETI_SPAWNER = registryUtil.registerBlockEntityType("alpha_yeti_spawner",
+	public static final Holder<BlockEntityType<AlphaYetiSpawnerBlockEntity>> ALPHA_YETI_SPAWNER = registryUtil.registerBlockEntityType("alpha_yeti_spawner",
 		new BlockEntityType<>(AlphaYetiSpawnerBlockEntity::new, Set.of(TFBlocks.ALPHA_YETI_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> FINAL_BOSS_SPAWNER = registryUtil.registerBlockEntityType("final_boss_spawner",
+	public static final Holder<BlockEntityType<FinalBossSpawnerBlockEntity>> FINAL_BOSS_SPAWNER = registryUtil.registerBlockEntityType("final_boss_spawner",
 		new BlockEntityType<>(FinalBossSpawnerBlockEntity::new, Set.of(TFBlocks.FINAL_BOSS_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> HYDRA_SPAWNER = registryUtil.registerBlockEntityType("hydra_boss_spawner",
+	public static final Holder<BlockEntityType<HydraSpawnerBlockEntity>> HYDRA_SPAWNER = registryUtil.registerBlockEntityType("hydra_boss_spawner",
 		new BlockEntityType<>(HydraSpawnerBlockEntity::new, Set.of(TFBlocks.HYDRA_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> KNIGHT_PHANTOM_SPAWNER = registryUtil.registerBlockEntityType("knight_phantom_spawner",
+	public static final Holder<BlockEntityType<KnightPhantomSpawnerBlockEntity>> KNIGHT_PHANTOM_SPAWNER = registryUtil.registerBlockEntityType("knight_phantom_spawner",
 		new BlockEntityType<>(KnightPhantomSpawnerBlockEntity::new, Set.of(TFBlocks.KNIGHT_PHANTOM_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> LICH_SPAWNER = registryUtil.registerBlockEntityType("lich_spawner",
+	public static final Holder<BlockEntityType<LichSpawnerBlockEntity>> LICH_SPAWNER = registryUtil.registerBlockEntityType("lich_spawner",
 		new BlockEntityType<>(LichSpawnerBlockEntity::new, Set.of(TFBlocks.LICH_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> MINOSHROOM_SPAWNER = registryUtil.registerBlockEntityType("minoshroom_spawner",
+	public static final Holder<BlockEntityType<MinoshroomSpawnerBlockEntity>> MINOSHROOM_SPAWNER = registryUtil.registerBlockEntityType("minoshroom_spawner",
 		new BlockEntityType<>(MinoshroomSpawnerBlockEntity::new, Set.of(TFBlocks.MINOSHROOM_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> NAGA_SPAWNER = registryUtil.registerBlockEntityType("naga_spawner",
+	public static final Holder<BlockEntityType<NagaSpawnerBlockEntity>> NAGA_SPAWNER = registryUtil.registerBlockEntityType("naga_spawner",
 		new BlockEntityType<>(NagaSpawnerBlockEntity::new, Set.of(TFBlocks.NAGA_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> SNOW_QUEEN_SPAWNER = registryUtil.registerBlockEntityType("snow_queen_spawner",
+	public static final Holder<BlockEntityType<SnowQueenSpawnerBlockEntity>> SNOW_QUEEN_SPAWNER = registryUtil.registerBlockEntityType("snow_queen_spawner",
 		new BlockEntityType<>(SnowQueenSpawnerBlockEntity::new, Set.of(TFBlocks.SNOW_QUEEN_BOSS_SPAWNER.value())));
-	public static final Holder<BlockEntityType<?>> UR_GHAST_SPAWNER = registryUtil.registerBlockEntityType("tower_boss_spawner",
+	public static final Holder<BlockEntityType<UrGhastSpawnerBlockEntity>> UR_GHAST_SPAWNER = registryUtil.registerBlockEntityType("tower_boss_spawner",
 		new BlockEntityType<>(UrGhastSpawnerBlockEntity::new, Set.of(TFBlocks.UR_GHAST_BOSS_SPAWNER.value())));
 
-	public static final Holder<BlockEntityType<?>> CICADA = registryUtil.registerBlockEntityType("cicada",
+	public static final Holder<BlockEntityType<CicadaBlockEntity>> CICADA = registryUtil.registerBlockEntityType("cicada",
 		new BlockEntityType<>(CicadaBlockEntity::new, Set.of(TFBlocks.CICADA.value())));
-	public static final Holder<BlockEntityType<?>> FIREFLY = registryUtil.registerBlockEntityType("firefly",
+	public static final Holder<BlockEntityType<FireflyBlockEntity>> FIREFLY = registryUtil.registerBlockEntityType("firefly",
 		new BlockEntityType<>(FireflyBlockEntity::new, Set.of(TFBlocks.FIREFLY.value())));
-	public static final Holder<BlockEntityType<?>> MOONWORM = registryUtil.registerBlockEntityType("moonworm",
+	public static final Holder<BlockEntityType<MoonwormBlockEntity>> MOONWORM = registryUtil.registerBlockEntityType("moonworm",
 		new BlockEntityType<>(MoonwormBlockEntity::new, Set.of(TFBlocks.MOONWORM.value())));
 
-	public static final Holder<BlockEntityType<?>> SKULL_CHEST = registryUtil.registerBlockEntityType("skull_chest",
+	public static final Holder<BlockEntityType<SkullChestBlockEntity>> SKULL_CHEST = registryUtil.registerBlockEntityType("skull_chest",
 		new BlockEntityType<>(SkullChestBlockEntity::new, Set.of(TFBlocks.SKULL_CHEST.value())));
-	public static final Holder<BlockEntityType<?>> KEEPSAKE_CASKET = registryUtil.registerBlockEntityType("keepsake_casket",
+	public static final Holder<BlockEntityType<KeepsakeCasketBlockEntity>> KEEPSAKE_CASKET = registryUtil.registerBlockEntityType("keepsake_casket",
 		new BlockEntityType<>(KeepsakeCasketBlockEntity::new, Set.of(TFBlocks.KEEPSAKE_CASKET.value())));
-	public static final Holder<BlockEntityType<?>> BRAZIER = registryUtil.registerBlockEntityType("brazier",
+	public static final Holder<BlockEntityType<BrazierBlockEntity>> BRAZIER = registryUtil.registerBlockEntityType("brazier",
 		new BlockEntityType<>(BrazierBlockEntity::new, Set.of(TFBlocks.BRAZIER.value())));
 
-	public static final Holder<BlockEntityType<?>> TF_CHEST = registryUtil.registerBlockEntityType("chest",
+	public static final Holder<BlockEntityType<TFChestBlockEntity>> TF_CHEST = registryUtil.registerBlockEntityType("chest",
 		new BlockEntityType<>(TFChestBlockEntity::new,
 			Set.of(TFBlocks.TWILIGHT_OAK_CHEST.value(), TFBlocks.CANOPY_CHEST.value(), TFBlocks.MANGROVE_CHEST.value(),
 			TFBlocks.DARK_CHEST.value(), TFBlocks.TIME_CHEST.value(), TFBlocks.TRANSFORMATION_CHEST.value(),
 			TFBlocks.MINING_CHEST.value(), TFBlocks.SORTING_CHEST.value())));
 
-	public static final Holder<BlockEntityType<?>> TF_TRAPPED_CHEST = registryUtil.registerBlockEntityType("trapped_chest",
+	public static final Holder<BlockEntityType<TFTrappedChestBlockEntity>> TF_TRAPPED_CHEST = registryUtil.registerBlockEntityType("trapped_chest",
 		new BlockEntityType<>(TFTrappedChestBlockEntity::new,
 			Set.of(TFBlocks.TWILIGHT_OAK_TRAPPED_CHEST.value(), TFBlocks.CANOPY_TRAPPED_CHEST.value(), TFBlocks.MANGROVE_TRAPPED_CHEST.value(),
 			TFBlocks.DARK_TRAPPED_CHEST.value(), TFBlocks.TIME_TRAPPED_CHEST.value(), TFBlocks.TRANSFORMATION_TRAPPED_CHEST.value(),
 			TFBlocks.MINING_TRAPPED_CHEST.value(), TFBlocks.SORTING_TRAPPED_CHEST.value())));
 
-	public static final Holder<BlockEntityType<?>> SKULL_CANDLE = registryUtil.registerBlockEntityType("skull_candle",
+	public static final Holder<BlockEntityType<SkullCandleBlockEntity>> SKULL_CANDLE = registryUtil.registerBlockEntityType("skull_candle",
 		new BlockEntityType<>(SkullCandleBlockEntity::new,
 			Set.of(TFBlocks.ZOMBIE_SKULL_CANDLE.value(), TFBlocks.ZOMBIE_WALL_SKULL_CANDLE.value(),
 			TFBlocks.SKELETON_SKULL_CANDLE.value(), TFBlocks.SKELETON_WALL_SKULL_CANDLE.value(),
@@ -91,28 +91,28 @@ public class TFBlockEntities {
 			TFBlocks.PLAYER_SKULL_CANDLE.value(), TFBlocks.PLAYER_WALL_SKULL_CANDLE.value(),
 			TFBlocks.PIGLIN_SKULL_CANDLE.value(), TFBlocks.PIGLIN_WALL_SKULL_CANDLE.value())));
 
-	public static final Holder<BlockEntityType<?>> CHISELED_CANOPY_BOOKSHELF = registryUtil.registerBlockEntityType("chiseled_canopy_bookshelf",
+	public static final Holder<BlockEntityType<ChiseledCanopyShelfBlockEntity>> CHISELED_CANOPY_BOOKSHELF = registryUtil.registerBlockEntityType("chiseled_canopy_bookshelf",
 		new BlockEntityType<>(ChiseledCanopyShelfBlockEntity::new, Set.of(TFBlocks.CHISELED_CANOPY_BOOKSHELF.value())));
 
-	public static final Holder<BlockEntityType<?>> BEANSTALK_GROWER = registryUtil.registerBlockEntityType("beanstalk_grower",
+	public static final Holder<BlockEntityType<GrowingBeanstalkBlockEntity>> BEANSTALK_GROWER = registryUtil.registerBlockEntityType("beanstalk_grower",
 		new BlockEntityType<>(GrowingBeanstalkBlockEntity::new, Set.of(TFBlocks.BEANSTALK_GROWER.value())));
 
-	public static final Holder<BlockEntityType<?>> RED_THREAD = registryUtil.registerBlockEntityType("red_thread",
+	public static final Holder<BlockEntityType<RedThreadBlockEntity>> RED_THREAD = registryUtil.registerBlockEntityType("red_thread",
 		new BlockEntityType<>(RedThreadBlockEntity::new, Set.of(TFBlocks.RED_THREAD.value())));
 
-	public static final Holder<BlockEntityType<?>> CANDELABRA = registryUtil.registerBlockEntityType("candelabra",
+	public static final Holder<BlockEntityType<CandelabraBlockEntity>> CANDELABRA = registryUtil.registerBlockEntityType("candelabra",
 		new BlockEntityType<>(CandelabraBlockEntity::new, Set.of(TFBlocks.CANDELABRA.value())));
 
-	public static final Holder<BlockEntityType<?>> JAR = registryUtil.registerBlockEntityType("jar",
+	public static final Holder<BlockEntityType<JarBlockEntity>> JAR = registryUtil.registerBlockEntityType("jar",
 		new BlockEntityType<>(JarBlockEntity::new, Set.of(TFBlocks.FIREFLY_JAR.value(), TFBlocks.CICADA_JAR.value())));
 
-	public static final Holder<BlockEntityType<?>> MASON_JAR = registryUtil.registerBlockEntityType("mason_jar",
+	public static final Holder<BlockEntityType<MasonJarBlockEntity>> MASON_JAR = registryUtil.registerBlockEntityType("mason_jar",
 		new BlockEntityType<>(MasonJarBlockEntity::new, Set.of(TFBlocks.MASON_JAR.value())));
 
-	public static final Holder<BlockEntityType<?>> SINISTER_SPAWNER = registryUtil.registerBlockEntityType("sinister_spawner",
+	public static final Holder<BlockEntityType<SinisterSpawnerBlockEntity>> SINISTER_SPAWNER = registryUtil.registerBlockEntityType("sinister_spawner",
 		new BlockEntityType<>(SinisterSpawnerBlockEntity::new, Set.of(TFBlocks.SINISTER_SPAWNER.value())));
 
-	public static final Holder<BlockEntityType<?>> DRYING_RACK = registryUtil.registerBlockEntityType("drying_rack",
+	public static final Holder<BlockEntityType<DryingRackBlockEntity>> DRYING_RACK = registryUtil.registerBlockEntityType("drying_rack",
 		new BlockEntityType<>(DryingRackBlockEntity::new,
 			Set.of(TFBlocks.OAK_DRYING_RACK.value(), TFBlocks.SPRUCE_DRYING_RACK.value(),
 			TFBlocks.BIRCH_DRYING_RACK.value(), TFBlocks.JUNGLE_DRYING_RACK.value(),
@@ -125,7 +125,7 @@ public class TFBlockEntities {
 			TFBlocks.TIME_DRYING_RACK.value(), TFBlocks.TRANSFORMATION_DRYING_RACK.value(),
 			TFBlocks.MINING_DRYING_RACK.value(), TFBlocks.SORTING_DRYING_RACK.value())));
 
-	public static final Holder<BlockEntityType<?>> OMINOUS_CANDLE = registryUtil.registerBlockEntityType("ominous_candle",
+	public static final Holder<BlockEntityType<OminousCandleBlockEntity>> OMINOUS_CANDLE = registryUtil.registerBlockEntityType("ominous_candle",
 		new BlockEntityType<>(OminousCandleBlockEntity::new,
 			Set.of(TFBlocks.OMINOUS_CANDLE.value(),
 			TFBlocks.OMINOUS_WHITE_CANDLE.value(),
