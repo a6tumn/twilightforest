@@ -44,9 +44,9 @@ public class VerticalHollowLogBlock extends Block implements SimpleWaterloggedBl
 	@Autowired
 	private DirectionUtil directionUtil;
 
-	private final Holder<Block> climbable;
+	private final Holder<ClimbableHollowLogBlock> climbable;
 
-	public VerticalHollowLogBlock(Holder<Block> climbable, Properties properties) {
+	public VerticalHollowLogBlock(Holder<ClimbableHollowLogBlock> climbable, Properties properties) {
 		super(properties);
 		this.climbable = climbable;
 

@@ -54,9 +54,9 @@ public class ClimbableHollowLogBlock extends HorizontalDirectionalBlock implemen
 	private static final VoxelShape COLLISION_SHAPE_EAST = Shapes.or(COLLISION_SHAPE, LADDER_EAST);
 	private static final VoxelShape COLLISION_SHAPE_WEST = Shapes.or(COLLISION_SHAPE, LADDER_WEST);
 
-	private final Holder<Block> vertical;
+	private final Holder<VerticalHollowLogBlock> vertical;
 
-	public ClimbableHollowLogBlock(Holder<Block> vertical, Properties properties) {
+	public ClimbableHollowLogBlock(Holder<VerticalHollowLogBlock> vertical, Properties properties) {
 		super(properties);
 		this.vertical = vertical;
 

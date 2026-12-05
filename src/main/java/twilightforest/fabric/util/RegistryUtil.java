@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.inventory.MenuType;
@@ -157,7 +158,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<DataComponentType<?>> registerDataComponentType(String name, DataComponentType<?> value) {
+	public <T> Holder<DataComponentType<T>> registerDataComponentType(String name, DataComponentType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.DATA_COMPONENT_TYPE,
 			TwilightForestMod.prefix(name),
@@ -181,7 +182,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<EntityType<?>> registerEntityType(String name, EntityType<?> value) {
+	public <T extends Entity> Holder<EntityType<T>> registerEntityType(String name, EntityType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.ENTITY_TYPE,
 			TwilightForestMod.prefix(name),
