@@ -1,15 +1,15 @@
 package twilightforest.init;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.registries.Registries;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import tamaized.beanification.Autowired;
 import twilightforest.TwilightForestMod;
+import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.item.recipe.UncraftingTableCondition;
 import twilightforest.loot.LootingEnchantNumberProvider;
 import twilightforest.loot.MultiplayerBasedAdditionLootFunction;
@@ -21,21 +21,18 @@ import twilightforest.loot.conditions.UncraftingTableEnabledCondition;
 
 public class TFLoot {
 
-	public static final DeferredRegister<MapCodec<? extends LootItemCondition>> CONDITIONS = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, TwilightForestMod.ID);
-	public static final DeferredRegister<MapCodec<? extends LootItemFunction>> FUNCTIONS = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, TwilightForestMod.ID);
-	public static final DeferredRegister<MapCodec<? extends ContextIntProvider>> INT_PROVIDERS = DeferredRegister.create(Registries.CONTEXT_INT_PROVIDER_TYPE, TwilightForestMod.ID);
-	public static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONALS = DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, TwilightForestMod.ID);
+	@Autowired
+	private static RegistryUtil registryUtil;
 
-	public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<IsMinionCondition>> IS_MINION = CONDITIONS.register("is_minion", () -> IsMinionCondition.CODEC);
-	public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<ModExistsCondition>> MOD_EXISTS = CONDITIONS.register("mod_exists", () -> ModExistsCondition.CODEC);
-	public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<UncraftingTableEnabledCondition>> UNCRAFTING_TABLE_ENABLED = CONDITIONS.register("uncrafting_table_enabled", () -> UncraftingTableEnabledCondition.CODEC);
-	public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<GiantPickUsedCondition>> GIANT_PICK_USED_CONDITION = CONDITIONS.register("giant_pick_used", () -> GiantPickUsedCondition.CODEC);
+	public static final Holder<MapCodec<? extends LootItemCondition>> IS_MINION = registryUtil.registerLootConditionType("is_minion", IsMinionCondition.CODEC);
+	public static final Holder<MapCodec<? extends LootItemCondition>> MOD_EXISTS = registryUtil.registerLootConditionType("mod_exists", ModExistsCondition.CODEC);
+	public static final Holder<MapCodec<? extends LootItemCondition>> UNCRAFTING_TABLE_ENABLED = registryUtil.registerLootConditionType("uncrafting_table_enabled", UncraftingTableEnabledCondition.CODEC);
+	public static final Holder<MapCodec<? extends LootItemCondition>> GIANT_PICK_USED_CONDITION = registryUtil.registerLootConditionType("giant_pick_used", GiantPickUsedCondition.CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<MultiplayerBasedAdditionLootFunction>> MULTIPLAYER_MULTIPLIER = FUNCTIONS.register("multiplayer_addition", () -> MultiplayerBasedAdditionLootFunction.MAP_CODEC);
+	public static final Holder<MapCodec<? extends LootItemFunction>> MULTIPLAYER_MULTIPLIER = registryUtil.registerLootFunctionType("multiplayer_addition", MultiplayerBasedAdditionLootFunction.MAP_CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends ContextIntProvider>, MapCodec<MultiplayerBasedNumberProvider>> MULTIPLAYER_ROLLS = INT_PROVIDERS.register("multiplayer_rolls", () -> MultiplayerBasedNumberProvider.MAP_CODEC);
-	public static final DeferredHolder<MapCodec<? extends ContextIntProvider>, MapCodec<LootingEnchantNumberProvider>> LOOTING_ROLLS = INT_PROVIDERS.register("looting_rolls", () -> LootingEnchantNumberProvider.MAP_CODEC);
+	public static final Holder<MapCodec<? extends ContextIntProvider>> MULTIPLAYER_ROLLS = registryUtil.registerContextIntProviderType("multiplayer_rolls", MultiplayerBasedNumberProvider.MAP_CODEC);
+	public static final Holder<MapCodec<? extends ContextIntProvider>> LOOTING_ROLLS = registryUtil.registerContextIntProviderType("looting_rolls", LootingEnchantNumberProvider.MAP_CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<UncraftingTableCondition>> UNCRAFTING_TABLE_CONDITION = CONDITIONALS.register("uncrafting_table_enabled", () -> UncraftingTableCondition.CODEC);
-
+	public static final Holder<UncraftingTableCondition> UNCRAFTING_TABLE_CONDITION = ResourceConditions.register(ResourceConditionType.create(TwilightForestMod.prefix("uncrafting_table_enabled"), UncraftingTableCondition.CODEC));
 }

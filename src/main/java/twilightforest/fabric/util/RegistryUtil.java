@@ -30,6 +30,7 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerTy
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
@@ -364,7 +365,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<StructureType<?>> registerStructureType(String name, StructureType<?> value) {
+	public <T extends Structure> Holder<StructureType<?>> registerStructureType(String name, StructureType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.STRUCTURE_TYPE,
 			TwilightForestMod.prefix(name),

@@ -1,11 +1,10 @@
 package twilightforest.init;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import twilightforest.TwilightForestMod;
+import tamaized.beanification.Autowired;
+import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.feature.templates.GraveyardFeature;
 import twilightforest.world.components.processors.*;
 import twilightforest.world.components.structures.courtyard.CourtyardTerraceTemplateProcessor;
@@ -15,29 +14,30 @@ import twilightforest.world.components.structures.courtyard.CourtyardTerraceTemp
  */
 public class TFStructureProcessors {
 
-	public static final DeferredRegister<MapCodec<? extends StructureProcessor>> STRUCTURE_PROCESSORS = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, TwilightForestMod.ID);
+	@Autowired
+	private static RegistryUtil registryUtil;
 
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<CobbleVariants>> COBBLE_VARIANTS = STRUCTURE_PROCESSORS.register("cobble_variants", () -> CobbleVariants.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<SmoothStoneVariants>> SMOOTH_STONE_VARIANTS = STRUCTURE_PROCESSORS.register("smooth_stone_variants", () -> SmoothStoneVariants.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<StoneBricksVariants>> STONE_BRICK_VARIANTS = STRUCTURE_PROCESSORS.register("stone_brick_variants", () -> StoneBricksVariants.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<InfestBlocksProcessor>> INFEST_BLOCKS = STRUCTURE_PROCESSORS.register("infest_blocks", () -> InfestBlocksProcessor.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<NagastoneVariants>> NAGASTONE_VARIANTS = STRUCTURE_PROCESSORS.register("nagastone_variants", () -> NagastoneVariants.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> COBBLE_VARIANTS = registryUtil.registerStructureProcessor("cobble_variants", CobbleVariants.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> SMOOTH_STONE_VARIANTS = registryUtil.registerStructureProcessor("smooth_stone_variants", SmoothStoneVariants.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> STONE_BRICK_VARIANTS = registryUtil.registerStructureProcessor("stone_brick_variants", StoneBricksVariants.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> INFEST_BLOCKS = registryUtil.registerStructureProcessor("infest_blocks", InfestBlocksProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> NAGASTONE_VARIANTS = registryUtil.registerStructureProcessor("nagastone_variants", NagastoneVariants.CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<StateTransfiguringProcessor>> STATE_TRANSFIGURING = STRUCTURE_PROCESSORS.register("state_transfiguring", () -> StateTransfiguringProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> STATE_TRANSFIGURING = registryUtil.registerStructureProcessor("state_transfiguring", StateTransfiguringProcessor.CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<WoodPaletteSwizzle>> PLANK_SWIZZLE = STRUCTURE_PROCESSORS.register("wood_swizzle", () -> WoodPaletteSwizzle.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<SmartGrassProcessor>> SMART_GRASS = STRUCTURE_PROCESSORS.register("smart_grass", () -> SmartGrassProcessor.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<BoxCuttingProcessor>> BOX_CUTTING_PROCESSOR = STRUCTURE_PROCESSORS.register("box_cutting", () -> BoxCuttingProcessor.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<TargetedRotProcessor>> TARGETED_ROT = STRUCTURE_PROCESSORS.register("targeted_rot", () -> TargetedRotProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> PLANK_SWIZZLE = registryUtil.registerStructureProcessor("wood_swizzle", WoodPaletteSwizzle.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> SMART_GRASS = registryUtil.registerStructureProcessor("smart_grass", SmartGrassProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> BOX_CUTTING_PROCESSOR = registryUtil.registerStructureProcessor("box_cutting", BoxCuttingProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> TARGETED_ROT = registryUtil.registerStructureProcessor("targeted_rot", TargetedRotProcessor.CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<GraveyardFeature.WebTemplateProcessor>> WEB = STRUCTURE_PROCESSORS.register("web", () -> GraveyardFeature.WebTemplateProcessor.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<CourtyardTerraceTemplateProcessor>> COURTYARD_TERRACE = STRUCTURE_PROCESSORS.register("courtyard_terrace", () -> CourtyardTerraceTemplateProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> WEB = registryUtil.registerStructureProcessor("web", GraveyardFeature.WebTemplateProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> COURTYARD_TERRACE = registryUtil.registerStructureProcessor("courtyard_terrace", CourtyardTerraceTemplateProcessor.CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<SoftReplaceProcessor>> SOFT_REPLACE = STRUCTURE_PROCESSORS.register("soft_replace", () -> SoftReplaceProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> SOFT_REPLACE = registryUtil.registerStructureProcessor("soft_replace", SoftReplaceProcessor.CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<SpawnerProcessor>> SPAWNER_PROCESSOR = STRUCTURE_PROCESSORS.register("spawner_processor", () -> SpawnerProcessor.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<UpdateMarkingProcessor>> UPDATE_MARKING_PROCESSOR = STRUCTURE_PROCESSORS.register("update_marking", () -> UpdateMarkingProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> SPAWNER_PROCESSOR = registryUtil.registerStructureProcessor("spawner_processor", SpawnerProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> UPDATE_MARKING_PROCESSOR = registryUtil.registerStructureProcessor("update_marking", UpdateMarkingProcessor.CODEC);
 
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<VerticalDecayProcessor>> VERTICAL_DECAY = STRUCTURE_PROCESSORS.register("vertical_decay", () -> VerticalDecayProcessor.CODEC);
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<WoodMultiPaletteSwizzle>> PLANK_MULTISWIZZLE = STRUCTURE_PROCESSORS.register("wood_multiswizzle", () -> WoodMultiPaletteSwizzle.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> VERTICAL_DECAY = registryUtil.registerStructureProcessor("vertical_decay", VerticalDecayProcessor.CODEC);
+	public static final Holder<MapCodec<? extends StructureProcessor>> PLANK_MULTISWIZZLE = registryUtil.registerStructureProcessor("wood_multiswizzle", WoodMultiPaletteSwizzle.CODEC);
 }

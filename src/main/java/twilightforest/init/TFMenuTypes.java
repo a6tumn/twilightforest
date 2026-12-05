@@ -1,17 +1,16 @@
 package twilightforest.init;
 
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Holder;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import twilightforest.TwilightForestMod;
+import tamaized.beanification.Autowired;
+import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.inventory.UncraftingMenu;
 
 public class TFMenuTypes {
 
-	public static final DeferredRegister<MenuType<?>> CONTAINERS = DeferredRegister.create(Registries.MENU, TwilightForestMod.ID);
+	@Autowired
+	private static RegistryUtil registryUtil;
 
-	public static final DeferredHolder<MenuType<?>, MenuType<UncraftingMenu>> UNCRAFTING = CONTAINERS.register("uncrafting",
-		() -> new MenuType<>(UncraftingMenu::fromNetwork, FeatureFlags.REGISTRY.allFlags()));
+	public static final Holder<MenuType<?>> UNCRAFTING = registryUtil.registerMenuType("uncrafting", new MenuType<>(UncraftingMenu::fromNetwork, FeatureFlags.REGISTRY.allFlags()));
 }

@@ -1,31 +1,33 @@
 package twilightforest.init;
 
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import tamaized.beanification.Autowired;
 import twilightforest.TwilightForestMod;
+import twilightforest.fabric.util.RegistryUtil;
 
 public class TFMapDecorations {
-	public static final DeferredRegister<MapDecorationType> DECORATIONS = DeferredRegister.create(Registries.MAP_DECORATION_TYPE, TwilightForestMod.ID);
 
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> HEDGE_MAZE = register("hedge_maze");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> SMALL_HOLLOW_HILL = register("small_hollow_hill");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> MEDIUM_HOLLOW_HILL = register("medium_hollow_hill");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> LARGE_HOLLOW_HILL = register("large_hollow_hill");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> QUEST_GROVE = register("quest_grove");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> NAGA_COURTYARD = register("naga_courtyard");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> LICH_TOWER = register("lich_tower");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> LABYRINTH = register("labyrinth");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> HYDRA_LAIR = register("hydra_lair");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> KNIGHT_STRONGHOLD = register("knight_stronghold");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> DARK_TOWER = register("dark_tower");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> YETI_LAIR = register("yeti_lair");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> AURORA_PALACE = register("aurora_palace");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> TROLL_CAVES = register("troll_caves");
-	public static final DeferredHolder<MapDecorationType, MapDecorationType> FINAL_CASTLE = register("final_castle");
+	@Autowired
+	private static RegistryUtil registryUtil;
 
-	private static DeferredHolder<MapDecorationType, MapDecorationType> register(String name) {
-		return DECORATIONS.register(name, () -> new MapDecorationType(TwilightForestMod.prefix(name), true, true));
+	public static final Holder<MapDecorationType> HEDGE_MAZE = register("hedge_maze");
+	public static final Holder<MapDecorationType> SMALL_HOLLOW_HILL = register("small_hollow_hill");
+	public static final Holder<MapDecorationType> MEDIUM_HOLLOW_HILL = register("medium_hollow_hill");
+	public static final Holder<MapDecorationType> LARGE_HOLLOW_HILL = register("large_hollow_hill");
+	public static final Holder<MapDecorationType> QUEST_GROVE = register("quest_grove");
+	public static final Holder<MapDecorationType> NAGA_COURTYARD = register("naga_courtyard");
+	public static final Holder<MapDecorationType> LICH_TOWER = register("lich_tower");
+	public static final Holder<MapDecorationType> LABYRINTH = register("labyrinth");
+	public static final Holder<MapDecorationType> HYDRA_LAIR = register("hydra_lair");
+	public static final Holder<MapDecorationType> KNIGHT_STRONGHOLD = register("knight_stronghold");
+	public static final Holder<MapDecorationType> DARK_TOWER = register("dark_tower");
+	public static final Holder<MapDecorationType> YETI_LAIR = register("yeti_lair");
+	public static final Holder<MapDecorationType> AURORA_PALACE = register("aurora_palace");
+	public static final Holder<MapDecorationType> TROLL_CAVES = register("troll_caves");
+	public static final Holder<MapDecorationType> FINAL_CASTLE = register("final_castle");
+
+	private static Holder<MapDecorationType> register(String name) {
+		return registryUtil.registerMapDecorationType(name, new MapDecorationType(TwilightForestMod.prefix(name), true, true));
 	}
 }
