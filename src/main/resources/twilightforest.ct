@@ -5,6 +5,10 @@ classTweaker v2 official
 inject-interface net/minecraft/world/level/block/Block twilightforest/fabric/interfaces/extensions/TwilightForestBlockExtension
 inject-interface net/minecraft/world/level/block/state/BlockState twilightforest/fabric/interfaces/extensions/TwilightForestBlockStateExtension
 
+inject-interface net/minecraft/world/item/Item twilightforest/fabric/interfaces/extensions/TwilightForestItemExtension
+inject-interface net/minecraft/world/item/ItemStack twilightforest/fabric/interfaces/extensions/TwilightForestItemStackExtension
+inject-interface net/minecraft/world/item/ProjectileWeaponItem twilightforest/fabric/interfaces/extensions/TwilightForestProjectileWeaponItemExtension
+
 # Enum Extensions
 
 # Access Wideners

@@ -42,7 +42,7 @@ public class MoonDialItem extends Item {
 			return;
 		}
 
-        ResourceKey<Level> levelResourceKey = stack.getOrDefault(TFDataComponents.MOON_DIAL_LEVEL, DEFAULT_LEVEL);
+        ResourceKey<Level> levelResourceKey = stack.getOrDefault(TFDataComponents.MOON_DIAL_LEVEL.value(), DEFAULT_LEVEL);
 		ServerLevel monitoredLevel = levelResourceKey == level.dimension() ? level : level.getServer().getLevel(levelResourceKey);
         this.updatePhase(stack, owner.position(), monitoredLevel);
 	}
@@ -63,16 +63,16 @@ public class MoonDialItem extends Item {
 		}
 
         ResourceKey<Level> tuneTarget = player.isShiftKeyDown() ? DEFAULT_LEVEL : level.dimension();
-        if (tuneTarget == stack.getOrDefault(TFDataComponents.MOON_DIAL_LEVEL, DEFAULT_LEVEL)) {
+        if (tuneTarget == stack.getOrDefault(TFDataComponents.MOON_DIAL_LEVEL.value(), DEFAULT_LEVEL)) {
             return InteractionResult.PASS;
         }
 
         if (tuneTarget != DEFAULT_LEVEL) {
-			stack.set(TFDataComponents.MOON_DIAL_DIMENSION, level.dimensionTypeRegistration().keyOrNull());
-			stack.set(TFDataComponents.MOON_DIAL_LEVEL, level.dimension());
+			stack.set(TFDataComponents.MOON_DIAL_DIMENSION.value(), level.dimensionTypeRegistration().unwrapKey().orElseThrow());
+			stack.set(TFDataComponents.MOON_DIAL_LEVEL.value(), level.dimension());
 		} else {
-			stack.remove(TFDataComponents.MOON_DIAL_DIMENSION);
-			stack.remove(TFDataComponents.MOON_DIAL_LEVEL);
+			stack.remove(TFDataComponents.MOON_DIAL_DIMENSION.value());
+			stack.remove(TFDataComponents.MOON_DIAL_LEVEL.value());
 		}
 
         this.updatePhase(stack, player.position(), serverLevel);
@@ -82,17 +82,17 @@ public class MoonDialItem extends Item {
 
 	private void updatePhase(ItemStack stack, Vec3 samplePos, @Nullable ServerLevel monitoredLevel) {
 		if (monitoredLevel == null || monitoredLevel.dimensionTypeRegistration().is(TFDimensionTypeTags.MOON_DIAL_INDETERMINATE)) {
-			stack.set(TFDataComponents.MOON_DIAL_PHASE, Optional.empty());
+			stack.set(TFDataComponents.MOON_DIAL_PHASE.value(), Optional.empty());
 		} else {
 			MoonPhase moonPhase = monitoredLevel.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, samplePos);
-			stack.set(TFDataComponents.MOON_DIAL_PHASE, Optional.of(moonPhase));
+			stack.set(TFDataComponents.MOON_DIAL_PHASE.value(), Optional.of(moonPhase));
 		}
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-		Optional<MoonPhase> moonPhase = stack.getOrDefault(TFDataComponents.MOON_DIAL_PHASE, Optional.empty());
-		ResourceKey<Level> levelResourceKey = stack.getOrDefault(TFDataComponents.MOON_DIAL_LEVEL, DEFAULT_LEVEL);
+		Optional<MoonPhase> moonPhase = stack.getOrDefault(TFDataComponents.MOON_DIAL_PHASE.value(), Optional.empty());
+		ResourceKey<Level> levelResourceKey = stack.getOrDefault(TFDataComponents.MOON_DIAL_LEVEL.value(), DEFAULT_LEVEL);
 
 		// Won't be wanting "Moon phase indeterminate in Overworld" to show on the tooltip, such as in JEI or fresh from a chest. Especially pairs with item model defaulting to the full moon
 		if (!Level.OVERWORLD.equals(levelResourceKey) || moonPhase.isPresent()) {

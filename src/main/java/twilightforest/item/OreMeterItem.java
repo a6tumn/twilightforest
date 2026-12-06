@@ -41,27 +41,27 @@ public class OreMeterItem extends Item {
 
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-		if (!stack.has(TFDataComponents.ORE_SCANNING))
+		if (!stack.has(TFDataComponents.ORE_SCANNING.value()))
 			return;
 
-		OreScannerComponent newScan = stack.get(TFDataComponents.ORE_SCANNING).tickScan(level);
+		OreScannerComponent newScan = stack.get(TFDataComponents.ORE_SCANNING.value()).tickScan(level);
 
 		if (newScan.isEmpty()) {
-			stack.remove(TFDataComponents.ORE_SCANNING);
+			stack.remove(TFDataComponents.ORE_SCANNING.value());
 			return;
 		}
 
 		if (!newScan.isFinished()) {
-			stack.set(TFDataComponents.ORE_LOADING, newScan.getTickProgress());
-			stack.set(TFDataComponents.ORE_SCANNING, newScan);
+			stack.set(TFDataComponents.ORE_LOADING.value(), newScan.getTickProgress());
+			stack.set(TFDataComponents.ORE_SCANNING.value(), newScan);
 			return;
 		}
 
 		// Scanning completed, save results to item
-		stack.set(TFDataComponents.ORE_DATA, OreScannerData.create(newScan.getResults(stack.get(TFDataComponents.ORE_FILTER)), newScan.centerChunkPos(), newScan.getVolume(level), getRange(stack)));
+		stack.set(TFDataComponents.ORE_DATA.value(), OreScannerData.create(newScan.getResults(stack.get(TFDataComponents.ORE_FILTER.value())), newScan.centerChunkPos(), newScan.getVolume(level), getRange(stack)));
 
-		stack.remove(TFDataComponents.ORE_LOADING);
-		stack.remove(TFDataComponents.ORE_SCANNING);
+		stack.remove(TFDataComponents.ORE_LOADING.value());
+		stack.remove(TFDataComponents.ORE_SCANNING.value());
 	}
 
 	@Override
@@ -96,10 +96,10 @@ public class OreMeterItem extends Item {
 			int scanTime = LOAD_TIME + range * 25;
 
 			OreScannerComponent data = OreScannerComponent.scanFromCenter(player.blockPosition(), range, scanTime);
-			stack.set(TFDataComponents.ORE_SCANNING, data);
+			stack.set(TFDataComponents.ORE_SCANNING.value(), data);
 		}
 
-		level.playSound(player, player.blockPosition(), TFSounds.ORE_METER_CRACKLE.get(), SoundSource.PLAYERS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+		level.playSound(player, player.blockPosition(), TFSounds.ORE_METER_CRACKLE.value(), SoundSource.PLAYERS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
 
 		return InteractionResult.PASS;
 	}
@@ -114,7 +114,7 @@ public class OreMeterItem extends Item {
 
 		int newRange = Mth.positiveModulo(getRange(stack) + 1, MAX_CHUNK_SEARCH_RANGE + 1);
 
-		stack.set(TFDataComponents.ORE_RANGE, newRange);
+		stack.set(TFDataComponents.ORE_RANGE.value(), newRange);
 		player.sendOverlayMessage(Component.translatable("misc.twilightforest.ore_meter_new_range", newRange));
 		level.playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.25F, 0.75F + (newRange * 0.1F));
 		return InteractionResult.SUCCESS;
@@ -129,21 +129,21 @@ public class OreMeterItem extends Item {
 		BlockState state = context.getLevel().getBlockState(context.getClickedPos());
 		if (!state.is(TFBlockTags.ORE_METER_TARGETABLE))
 			return super.useOn(context);
-		stack.set(TFDataComponents.ORE_FILTER, state.getBlock());
+		stack.set(TFDataComponents.ORE_FILTER.value(), state.getBlock());
 		context.getPlayer().sendOverlayMessage(Component.translatable("misc.twilightforest.ore_meter_set_block", Component.translatable(state.getBlock().getDescriptionId())));
-		context.getLevel().playSound(context.getPlayer(), context.getPlayer().blockPosition(), TFSounds.ORE_METER_TARGET_BLOCK.get(), SoundSource.PLAYERS, 0.5F, context.getLevel().getRandom().nextFloat() * 0.1F + 0.9F);
+		context.getLevel().playSound(context.getPlayer(), context.getPlayer().blockPosition(), TFSounds.ORE_METER_TARGET_BLOCK.value(), SoundSource.PLAYERS, 0.5F, context.getLevel().getRandom().nextFloat() * 0.1F + 0.9F);
 		return InteractionResult.SUCCESS;
 	}
 
 	//don't make the player hand spazz out when the NBT changes
 	@Override
-	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+	public boolean twilightforest$shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return slotChanged || newStack.getItem() != oldStack.getItem();
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-		Block block = stack.get(TFDataComponents.ORE_FILTER);
+		Block block = stack.get(TFDataComponents.ORE_FILTER.value());
 
 		if (block != null)
 			builder.accept(Component.translatable("misc.twilightforest.ore_meter_targeted_block", Component.translatable(block.getDescriptionId())).withStyle(ChatFormatting.GRAY));
@@ -152,15 +152,15 @@ public class OreMeterItem extends Item {
 	}
 
 	public static boolean isLoading(ItemStack stack) {
-		return stack.has(TFDataComponents.ORE_LOADING);
+		return stack.has(TFDataComponents.ORE_LOADING.value());
 	}
 
 	public static int getLoadProgress(ItemStack stack) {
-		return stack.getOrDefault(TFDataComponents.ORE_LOADING, 0);
+		return stack.getOrDefault(TFDataComponents.ORE_LOADING.value(), 0);
 	}
 
 	public static Integer getRange(ItemStack stack) {
-		return stack.getOrDefault(TFDataComponents.ORE_RANGE, 1);
+		return stack.getOrDefault(TFDataComponents.ORE_RANGE.value(), 1);
 	}
 
 }

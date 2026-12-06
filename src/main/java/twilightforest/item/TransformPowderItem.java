@@ -3,6 +3,8 @@ package twilightforest.item;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
@@ -12,11 +14,46 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import twilightforest.init.TFDataMaps;
-import twilightforest.util.datamaps.EntityTransformation;
+import twilightforest.init.TFEntities;
 import twilightforest.util.entities.EntityUtil;
 
+import java.util.Map;
+
 public class TransformPowderItem extends Item {
+	public static final Map<EntityType<?>, EntityType<?>> TRANSFORMATION_POWDER = Map.ofEntries(
+		Map.entry(TFEntities.MINOTAUR.value(), EntityTypes.ZOMBIFIED_PIGLIN),
+		Map.entry(EntityTypes.ZOMBIFIED_PIGLIN, TFEntities.MINOTAUR.value()),
+		Map.entry(TFEntities.DEER.value(), EntityTypes.COW),
+		Map.entry(EntityTypes.COW, TFEntities.DEER.value()),
+		Map.entry(TFEntities.BOAR.value(), EntityTypes.PIG),
+		Map.entry(EntityTypes.PIG, TFEntities.BOAR.value()),
+		Map.entry(TFEntities.BIGHORN_SHEEP.value(), EntityTypes.SHEEP),
+		Map.entry(EntityTypes.SHEEP, TFEntities.BIGHORN_SHEEP.value()),
+		Map.entry(TFEntities.DWARF_RABBIT.value(), EntityTypes.RABBIT),
+		Map.entry(EntityTypes.RABBIT, TFEntities.DWARF_RABBIT.value()),
+		Map.entry(TFEntities.TINY_BIRD.value(), EntityTypes.PARROT),
+		Map.entry(EntityTypes.PARROT, TFEntities.TINY_BIRD.value()),
+		Map.entry(TFEntities.RAVEN.value(), EntityTypes.BAT),
+		Map.entry(EntityTypes.BAT, TFEntities.RAVEN.value()),
+		Map.entry(TFEntities.HOSTILE_WOLF.value(), EntityTypes.WOLF),
+		Map.entry(EntityTypes.WOLF, TFEntities.HOSTILE_WOLF.value()),
+		Map.entry(TFEntities.PENGUIN.value(), EntityTypes.CHICKEN),
+		Map.entry(EntityTypes.CHICKEN, TFEntities.PENGUIN.value()),
+		Map.entry(TFEntities.HEDGE_SPIDER.value(), EntityTypes.SPIDER),
+		Map.entry(EntityTypes.SPIDER, TFEntities.HEDGE_SPIDER.value()),
+		Map.entry(TFEntities.SWARM_SPIDER.value(), EntityTypes.CAVE_SPIDER),
+		Map.entry(EntityTypes.CAVE_SPIDER, TFEntities.SWARM_SPIDER.value()),
+		Map.entry(TFEntities.WRAITH.value(), EntityTypes.VEX),
+		Map.entry(EntityTypes.VEX, TFEntities.WRAITH.value()),
+		Map.entry(TFEntities.SKELETON_DRUID.value(), EntityTypes.WITCH),
+		Map.entry(EntityTypes.WITCH, TFEntities.SKELETON_DRUID.value()),
+		Map.entry(TFEntities.CARMINITE_GHASTGUARD.value(), EntityTypes.GHAST),
+		Map.entry(EntityTypes.GHAST, TFEntities.CARMINITE_GHASTGUARD.value()),
+		Map.entry(TFEntities.TOWERWOOD_BORER.value(), EntityTypes.SILVERFISH),
+		Map.entry(EntityTypes.SILVERFISH, TFEntities.TOWERWOOD_BORER.value()),
+		Map.entry(TFEntities.MAZE_SLIME.value(), EntityTypes.SLIME),
+		Map.entry(EntityTypes.SLIME, TFEntities.MAZE_SLIME.value())
+	);
 
 	public TransformPowderItem(Properties properties) {
 		super(properties);
@@ -54,10 +91,10 @@ public class TransformPowderItem extends Item {
 		if (target instanceof OwnableEntity ownable && ownable.getOwner() != user)
 			return false;
 
-		EntityTransformation datamap = target.getType().builtInRegistryHolder().getData(TFDataMaps.TRANSFORMATION_POWDER);
+		EntityType<?> result = TRANSFORMATION_POWDER.get(target.getType());
 
-		if (datamap != null) {
-			boolean flag = EntityUtil.convertEntity(target, datamap.result());
+		if (result != null) {
+			boolean flag = EntityUtil.convertEntity(target, result);
 			if (flag && shrinkStack) {
 				powder.shrink(1);
 			}

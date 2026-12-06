@@ -38,7 +38,7 @@ public class ZombieWandItem extends ScepterItem {
 			return InteractionResult.SUCCESS;
 		}
 
-		LoyalZombie zombie = TFEntities.LOYAL_ZOMBIE.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+		LoyalZombie zombie = TFEntities.LOYAL_ZOMBIE.value().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
 		zombie.snapTo(result.getLocation());
 		if (!level.noCollision(zombie, zombie.getBoundingBox())) {
 			return InteractionResult.PASS;
@@ -56,7 +56,7 @@ public class ZombieWandItem extends ScepterItem {
 		if (!player.isCreative()) {
 			TFItemStackUtils.hurtButDontBreak(stack,1, serverLevel, player);
 		}
-		zombie.playSound(TFSounds.ZOMBIE_SCEPTER_USE.get(), 1.0F, 1.0F);
+		zombie.playSound(TFSounds.ZOMBIE_SCEPTER_USE.value(), 1.0F, 1.0F);
 		return InteractionResult.SUCCESS;
 	}
 }

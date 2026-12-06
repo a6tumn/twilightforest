@@ -12,7 +12,7 @@ public class SeekerBowItem extends BowItem {
 	}
 
 	@Override
-	public AbstractArrow customArrow(AbstractArrow arrow, ItemStack projectileStack, ItemStack weaponStack) {
+	public AbstractArrow twilightforest$customArrow(AbstractArrow arrow, ItemStack projectileStack, ItemStack weaponStack) {
 		return new SeekerArrow(arrow, projectileStack.copyWithCount(1), weaponStack);
 	}
 }

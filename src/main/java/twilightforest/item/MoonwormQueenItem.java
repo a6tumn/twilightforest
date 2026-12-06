@@ -95,11 +95,11 @@ public class MoonwormQueenItem extends Item {
 		int useTime = this.getUseDuration(stack, living) - useRemaining;
 
 		if (level instanceof ServerLevel serverLevel && useTime > FIRING_TIME && (!stack.nextDamageWillBreak() || living.hasInfiniteMaterials())) {
-			if (level.addFreshEntity(new MoonwormShot(TFEntities.MOONWORM_SHOT.get(), level, living))) {
+			if (level.addFreshEntity(new MoonwormShot(TFEntities.MOONWORM_SHOT.value(), level, living))) {
 				if (living instanceof Player player)
 					TFItemStackUtils.hurtButDontBreak(stack,2, serverLevel, player);
 
-				level.playSound(null, living.getX(), living.getY(), living.getZ(), TFSounds.MOONWORM_SQUISH.get(), living instanceof Player ? SoundSource.PLAYERS : SoundSource.NEUTRAL, 1.0F, 1.0F);
+				level.playSound(null, living.getX(), living.getY(), living.getZ(), TFSounds.MOONWORM_SQUISH.value(), living instanceof Player ? SoundSource.PLAYERS : SoundSource.NEUTRAL, 1.0F, 1.0F);
 				return true;
 			}
 		}
@@ -144,7 +144,7 @@ public class MoonwormQueenItem extends Item {
 					}
 				}
 
-				SoundType soundType = placedState.getSoundType(level, pos, player);
+				SoundType soundType = placedState.getSoundType();
 				level.playSound(player, pos, this.getPlaceSound(placedState, level, pos, player), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
 				level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, placedState));
 				if (level instanceof ServerLevel serverLevel)
@@ -155,7 +155,7 @@ public class MoonwormQueenItem extends Item {
 	}
 
 	private SoundEvent getPlaceSound(BlockState state, Level world, BlockPos pos, Player entity) {
-		return state.getSoundType(world, pos, entity).getPlaceSound();
+		return state.getSoundType().getPlaceSound();
 	}
 
 	private @Nullable BlockState getPlacementState(BlockPlaceContext context) {
@@ -187,6 +187,6 @@ public class MoonwormQueenItem extends Item {
 	}
 
 	private Block getBlock() {
-		return TFBlocks.MOONWORM.get();
+		return TFBlocks.MOONWORM.value();
 	}
 }

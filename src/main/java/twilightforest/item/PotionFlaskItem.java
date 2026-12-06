@@ -35,18 +35,18 @@ public class PotionFlaskItem extends Item {
 	}
 
 	@Override
-	public int getMaxStackSize(ItemStack stack) {
-		return stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY).potion().potion().isPresent() ? 1 : super.getMaxStackSize(stack);
+	public int twilightforest$getMaxStackSize(ItemStack stack) {
+		return stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY).potion().potion().isPresent() ? 1 : super.twilightforest$getMaxStackSize(stack);
 	}
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		return stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY).potion().potion().isPresent();
+		return stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY).potion().potion().isPresent();
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		return ARGB.opaque(stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY).potion().getColor());
+		return ARGB.opaque(stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY).potion().getColor());
 	}
 
 	@Override
@@ -62,7 +62,7 @@ public class PotionFlaskItem extends Item {
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		PotionFlaskComponent flaskContents = stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY);
+		PotionFlaskComponent flaskContents = stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY);
 
 		if (flaskContents.potion() == PotionContents.EMPTY) {
 			return InteractionResult.FAIL;
@@ -83,7 +83,7 @@ public class PotionFlaskItem extends Item {
 			stack.setCount(1);
 		}
 
-		PotionFlaskComponent flaskContents = stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY);
+		PotionFlaskComponent flaskContents = stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY);
 		if (flaskContents.potion() == PotionContents.EMPTY)
 			return stack;
 
@@ -99,7 +99,7 @@ public class PotionFlaskItem extends Item {
 				}
 			}
 			if (!player.hasInfiniteMaterials() && !player.isSpectator()) {
-				flaskContents.potion().potion().ifPresent(potion -> player.getData(TFDataAttachments.FLASK_DOSES).trackDrink(potion, player));
+				flaskContents.potion().potion().ifPresent(potion -> player.getAttachedOrCreate(TFDataAttachments.FLASK_DOSES).trackDrink(potion, player));
 			}
 		}
 
@@ -111,7 +111,7 @@ public class PotionFlaskItem extends Item {
 		if (remaining.breakable()) {
 			if (remaining.breakage() >= DOSES) {
 				if (!level.isClientSide()) {
-					level.playSound(null, entity, TFSounds.BRITTLE_FLASK_BREAK.get(), entity.getSoundSource(), 1.5F, 0.7F);
+					level.playSound(null, entity, TFSounds.BRITTLE_FLASK_BREAK.value(), entity.getSoundSource(), 1.5F, 0.7F);
 				}
 				if (single) {
 					stack.shrink(1);
@@ -119,11 +119,11 @@ public class PotionFlaskItem extends Item {
 				return stack;
 			}
 			if (!level.isClientSide()) {
-				level.playSound(null, entity, TFSounds.BRITTLE_FLASK_CRACK.get(), entity.getSoundSource(), 1.5F, 2.0F);
+				level.playSound(null, entity, TFSounds.BRITTLE_FLASK_CRACK.value(), entity.getSoundSource(), 1.5F, 2.0F);
 			}
 		}
 
-		drunk.set(TFDataComponents.POTION_FLASK_CONTENTS, remaining);
+		drunk.set(TFDataComponents.POTION_FLASK_CONTENTS.value(), remaining);
 		if (!single && entity instanceof Player player) {
 			InventoryUtil.giveItemToPlayer(player, drunk, Prediction.PREDICTED);
 		}
@@ -131,7 +131,7 @@ public class PotionFlaskItem extends Item {
 	}
 
 	private boolean tryFillFlask(ItemStack flask, ItemStack other, ClickAction action, Player player) {
-		PotionFlaskComponent flaskContents = flask.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY);
+		PotionFlaskComponent flaskContents = flask.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY);
 		PotionContents potionContents = other.get(DataComponents.POTION_CONTENTS);
 
 		if (action == ClickAction.SECONDARY && potionContents != null) {
@@ -140,11 +140,11 @@ public class PotionFlaskItem extends Item {
 				if (flask.getCount() > 1) {
 					ItemStack flaskCopy = flask.copyWithCount(1);
 					flask.shrink(1);
-					flaskCopy.update(TFDataComponents.POTION_FLASK_CONTENTS, flaskContents, component -> component.tryAddDose(potionContents));
+					flaskCopy.update(TFDataComponents.POTION_FLASK_CONTENTS.value(), flaskContents, component -> component.tryAddDose(potionContents));
 					InventoryUtil.giveItemToPlayer(player, flaskCopy, Prediction.PREDICTED);
 				} else {
 					// Otherwise, just use the existing stack. Having it jump around the inventory is weird.
-					flask.update(TFDataComponents.POTION_FLASK_CONTENTS, flaskContents, component -> component.tryAddDose(potionContents));
+					flask.update(TFDataComponents.POTION_FLASK_CONTENTS.value(), flaskContents, component -> component.tryAddDose(potionContents));
 				}
 
 				if (!player.getAbilities().instabuild) {
@@ -152,7 +152,7 @@ public class PotionFlaskItem extends Item {
 					InventoryUtil.giveItemToPlayer(player, new ItemStack(Items.GLASS_BOTTLE), Prediction.PREDICTED);
 				}
 
-				player.playSound(TFSounds.FLASK_FILL.get(), (flaskContents.doses() + 1) * 0.25F, player.level().getRandom().nextFloat() * 0.1F + 0.9F);
+				player.playSound(TFSounds.FLASK_FILL.value(), (flaskContents.doses() + 1) * 0.25F, player.level().getRandom().nextFloat() * 0.1F + 0.9F);
 				return true;
 			}
 		}
@@ -162,13 +162,13 @@ public class PotionFlaskItem extends Item {
 
 	@Override
 	public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
-		return Optional.of(new Tooltip(stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY), DOSES));
+		return Optional.of(new Tooltip(stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY), DOSES));
 	}
 
 	//copied from Item.getBarWidth, but reversed the "durability" check so it increments up, not down
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		return Math.round(13.0F - Math.abs(stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY).doses() - DOSES) * 13.0F / DOSES);
+		return Math.round(13.0F - Math.abs(stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.value(), PotionFlaskComponent.EMPTY).doses() - DOSES) * 13.0F / DOSES);
 	}
 
 	public record Tooltip(PotionFlaskComponent component, int maxDoses) implements TooltipComponent {
