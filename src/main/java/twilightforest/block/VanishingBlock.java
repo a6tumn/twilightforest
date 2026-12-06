@@ -62,7 +62,7 @@ public class VanishingBlock extends Block {
 		for (int iter = 0; !queue.isEmpty() && iter < limit; iter++) {
 			BlockPos cur = queue.pop();
 			BlockState state = getter.getBlockState(cur);
-			if (state.getBlock() == TFBlocks.LOCKED_VANISHING_BLOCK.get() && state.getValue(LockedVanishingBlock.LOCKED)) {
+			if (state.getBlock() == TFBlocks.LOCKED_VANISHING_BLOCK.value() && state.getValue(LockedVanishingBlock.LOCKED)) {
 				return true;
 			}
 
@@ -109,13 +109,13 @@ public class VanishingBlock extends Block {
 	}
 
 	@Override
-	public float getExplosionResistance(BlockState state, BlockGetter getter, BlockPos pos, Explosion explosion) {
-		return !state.getValue(ACTIVE) ? 6000F : super.getExplosionResistance(state, getter, pos, explosion);
+	public float twilightforest$getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion) {
+		return !state.getValue(ACTIVE) ? 6000F : super.twilightforest$getExplosionResistance(state, level, pos, explosion);
 	}
 
 	@Override
-	public boolean canEntityDestroy(BlockState state, BlockGetter getter, BlockPos pos, Entity entity) {
-		return !state.getValue(ACTIVE) ? !areBlocksLocked(getter, pos) : super.canEntityDestroy(state, getter, pos, entity);
+	public boolean twilightforest$canEntityDestroy(BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
+		return !state.getValue(ACTIVE) ? !areBlocksLocked(level, pos) : super.twilightforest$canEntityDestroy(state, level, pos, entity);
 	}
 
 	@Override
@@ -134,9 +134,9 @@ public class VanishingBlock extends Block {
 		if (this.isVanished(state)) {
 			if (state.getValue(ACTIVE)) {
 				level.setBlockAndUpdate(pos, state.setValue(VANISHED, false).setValue(ACTIVE, false));
-				level.playSound(null, pos, TFSounds.REAPPEAR_BLOCK.get(), SoundSource.BLOCKS, 0.3F, 0.3F);
+				level.playSound(null, pos, TFSounds.REAPPEAR_BLOCK.value(), SoundSource.BLOCKS, 0.3F, 0.3F);
 			} else {
-				level.playSound(null, pos, TFSounds.REAPPEAR_POOF.get(), SoundSource.BLOCKS, 0.3F, 0.5F);
+				level.playSound(null, pos, TFSounds.REAPPEAR_POOF.value(), SoundSource.BLOCKS, 0.3F, 0.5F);
 				level.setBlockAndUpdate(pos, state.setValue(ACTIVE, true));
 				level.scheduleTick(pos, this, 15);
 			}
@@ -149,7 +149,7 @@ public class VanishingBlock extends Block {
 					level.removeBlock(pos, false);
 				}
 
-				level.playSound(null, pos, state.getBlock() == TFBlocks.REAPPEARING_BLOCK.get() ? TFSounds.REAPPEAR_POOF.get() : TFSounds.VANISHING_BLOCK.get(), SoundSource.BLOCKS, 0.3F, 0.5F);
+				level.playSound(null, pos, state.getBlock() == TFBlocks.REAPPEARING_BLOCK.value() ? TFSounds.REAPPEAR_POOF.value() : TFSounds.VANISHING_BLOCK.value(), SoundSource.BLOCKS, 0.3F, 0.5F);
 
 				for (Direction e : Direction.values()) {
 					this.tryActivate(level, pos.relative(e), true);
@@ -189,7 +189,7 @@ public class VanishingBlock extends Block {
 
 		if (areBlocksLocked(level, pos)) {
 			if (playSoundWhenLocked) {
-				level.playSound(null, pos, TFSounds.LOCKED_VANISHING_BLOCK.get(), SoundSource.BLOCKS, 1.0F, 0.3F);
+				level.playSound(null, pos, TFSounds.LOCKED_VANISHING_BLOCK.value(), SoundSource.BLOCKS, 1.0F, 0.3F);
 			}
 			return;
 		}

@@ -1,8 +1,15 @@
 package twilightforest.fabric.interfaces.extensions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BeaconBeamBlock;
@@ -29,6 +36,19 @@ public interface TwilightForestBlockExtension {
 		if (!(self() instanceof BeaconBeamBlock beaconBeamBlock))
 			throw new AssertionError();
 		return beaconBeamBlock.getColor().getTextureDiffuseColor();
+	}
+
+	default float twilightforest$getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion) {
+		return self().getExplosionResistance();
+	}
+
+	default boolean twilightforest$canEntityDestroy(BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
+		if (entity instanceof EnderDragon)
+			return !this.self().defaultBlockState().is(BlockTags.DRAGON_IMMUNE);
+		else if ((entity instanceof WitherBoss) || (entity instanceof WitherSkull))
+			return state.isAir() || WitherBoss.canDestroy(state);
+
+		return true;
 	}
 
 	private Block self() {

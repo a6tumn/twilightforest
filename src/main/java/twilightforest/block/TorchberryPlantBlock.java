@@ -47,7 +47,7 @@ public class TorchberryPlantBlock extends TFPlantBlock implements BonemealableBl
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult result) {
 		if (state.getValue(HAS_BERRIES)) {
 			level.setBlockAndUpdate(pos, state.setValue(HAS_BERRIES, false));
-			level.playSound(null, pos, TFSounds.PICKED_TORCHBERRIES.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+			level.playSound(null, pos, TFSounds.PICKED_TORCHBERRIES.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 			if (level instanceof ServerLevel serverLevel) {
 				dropFromBlockInteractLootTable(
 					serverLevel,
@@ -65,7 +65,7 @@ public class TorchberryPlantBlock extends TFPlantBlock implements BonemealableBl
 						stack
 					))
 				);
-				player.awardStat(TFStats.TORCHBERRIES_HARVESTED.get());
+				player.awardStat(TFStats.TORCHBERRIES_HARVESTED.value());
 			}
 			return InteractionResult.SUCCESS;
 		}

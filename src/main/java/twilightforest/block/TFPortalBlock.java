@@ -1,5 +1,6 @@
 package twilightforest.block;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.BlockPos;
@@ -36,8 +37,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jspecify.annotations.Nullable;
 import twilightforest.config.TFConfig;
@@ -77,9 +76,7 @@ public class TFPortalBlock extends HalfTransparentBlock implements LiquidBlockCo
 			List<Entity> list = level.getEntitiesOfClass(Entity.class, new AABB(pos).inflate(range));
 
 			for (Entity victim : list) {
-				if (!EventHooks.onEntityStruckByLightning(victim, bolt)) {
-					victim.thunderHit((ServerLevel) level, bolt);
-				}
+				victim.thunderHit((ServerLevel) level, bolt);
 			}
 		}
 	}
@@ -177,7 +174,7 @@ public class TFPortalBlock extends HalfTransparentBlock implements LiquidBlockCo
 
 				for (Map.Entry<BlockPos, Boolean> checkedPos : blocksChecked.entrySet()) {
 					if (checkedPos.getValue()) {
-						level.setBlock(checkedPos.getKey(), TFBlocks.TWILIGHT_PORTAL.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+						level.setBlock(checkedPos.getKey(), TFBlocks.TWILIGHT_PORTAL.value().defaultBlockState(), Block.UPDATE_CLIENTS);
 					}
 				}
 
@@ -223,7 +220,7 @@ public class TFPortalBlock extends HalfTransparentBlock implements LiquidBlockCo
 					if (!TFPortalBlock.isPlayerNotifiedOfRequirement(player)) {
 						// .doesPlayerHaveRequiredAdvancement null-checks already, so we can skip null-checking the `requirement`
 						DisplayInfo info = requirement.value().display().orElse(null);
-						PacketDistributor.sendToPlayer(player, info == null ? new MissingAdvancementToastPacket(Component.translatable("twilightforest.ui.advancement.no_title"), new ItemStackTemplate(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.get().asItem())) : new MissingAdvancementToastPacket(info.title(), info.icon()));
+						ServerPlayNetworking.send(player, info == null ? new MissingAdvancementToastPacket(Component.translatable("twilightforest.ui.advancement.no_title"), new ItemStackTemplate(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.value().asItem())) : new MissingAdvancementToastPacket(info.title(), info.icon()));
 						TFPortalBlock.playerNotifiedOfRequirement(player);
 					}
 
@@ -246,7 +243,7 @@ public class TFPortalBlock extends HalfTransparentBlock implements LiquidBlockCo
 			return;
 
 		if (random == 0) {
-			level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, TFSounds.PORTAL_WHOOSH.get(), SoundSource.BLOCKS, 0.5F, rand.nextFloat() * 0.4F + 0.8F, false);
+			level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, TFSounds.PORTAL_WHOOSH.value(), SoundSource.BLOCKS, 0.5F, rand.nextFloat() * 0.4F + 0.8F, false);
 		}
 
 		for (int i = 0; i < 4; ++i) {
@@ -276,8 +273,8 @@ public class TFPortalBlock extends HalfTransparentBlock implements LiquidBlockCo
 		if (!(entity instanceof Player player))
 			return 0;
 		return player.getAbilities().invulnerable
-			? level.getGameRules().get(TFGameRules.TF_PORTAL_CREATIVE_DELAY.get())
-			: level.getGameRules().get(TFGameRules.TF_PORTAL_DEFAULT_DELAY.get());
+			? level.getGameRules().get(TFGameRules.TF_PORTAL_CREATIVE_DELAY.value())
+			: level.getGameRules().get(TFGameRules.TF_PORTAL_DEFAULT_DELAY.value());
 	}
 
 	@Nullable

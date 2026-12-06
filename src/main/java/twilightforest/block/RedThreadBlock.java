@@ -17,7 +17,7 @@ public class RedThreadBlock extends MultifaceBlock implements EntityBlock {
 
 	@Override
 	public boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
-		return ctx.getItemInHand().is(TFBlocks.RED_THREAD.asItem());
+		return ctx.getItemInHand().is(TFBlocks.RED_THREAD.value().asItem());
 	}
 
 	@Override

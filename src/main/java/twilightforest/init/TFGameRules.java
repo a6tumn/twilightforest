@@ -14,15 +14,15 @@ public class TFGameRules {
 	@Autowired
 	private static RegistryUtil registryUtil;
 
-	public static final Holder<GameRule<?>> ENFORCED_PROGRESSION_RULE = registerBoolean("twilightforest_enforced_progression", GameRuleCategory.UPDATES, true);
-	public static final Holder<GameRule<?>> TF_PORTAL_DEFAULT_DELAY = registerInteger("players_twilight_portal_default_delay", GameRuleCategory.PLAYER, 60, 0);
-	public static final Holder<GameRule<?>> TF_PORTAL_CREATIVE_DELAY = registerInteger("players_twilight_portal_creative_delay", GameRuleCategory.PLAYER, 0, 0);
+	public static final Holder<GameRule<Boolean>> ENFORCED_PROGRESSION_RULE = registerBoolean("twilightforest_enforced_progression", GameRuleCategory.UPDATES, true);
+	public static final Holder<GameRule<Integer>> TF_PORTAL_DEFAULT_DELAY = registerInteger("players_twilight_portal_default_delay", GameRuleCategory.PLAYER, 60, 0);
+	public static final Holder<GameRule<Integer>> TF_PORTAL_CREATIVE_DELAY = registerInteger("players_twilight_portal_creative_delay", GameRuleCategory.PLAYER, 0, 0);
 
-	public static Holder<GameRule<?>> registerBoolean(String id, GameRuleCategory category, boolean defaultValue) {
+	public static Holder<GameRule<Boolean>> registerBoolean(String id, GameRuleCategory category, boolean defaultValue) {
 		return registryUtil.registerGameRule(id, new GameRule<>(category, GameRuleType.BOOL, BoolArgumentType.bool(), GameRuleTypeVisitor::visitBoolean, Codec.BOOL, b -> b ? 1 : 0, defaultValue, FeatureFlagSet.of()));
 	}
 
-	public static Holder<GameRule<?>> registerInteger(String id, GameRuleCategory category, int defaultValue, int min) {
+	public static Holder<GameRule<Integer>> registerInteger(String id, GameRuleCategory category, int defaultValue, int min) {
 		return registryUtil.registerGameRule(id, new GameRule<>(category, GameRuleType.INT, IntegerArgumentType.integer(min, Integer.MAX_VALUE), GameRuleTypeVisitor::visitInteger, Codec.INT, i -> i, defaultValue, FeatureFlagSet.of()));
 	}
 }

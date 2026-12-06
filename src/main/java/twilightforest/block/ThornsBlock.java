@@ -60,9 +60,9 @@ public class ThornsBlock extends ConnectableRotatedPillarBlock implements Simple
 	@Override
 	public boolean canConnectTo(Direction.Axis thisAxis, Direction facing, BlockState facingState, boolean solidSide) {
 		return (facingState.getBlock() instanceof ThornsBlock
-			|| facingState.getBlock().equals(TFBlocks.THORN_ROSE.get())
-			|| facingState.getBlock().equals(TFBlocks.THORN_LEAVES.get())
-			|| facingState.getBlock().equals(TFBlocks.WEATHERED_DEADROCK.get()));
+			|| facingState.getBlock().equals(TFBlocks.THORN_ROSE.value())
+			|| facingState.getBlock().equals(TFBlocks.THORN_LEAVES.value())
+			|| facingState.getBlock().equals(TFBlocks.WEATHERED_DEADROCK.value()));
 	}
 
 	@Override
@@ -108,7 +108,7 @@ public class ThornsBlock extends ConnectableRotatedPillarBlock implements Simple
 	}
 
 	@Override
-	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
+	public boolean twilightforest$onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
 		if (!player.isCreative()) {
 			if (!level.isClientSide()) {
 				// grow more
@@ -116,7 +116,7 @@ public class ThornsBlock extends ConnectableRotatedPillarBlock implements Simple
 			}
 			return false;
 		} else {
-			return super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
+			return super.twilightforest$onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
 		}
 	}
 

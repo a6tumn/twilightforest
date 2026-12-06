@@ -233,7 +233,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<GameRule<?>> registerGameRule(String name, GameRule<?> value) {
+	public <T> Holder<GameRule<T>> registerGameRule(String name, GameRule<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.GAME_RULE,
 			TwilightForestMod.prefix(name),

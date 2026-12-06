@@ -3,7 +3,13 @@
   "mixins": [
     "extensions.BeaconBlockEntityMixin",
     "extensions.BlockBehaviour$BlockStateBaseMixin",
-    "extensions.ServerPlayerGameModeMixin"
+    "extensions.BreakDoorGoalMixin",
+    "extensions.EnderDragonMixin",
+    "extensions.ExplosionDamageCalculatorMixin",
+    "extensions.RemoveBlockGoalMixin",
+    "extensions.ServerPlayerGameModeMixin",
+    "extensions.WitherBossMixin",
+    "extensions.WitherSkullMixin"
   ],
   "client": [
     "extensions.MultiPlayerGameModeMixin"

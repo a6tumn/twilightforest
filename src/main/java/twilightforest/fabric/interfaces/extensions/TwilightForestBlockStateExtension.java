@@ -1,8 +1,11 @@
 package twilightforest.fabric.interfaces.extensions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,6 +19,14 @@ public interface TwilightForestBlockStateExtension {
 
 	default Integer twilightforest$getBeaconColorMultiplier(LevelReader level, BlockPos pos, BlockPos beacon) {
 		return self().getBlock().twilightforest$getBeaconColorMultiplier(self(), level, pos, beacon);
+	}
+
+	default float twilightforest$getExplosionResistance(BlockGetter level, BlockPos pos, Explosion explosion) {
+		return self().getBlock().twilightforest$getExplosionResistance(self(), level, pos, explosion);
+	}
+
+	default boolean twilightforest$canEntityDestroy(BlockGetter level, BlockPos pos, Entity entity) {
+		return self().getBlock().twilightforest$canEntityDestroy(self(), level, pos, entity);
 	}
 
 	private BlockState self() {

@@ -9,10 +9,6 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.TriState;
-import net.minecraft.world.item.BoneMealItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -23,8 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.jspecify.annotations.Nullable;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFItems;
@@ -52,15 +46,6 @@ public class UberousSoilBlock extends Block implements BonemealableBlock {
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		BlockState state = ctx.getLevel().getBlockState(ctx.getClickedPos().above());
 		return state.isSolid() && !(state.getBlock() instanceof BonemealableBlock && !state.is(this)) ? Blocks.DIRT.defaultBlockState() : super.getStateForPlacement(ctx);
-	}
-
-	@Override
-	public TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos soilPosition, Direction facing, BlockState plant) {
-		if (facing.getAxis() != Direction.Axis.Y)
-			return TriState.FALSE;
-		if (plant.is(BlockTags.CROPS))
-			return TriState.TRUE;
-		return super.canSustainPlant(state, level, soilPosition, facing, plant);
 	}
 
 	@Override
@@ -135,11 +120,10 @@ public class UberousSoilBlock extends Block implements BonemealableBlock {
 
 	private void scheduleBonemeal(ServerLevel level, BlockPos target) {
 		MinecraftServer server = level.getServer();
-		FakePlayer fakePlayer = FakePlayerFactory.getMinecraft(level);
 		server.schedule(new TickTask(server.getTickCount(), () -> {
 			//We need to use a tick task so that plants that grow into tall variants don't just break upon growth
 			for (int i = 0; i < 15; i++)
-				BoneMealItem.applyBonemeal(new ItemStack(Items.BONE_MEAL), level, target, fakePlayer);
+				growCrop(level, target, BonemealSource.INTERACTION);
 		}));
 		level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, target, 15); // Bonemeal particles
 	}
@@ -152,7 +136,7 @@ public class UberousSoilBlock extends Block implements BonemealableBlock {
 	@Override
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource rand) {
 		if (level.isClientSide() && rand.nextInt(5) == 0) {
-			if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.isHolding(TFItems.MAGIC_BEANS.get())) {
+			if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.isHolding(TFItems.MAGIC_BEANS.value())) {
 				for (int i = 0; i < 2; i++) {
 					level.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + rand.nextDouble(), pos.getY() + 1.25D, pos.getZ() + rand.nextDouble(), 0.0D, 0.0D, 0.0D);
 				}
@@ -235,5 +219,11 @@ public class UberousSoilBlock extends Block implements BonemealableBlock {
 		level.setBlockAndUpdate(pos, this.defaultBlockState());
 		if (!level.getBlockState(pos.above()).isAir())
 			level.scheduleTick(pos, this, 1);
+	}
+
+	private static void growCrop(ServerLevel level, BlockPos pos, BonemealSource source) {
+		BlockState state = level.getBlockState(pos);
+		if (state.getBlock() instanceof BonemealableBlock block && block.isValidBonemealTarget(level, pos, state, source) && block.isBonemealSuccess(level, level.getRandom(), pos, state, source))
+			block.performBonemeal(level, level.getRandom(), pos, state, source);
 	}
 }

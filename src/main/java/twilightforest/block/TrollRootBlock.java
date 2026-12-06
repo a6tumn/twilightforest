@@ -43,8 +43,8 @@ public class TrollRootBlock extends Block {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult result) {
 		if (state.is(TFBlocks.TROLLBER)) {
-			level.setBlock(pos, TFBlocks.TROLLVIDR.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-			level.playSound(null, pos, TFSounds.PICKED_TORCHBERRIES.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+			level.setBlock(pos, TFBlocks.TROLLVIDR.value().defaultBlockState(), Block.UPDATE_CLIENTS);
+			level.playSound(null, pos, TFSounds.PICKED_TORCHBERRIES.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 			if (level instanceof ServerLevel serverLevel) {
 				dropFromBlockInteractLootTable(
 					serverLevel,
@@ -62,7 +62,7 @@ public class TrollRootBlock extends Block {
 						stack
 					))
 				);
-				player.awardStat(TFStats.TORCHBERRIES_HARVESTED.get());
+				player.awardStat(TFStats.TORCHBERRIES_HARVESTED.value());
 			}
 			return InteractionResult.SUCCESS;
 		}
