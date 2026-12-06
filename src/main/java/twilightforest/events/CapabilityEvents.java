@@ -1,22 +1,18 @@
 package twilightforest.events;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Unit;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelData;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import tamaized.beanification.PostConstruct;
 import twilightforest.components.entity.FortificationShieldAttachment;
 import twilightforest.config.TFConfig;
 import twilightforest.init.TFDataAttachments;
@@ -27,67 +23,41 @@ import twilightforest.world.TFTeleporter;
 @Component
 public class CapabilityEvents {
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(this::updateShields);
-		bus.addListener(this::updatePlayerCaps);
-		bus.addListener(this::absorbShieldHits);
-		bus.addListener(this::spawnInTFIfNecessary);
-		bus.addListener(this::playerLogsIn);
+	@PostConstruct
+	private void setup() {
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::absorbShieldHits);
+		ServerPlayerEvents.AFTER_RESPAWN.register(this::spawnInTFIfNecessary);
+		ServerPlayerEvents.JOIN.register(this::playerLogsIn);
 	}
 
-	private void updateShields(EntityTickEvent.Post event) {
-		if (event.getEntity() instanceof LivingEntity living && !living.level().isClientSide() && living.hasData(TFDataAttachments.FORTIFICATION_SHIELDS)) {
-			event.getEntity().getData(TFDataAttachments.FORTIFICATION_SHIELDS).tick(living);
-		}
-	}
-
-	private void updatePlayerCaps(PlayerTickEvent.Post event) {
-		if (event.getEntity().getData(TFDataAttachments.FEATHER_FAN)) {
-			event.getEntity().setIgnoreFallDamageFromCurrentImpulse(true, event.getEntity().position());
-			event.getEntity().currentImpulseImpactPos = event.getEntity().position();
-
-			if (event.getEntity().onGround() || event.getEntity().isSwimming() || event.getEntity().isInWater()) {
-				event.getEntity().setData(TFDataAttachments.FEATHER_FAN, false);
-			}
-		}
-		event.getEntity().getData(TFDataAttachments.YETI_THROWING).tick(event.getEntity());
-		event.getEntity().getData(TFDataAttachments.TF_PORTAL_COOLDOWN).tick(event.getEntity());
-	}
-
-	private void absorbShieldHits(LivingIncomingDamageEvent event) {
-		LivingEntity living = event.getEntity();
+	private boolean absorbShieldHits(LivingEntity entity, DamageSource source, float amount) {
 		// shields
-		if (!living.level().isClientSide() && !event.getSource().is(DamageTypeTags.BYPASSES_ARMOR)) {
-            FortificationShieldAttachment attachment = living.getData(TFDataAttachments.FORTIFICATION_SHIELDS);
+		if (!entity.level().isClientSide() && !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
+            FortificationShieldAttachment attachment = entity.getAttachedOrCreate(TFDataAttachments.FORTIFICATION_SHIELDS);
 			if (attachment.shieldsLeft() > 0) {
-				if (living.getInvulnerableTime() <= 0) {
-					attachment.breakShield(living, false);
-					FortificationShieldAttachment.addShieldBreakParticles(event.getSource(), living);
-					living.setInvulnerableTime(20); //invulnerableDuration was only a static constant.
+				if (entity.getInvulnerableTime() <= 0) {
+					attachment.breakShield(entity, false);
+					FortificationShieldAttachment.addShieldBreakParticles(source, entity);
+					entity.setInvulnerableTime(20); //invulnerableDuration was only a static constant.
 				}
-				event.setCanceled(true);
+				return false;
 			}
 		}
+
+		return true;
 	}
 
-	private void spawnInTFIfNecessary(PlayerEvent.PlayerRespawnEvent event) {
-		if (!(event.getEntity() instanceof ServerPlayer serverPlayer))
-			return;
-
-		if (serverPlayer.getRespawnConfig() == null) {
-			newSpawnInTwilightForest(serverPlayer);
+	private void spawnInTFIfNecessary(ServerPlayer oldPlayer, ServerPlayer newPlayer, boolean alive) {
+		if (newPlayer.getRespawnConfig() == null) {
+			newSpawnInTwilightForest(newPlayer);
 		}
 	}
 
 	/**
 	 * When player logs in, report conflict status, set progression status
 	 */
-	public void playerLogsIn(PlayerEvent.PlayerLoggedInEvent event) {
-		if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof ServerPlayer player))
-			return;
-		dataFixLegacyBanish(player);
-		if (!player.hasData(TFDataAttachments.BANISHED_TO_TWILIGHT_FOREST))
+	public void playerLogsIn(ServerPlayer player) {
+		if (!player.hasAttached(TFDataAttachments.BANISHED_TO_TWILIGHT_FOREST))
 			newSpawnInTwilightForest(player);
 	}
 
@@ -107,23 +77,6 @@ public class CapabilityEvents {
 			LevelData.RespawnData.of(TFDimension.DIMENSION_KEY, newDefaultSpawn, player.getYRot(), player.getXRot()), true);
 		player.setRespawnPosition(newSpawn, false);
 
-		player.setData(TFDataAttachments.BANISHED_TO_TWILIGHT_FOREST, Unit.INSTANCE);
-	}
-
-	private static void dataFixLegacyBanish(ServerPlayer player) {
-		CompoundTag tagCompound = player.getPersistentData();
-		if (!tagCompound.contains(Player.PERSISTED_NBT_TAG))
-			return;
-		CompoundTag playerData = tagCompound.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
-		if (!playerData.contains("twilightforest_banished"))
-			return;
-
-		playerData.remove("twilightforest_banished");
-		tagCompound.put(Player.PERSISTED_NBT_TAG, playerData);
-
-		if (player.hasData(TFDataAttachments.BANISHED_TO_TWILIGHT_FOREST))
-			return;
-
-		player.setData(TFDataAttachments.BANISHED_TO_TWILIGHT_FOREST, Unit.INSTANCE);
+		player.setAttached(TFDataAttachments.BANISHED_TO_TWILIGHT_FOREST, Unit.INSTANCE);
 	}
 }

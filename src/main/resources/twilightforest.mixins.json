@@ -1,6 +1,9 @@
 {
   "package": "twilightforest.fabric.mixin",
   "mixins": [
+    "events.EntityMixin",
+    "events.PlayerMixin",
+    "events.ServerLevelMixin",
     "extensions.BeaconBlockEntityMixin",
     "extensions.BlockBehaviour$BlockStateBaseMixin",
     "extensions.BreakDoorGoalMixin",
@@ -12,6 +15,7 @@
     "extensions.WitherSkullMixin"
   ],
   "client": [
+    "events.ClientLevelMixin",
     "extensions.MultiPlayerGameModeMixin"
   ],
   "minVersion": "0.8",
