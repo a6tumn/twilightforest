@@ -1,11 +1,12 @@
 package twilightforest.client.model.block.patch;
 
 import com.mojang.math.Quadrant;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.cuboid.CuboidFace;
 import net.minecraft.client.resources.model.cuboid.FaceBakery;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -16,14 +17,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
-import net.neoforged.neoforge.client.model.ExtraFaceData;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import twilightforest.block.PatchBlock;
 
 import java.util.List;
+import java.util.function.Predicate;
 
-public class PatchModel implements DynamicBlockStateModel {
+public class PatchModel implements BlockStateModel {
 
 	private final BakedQuad.MaterialInfo materialInfo;
 	private final boolean shaggify;
@@ -38,19 +39,28 @@ public class PatchModel implements DynamicBlockStateModel {
 	}
 
 	@Override
-	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+	public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cullTest) {
 		QuadCollection.Builder quadCollection = new QuadCollection.Builder();
 
-        this.collectParts(
-				state.getValueOrElse(PatchBlock.NORTH, false),
-				state.getValueOrElse(PatchBlock.EAST, false),
-				state.getValueOrElse(PatchBlock.SOUTH, false),
-				state.getValueOrElse(PatchBlock.WEST, false),
-				random,
-				quadCollection
+		this.collectParts(
+			state.getValueOrElse(PatchBlock.NORTH, false),
+			state.getValueOrElse(PatchBlock.EAST, false),
+			state.getValueOrElse(PatchBlock.SOUTH, false),
+			state.getValueOrElse(PatchBlock.WEST, false),
+			random,
+			quadCollection
 		);
 
-		parts.add(new SimpleModelWrapper(quadCollection.build(), this.materialInfo.ambientOcclusion(), this.particleMaterial()));
+		QuadCollection collection = quadCollection.build();
+		for (BakedQuad quad : collection.getAll()) {
+			emitter.fromBakedQuad(quad);
+			emitter.emit();
+		}
+	}
+
+	@Override
+	public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
+		// This method will not do anything as this is a Fabric model
 	}
 
 	@Override
@@ -181,7 +191,7 @@ public class PatchModel implements DynamicBlockStateModel {
 			default -> new CuboidFace.UVs(minX, minZ, maxX, maxZ);
 		};
 
-		return FaceBakery.bakeQuad(interner, new Vector3f(minX, minY, minZ), new Vector3f(maxX, maxY, maxZ), uvs, direction.getAxis() == Direction.Axis.X ? Quadrant.R90 : Quadrant.R0, this.materialInfo, direction, BlockModelRotation.IDENTITY, null, ExtraFaceData.DEFAULT);
+		return FaceBakery.bakeQuad(interner, new Vector3f(minX, minY, minZ), new Vector3f(maxX, maxY, maxZ), uvs, direction.getAxis() == Direction.Axis.X ? Quadrant.R90 : Quadrant.R0, this.materialInfo, direction, BlockModelRotation.IDENTITY, null);
 	}
 
 }

@@ -2,9 +2,9 @@ package twilightforest.client.model.block.aurorablock;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 
 import java.util.List;
 

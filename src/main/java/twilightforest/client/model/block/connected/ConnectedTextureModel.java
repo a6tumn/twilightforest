@@ -1,23 +1,23 @@
 package twilightforest.client.model.block.connected;
 
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Predicate;
 
-public class ConnectedTextureModel implements DynamicBlockStateModel {
+public class ConnectedTextureModel implements BlockStateModel {
 
 	private final Set<Direction> connectedFaces;
 	private final Set<Direction> unculledFaces;
@@ -42,21 +42,26 @@ public class ConnectedTextureModel implements DynamicBlockStateModel {
 	}
 
 	@Override
-	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
-		QuadCollection.Builder quadCollection = new QuadCollection.Builder();
-
+	public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<@org.jspecify.annotations.Nullable Direction> cullTest) {
 		ConnectedTextureData data = this.getModelData(level, pos);
 
-		this.getQuads(null, data).forEach(quadCollection::addUnculledFace);
+		emitter.ambientOcclusion(this.ctmUsesAO ? TriState.TRUE : TriState.FALSE);
 
-		for (Direction direction : Direction.values()) {
-			List<BakedQuad> quads = this.getQuads(direction, data);
-			for (BakedQuad quad : quads) {
-				quadCollection.addCulledFace(direction, quad);
-			}
+		for (BakedQuad quad : this.getQuads(null, data)) {
+			emitter.fromBakedQuad(quad).emit();
 		}
 
-		parts.add(new SimpleModelWrapper(quadCollection.build(), this.ctmUsesAO, this.particleMaterial()));
+		for (Direction direction : Direction.values()) {
+			for (BakedQuad quad : this.getQuads(direction, data)) {
+				emitter.cullFace(direction);
+				emitter.fromBakedQuad(quad).emit();
+			}
+		}
+	}
+
+	@Override
+	public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
+		// This method will not do anything as this is a Fabric model
 	}
 
 	/**
@@ -145,7 +150,7 @@ public class ConnectedTextureModel implements DynamicBlockStateModel {
 			return false;
 		if (this.unculledFaces.contains(face))
 			return true;
-		return Block.shouldRenderFace(getter, pos.relative(face), neighborState, getter.getBlockState(pos.relative(face)), face);
+		return Block.shouldRenderFace(neighborState, getter.getBlockState(pos.relative(face)), face);
 	}
 
 	private record GeometryKey(ConnectedTextureModel model, ConnectedTextureData data) {

@@ -1,10 +1,11 @@
 package twilightforest.client.model.block.forcefield;
 
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +13,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import org.jspecify.annotations.Nullable;
 import twilightforest.block.ForceFieldBlock;
 import twilightforest.client.model.block.forcefield.ForceFieldElement.Condition;
@@ -21,8 +21,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
-public class ForceFieldModel implements DynamicBlockStateModel {
+public class ForceFieldModel implements BlockStateModel {
 
 	private final List<BakedElement> elements;
 	private final Material.Baked particle;
@@ -42,23 +43,23 @@ public class ForceFieldModel implements DynamicBlockStateModel {
 	}
 
 	@Override
-	public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+	public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cullTest) {
 		Map<ExtraDirection, List<Direction>> connections = this.connections(level, pos, state);
-		QuadCollection.Builder quads = new QuadCollection.Builder();
 
 		for (BakedElement element : this.elements) {
 			if (this.skipRender(connections, element.condition(), element.side())) {
 				continue;
 			}
 
-			if (element.cullFace() != null) {
-				quads.addCulledFace(element.cullFace(), element.quad());
-			} else {
-				quads.addUnculledFace(element.quad());
-			}
+			emitter.cullFace(element.cullFace);
+			emitter.ambientOcclusion(this.ambientOcclusion ? TriState.TRUE : TriState.FALSE);
+			emitter.fromBakedQuad(element.quad).emit();
 		}
+	}
 
-		parts.add(new SimpleModelWrapper(quads.build(), this.ambientOcclusion, this.particle));
+	@Override
+	public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
+		// This method will not do anything as this is a Fabric model
 	}
 
 	@Override

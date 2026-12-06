@@ -1,14 +1,13 @@
 package twilightforest.client.model.armor;
 
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.util.context.ContextKey;
 import org.joml.Vector3f;
-import twilightforest.TwilightForestMod;
 import twilightforest.components.entity.TravellersWingsAnimAttachment;
 import twilightforest.components.entity.TravellersWingsAttachment;
 import twilightforest.util.TFMathUtil;
@@ -17,7 +16,7 @@ import java.util.List;
 
 public class TravellersWingsModel extends HumanoidModel<HumanoidRenderState> {
 
-	public static final ContextKey<WingsPose> WINGS_POSE_KEY = new ContextKey<>(TwilightForestMod.prefix("travellers_wings_pose"));
+	public static final RenderStateDataKey<WingsPose> WINGS_POSE_KEY = RenderStateDataKey.create(() -> "travellers_wings_pose");
 
 	private static final double TAU = 4;  // Time (in ticks) in which distance reduces in e times
 	private static final float ANGLE_10_DEG = Mth.PI / 18;
@@ -206,7 +205,7 @@ public class TravellersWingsModel extends HumanoidModel<HumanoidRenderState> {
 	@Override
 	public void setupAnim(HumanoidRenderState state) {
 		super.setupAnim(state);
-		WingsPose pose = state.getRenderData(WINGS_POSE_KEY);
+		WingsPose pose = state.getData(WINGS_POSE_KEY);
 		if (pose == null)
 			return;
 
