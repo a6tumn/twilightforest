@@ -60,15 +60,15 @@ public class TrophyRenderer implements BlockEntityRenderer<TrophyBlockEntity, Tr
 
 	public static TrophyBlockModel createTrophyModel(BiFunction<EntityType<?>, ModelLayerLocation, TrophyBlockModel> modelFunction, BossVariant variant) {
 		return switch (variant) {
-			case NAGA -> modelFunction.apply(TFEntities.NAGA.get(), TFModelLayers.NAGA_TROPHY);
-			case LICH -> modelFunction.apply(TFEntities.LICH.get(), TFModelLayers.LICH_TROPHY);
-			case MINOSHROOM -> modelFunction.apply(TFEntities.MINOSHROOM.get(), TFModelLayers.MINOSHROOM_TROPHY);
+			case NAGA -> modelFunction.apply(TFEntities.NAGA.value(), TFModelLayers.NAGA_TROPHY);
+			case LICH -> modelFunction.apply(TFEntities.LICH.value(), TFModelLayers.LICH_TROPHY);
+			case MINOSHROOM -> modelFunction.apply(TFEntities.MINOSHROOM.value(), TFModelLayers.MINOSHROOM_TROPHY);
 			case HYDRA -> new HydraHeadModel(Minecraft.getInstance().getEntityModels().bakeLayer(TFModelLayers.HYDRA_TROPHY)); //special case: doesn't use the base entity model
-			case KNIGHT_PHANTOM -> modelFunction.apply(TFEntities.KNIGHT_PHANTOM.get(),TFModelLayers.KNIGHT_PHANTOM_TROPHY);
-			case UR_GHAST -> modelFunction.apply(TFEntities.UR_GHAST.get(), TFModelLayers.UR_GHAST_TROPHY);
-			case ALPHA_YETI -> modelFunction.apply(TFEntities.ALPHA_YETI.get(), TFModelLayers.ALPHA_YETI_TROPHY);
-			case SNOW_QUEEN -> modelFunction.apply(TFEntities.SNOW_QUEEN.get(), TFModelLayers.SNOW_QUEEN_TROPHY);
-			case QUEST_RAM -> modelFunction.apply(TFEntities.QUEST_RAM.get(), TFModelLayers.QUEST_RAM_TROPHY);
+			case KNIGHT_PHANTOM -> modelFunction.apply(TFEntities.KNIGHT_PHANTOM.value(),TFModelLayers.KNIGHT_PHANTOM_TROPHY);
+			case UR_GHAST -> modelFunction.apply(TFEntities.UR_GHAST.value(), TFModelLayers.UR_GHAST_TROPHY);
+			case ALPHA_YETI -> modelFunction.apply(TFEntities.ALPHA_YETI.value(), TFModelLayers.ALPHA_YETI_TROPHY);
+			case SNOW_QUEEN -> modelFunction.apply(TFEntities.SNOW_QUEEN.value(), TFModelLayers.SNOW_QUEEN_TROPHY);
+			case QUEST_RAM -> modelFunction.apply(TFEntities.QUEST_RAM.value(), TFModelLayers.QUEST_RAM_TROPHY);
 			case FINAL_BOSS -> new NoOpTrophyBlockModel(); //lol
 		};
 	}

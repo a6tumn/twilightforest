@@ -1,15 +1,14 @@
 package twilightforest.client;
 
 import com.google.common.collect.MapMaker;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import tamaized.beanification.Autowired;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import tamaized.beanification.PostConstruct;
 import twilightforest.init.TFBiomes;
 import twilightforest.world.components.BiomeColorAlgorithms;
 
@@ -32,13 +31,9 @@ public final class FoliageColorHandler {
 
 	private final Map<Biome, Handler> HANDLES = new MapMaker().weakKeys().makeMap(); // Concurrent + Weak + Hash
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(EntityLeaveLevelEvent.class, event -> {
-			if (event.getLevel().isClientSide()) {
-				HANDLES.clear();
-			}
-		});
+	@PostConstruct
+	private void setup() {
+		ClientEntityEvents.ENTITY_UNLOAD.register((_, _) -> HANDLES.clear());
 	}
 
 	public int get(int o, Biome biome, double x, double z) {

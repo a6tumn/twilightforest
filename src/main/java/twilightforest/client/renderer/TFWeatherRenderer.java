@@ -3,6 +3,7 @@ package twilightforest.client.renderer;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -36,10 +37,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TwilightForestMod;
-import twilightforest.client.TwilightForestRenderInfo;
+import twilightforest.init.TFDimension;
 import twilightforest.init.custom.Enforcements;
 import twilightforest.util.IntervalUtils;
 import twilightforest.util.RenderTypeUtil;
@@ -382,15 +382,15 @@ public class TFWeatherRenderer implements AutoCloseable {
 	}
 
 	private static TFWeatherRenderer.@Nullable WeatherRenderType getRenderType(Restriction restriction) {
-		if (restriction.enforcement().equals(Enforcements.FROST.keyOrNull()))
+		if (restriction.enforcement().equals(Enforcements.FROST.unwrapKey().orElseThrow()))
 			return WeatherRenderType.BLIZZARD;
-		else if (restriction.enforcement().equals(Enforcements.HUNGER.keyOrNull()))
+		else if (restriction.enforcement().equals(Enforcements.HUNGER.unwrapKey().orElseThrow()))
 			return WeatherRenderType.MOSQUITO;
-		else if (restriction.enforcement().equals(Enforcements.FIRE.keyOrNull()))
+		else if (restriction.enforcement().equals(Enforcements.FIRE.unwrapKey().orElseThrow()))
 			return WeatherRenderType.ASHES;
-		else if (restriction.enforcement().equals(Enforcements.DARKNESS.keyOrNull()))
+		else if (restriction.enforcement().equals(Enforcements.DARKNESS.unwrapKey().orElseThrow()))
 			return random.nextBoolean() ? WeatherRenderType.DARK_STREAM : null;
-		else if (restriction.enforcement().equals(Enforcements.ACID_RAIN.keyOrNull()))
+		else if (restriction.enforcement().equals(Enforcements.ACID_RAIN.unwrapKey().orElseThrow()))
 			return WeatherRenderType.BIG_RAIN;
 		return null;
 	}
@@ -481,18 +481,18 @@ public class TFWeatherRenderer implements AutoCloseable {
 	}
 
 	// Magic numbers taken from WeatherEffectRenderer#extractRenderState
-	public static void extractUrGhastRain(ExtractLevelRenderStateEvent event) {
-		if (!(event.getRenderState().customWeatherEffectRenderer instanceof TwilightForestRenderInfo))
+	public static void extractUrGhastRain(LevelExtractionContext context) {
+		ClientLevel level = context.level();
+		if (!(level.dimension().equals(TFDimension.DIMENSION_KEY)))
 			return;
 
-		WeatherRenderState renderState = event.getRenderState().weatherRenderState;
+		WeatherRenderState renderState = context.levelState().weatherRenderState;
 		if (urGhastRain <= renderState.intensity)
 			return;
 
-		ClientLevel level = event.getLevel();
 		long ticks = level.getGameTime();
-		float partialTicks = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		Vec3 cameraPos = event.getCamera().position();
+		float partialTicks = context.deltaTracker().getGameTimeDeltaPartialTick(false);
+		Vec3 cameraPos = context.camera().position();
 
 		renderState.intensity = urGhastRain;
 		renderState.radius = Minecraft.getInstance().options.weatherRadius().get();

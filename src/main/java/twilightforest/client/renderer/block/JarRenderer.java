@@ -2,6 +2,9 @@ package twilightforest.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
+import net.fabricmc.fabric.api.client.renderer.v1.render.ChunkSectionLayerHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -13,26 +16,25 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity.WobbleStyle;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
-import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Autowired;
 import tamaized.beanification.Configurable;
-import tamaized.beanification.connector.fml.RequiresDist;
+import tamaized.beanification.connector.fabric.RequiresEnv;
 import twilightforest.TwilightForestMod;
 import twilightforest.block.entity.JarBlockEntity;
 import twilightforest.block.entity.MasonJarBlockEntity;
 import twilightforest.client.state.block.JarRenderState;
 import twilightforest.enums.extensions.TFItemDisplayContextEnumExtension;
+import twilightforest.fabric.util.Lazy;
 import twilightforest.init.TFBlocks;
 
 import java.util.HashMap;
@@ -43,8 +45,8 @@ import java.util.Map;
 public class JarRenderer<T extends JarBlockEntity> implements BlockEntityRenderer<T, JarRenderState> {
 
 	public record LidResource(Item lid, Identifier identifier, @Nullable String customPath) {
-		public LidResource(DeferredBlock<?> lid) {
-			this(lid.asItem(), lid.getId(), null);
+		public LidResource(Holder<? extends Block> lid) {
+			this(lid.value().asItem(), lid.unwrapKey().orElseThrow().identifier(), null);
 		}
 
 		public LidResource(Item item, String path) {
@@ -104,13 +106,13 @@ public class JarRenderer<T extends JarBlockEntity> implements BlockEntityRendere
 	));
 
 	public static final Identifier JAR_MODEL_LOCATION = TwilightForestMod.prefix("block/mason_jar");
-	public static final StandaloneModelKey<BlockStateModelPart> JAR_MODEL = new StandaloneModelKey<>(JAR_MODEL_LOCATION::toDebugFileName);
+	public static final ExtraModelKey<BlockStateModelPart> JAR_MODEL = ExtraModelKey.create(JAR_MODEL_LOCATION::toDebugFileName);
 
-	public static final Lazy<Map<Item, StandaloneModelKey<BlockStateModelPart>>> LIDS = Lazy.of(() -> {
-		Map<Item, StandaloneModelKey<BlockStateModelPart>> lids = new HashMap<>();
+	public static final Lazy<Map<Item, ExtraModelKey<BlockStateModelPart>>> LIDS = Lazy.of(() -> {
+		Map<Item, ExtraModelKey<BlockStateModelPart>> lids = new HashMap<>();
 		for (LidResource lid : LID_LOCATION_LIST.get()) {
 			Identifier location = lid.modelLocation();
-			lids.put(lid.lid(), new StandaloneModelKey<>(location::toDebugFileName));
+			lids.put(lid.lid(), ExtraModelKey.create(location::toDebugFileName));
 		}
 		return Map.copyOf(lids);
 	});
@@ -172,13 +174,13 @@ public class JarRenderer<T extends JarBlockEntity> implements BlockEntityRendere
 		poseStack.popPose();
 	}
 
-	public static void submitModel(StandaloneModelKey<BlockStateModelPart> model, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
-		BlockStateModelPart part = Minecraft.getInstance().getModelManager().getStandaloneModel(model);
+	public static void submitModel(ExtraModelKey<BlockStateModelPart> model, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
+		BlockStateModelPart part = Minecraft.getInstance().getModelManager().getModel(model);
 		if (part == null)
 			return;
 
 		boolean translucent = (part.materialFlags() & BakedQuad.FLAG_TRANSLUCENT) != 0;
-		collector.submitMultiLayerBlockModel(poseStack, List.of(part), translucent, BlockModelRenderState.EMPTY_TINTS, lightCoords, OverlayTexture.NO_OVERLAY, 0);
+		collector.submitBlockModel(poseStack, _ -> ChunkSectionLayerHelper.getRenderType(translucent), translucent, List.of(part), null, BlockModelRenderState.EMPTY_TINTS, lightCoords, OverlayTexture.NO_OVERLAY, 0);
 
 		if (crumblingOverlay != null) {
 			collector.submitBreakingBlockModel(poseStack, List.of(part), crumblingOverlay.progress(), translucent);
@@ -193,7 +195,7 @@ public class JarRenderer<T extends JarBlockEntity> implements BlockEntityRendere
 	public static class MasonJarRenderer extends JarRenderer<MasonJarBlockEntity> {
 
 		@Autowired
-		@RequiresDist(Dist.CLIENT)
+		@RequiresEnv(EnvType.CLIENT)
 		private TFItemDisplayContextEnumExtension itemDisplayContextEnumExtension;
 
 		private final ItemModelResolver resolver;
@@ -207,7 +209,7 @@ public class JarRenderer<T extends JarBlockEntity> implements BlockEntityRendere
 		public void extractRenderState(MasonJarBlockEntity blockEntity, JarRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
 			super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
 			state.itemRotation = RotationSegment.convertToDegrees(blockEntity.getItemRotation());
-			this.resolver.updateForTopItem(state.item, blockEntity.getItemHandler().getItem(), this.itemDisplayContextEnumExtension.JARRED, blockEntity.getLevel(), null, 0);
+			this.resolver.updateForTopItem(state.item, blockEntity.getItemHandler().getStack().copy(), this.itemDisplayContextEnumExtension.JARRED, blockEntity.getLevel(), null, 0);
 		}
 
 		@Override

@@ -1,6 +1,10 @@
 package twilightforest.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -14,35 +18,29 @@ import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.RegisterDebugRenderersEvent;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
-import tamaized.beanification.connector.fml.RequiresDist;
-import twilightforest.TwilightForestMod;
+import tamaized.beanification.PostConstruct;
+import tamaized.beanification.connector.fabric.RequiresEnv;
 import twilightforest.entity.TFPart;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@RequiresDist(Dist.CLIENT)
+@RequiresEnv(EnvType.CLIENT)
 public class MultipartRenderDispatcher implements DebugRenderer.SimpleDebugRenderer {
 
-	private final ContextKey<List<PartRender>> partRenders = new ContextKey<>(TwilightForestMod.prefix("multipart_renders"));
+	private final RenderStateDataKey<List<PartRender>> partRenders = RenderStateDataKey.create(() -> "multipart_renders");
 	private final int hitboxColor = ARGB.colorFromFloat(1.0F, 0.25F, 1.0F, 0.0F);
 
-	@EventBusPostConstruct
-	private void setup(IEventBus modBus, IEventBus gameBus) {
+	@PostConstruct
+	private void setup() {
 		modBus.addListener(this::registerDebugRenderers);
 
 		gameBus.addListener(this::extractPartRenderStates);
@@ -53,13 +51,13 @@ public class MultipartRenderDispatcher implements DebugRenderer.SimpleDebugRende
 		event.register(this);
 	}
 
-	private void extractPartRenderStates(ExtractLevelRenderStateEvent event) {
-		ClientLevel level = event.getLevel();
-		LevelRenderState renderState = event.getRenderState();
-		DeltaTracker deltaTracker = event.getDeltaTracker();
+	private void extractPartRenderStates(LevelExtractionContext context) {
+		ClientLevel level = context.level();
+		LevelRenderState renderState = context.levelState();
+		DeltaTracker deltaTracker = context.deltaTracker();
 		TickRateManager tickRateManager = level.tickRateManager();
-		Frustum frustum = event.getFrustum();
-		Vec3 cameraPos = event.getCamera().position();
+		Frustum frustum = context.camera().getCullFrustum();
+		Vec3 cameraPos = context.camera().position();
 		List<PartRender> renders = new ArrayList<>();
 
 		TFPart.forEachPart(level.entitiesForRendering(), part -> {
@@ -71,25 +69,25 @@ public class MultipartRenderDispatcher implements DebugRenderer.SimpleDebugRende
 			renders.add(new PartRender(renderer, state));
 		});
 
-		renderState.setRenderData(this.partRenders, renders);
+		renderState.setData(this.partRenders, renders);
 	}
 
-	private void submitPartRenderStates(SubmitCustomGeometryEvent event) {
-		LevelRenderState renderState = event.getLevelRenderState();
-		List<PartRender> renders = renderState.getRenderData(this.partRenders);
+	private void submitPartRenderStates(LevelRenderContext context) {
+		LevelRenderState renderState = context.levelState();
+		List<PartRender> renders = renderState.getData(this.partRenders);
 		if (renders == null || renders.isEmpty())
 			return;
 
 		CameraRenderState cameraRenderState = renderState.cameraRenderState;
 		Vec3 cameraPos = cameraRenderState.pos;
-		PoseStack stack = event.getPoseStack();
+		PoseStack stack = context.poseStack();
 
 		for (PartRender render : renders) {
 			EntityRenderState state = render.state();
 			Vec3 offset = render.renderer().getRenderOffset(state);
 			stack.pushPose();
 			stack.translate(state.x - cameraPos.x() + offset.x(), state.y - cameraPos.y() + offset.y(), state.z - cameraPos.z() + offset.z());
-			render.renderer().submit(state, stack, event.getSubmitNodeCollector(), cameraRenderState);
+			render.renderer().submit(state, stack, context.submitNodeCollector(), cameraRenderState);
 			stack.popPose();
 		}
 	}

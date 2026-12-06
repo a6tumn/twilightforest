@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import twilightforest.init.TFBlocks;
 
 public class MissingAdvancementToast implements Toast {
-	public static final MissingAdvancementToast FALLBACK = new MissingAdvancementToast(Component.translatable("misc.twilightforest.advancement_hidden"), new ItemStackTemplate(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.asItem()));
+	public static final MissingAdvancementToast FALLBACK = new MissingAdvancementToast(Component.translatable("misc.twilightforest.advancement_hidden"), new ItemStackTemplate(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.value().asItem()));
 	private static final Component UPPER_TEXT = Component.translatable("misc.twilightforest.advancement_required");
 	private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/advancement");
 

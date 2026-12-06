@@ -25,9 +25,9 @@ public record CandelabraSpecialRenderer() implements SpecialModelRenderer<List<B
 	@Override
 	public List<BlockModelRenderState> extractArgument(ItemStack stack) {
 		List<BlockModelRenderState> models = new ArrayList<>();
-		for (int i = 0; i < stack.getOrDefault(TFDataComponents.CANDELABRA_DATA, CandelabraData.EMPTY).ordered().size(); i++) {
+		for (int i = 0; i < stack.getOrDefault(TFDataComponents.CANDELABRA_DATA.value(), CandelabraData.EMPTY).ordered().size(); i++) {
 			BlockModelRenderState state = new BlockModelRenderState();
-			BlockState candle = CandelabraData.getItem(stack.getOrDefault(TFDataComponents.CANDELABRA_DATA, CandelabraData.EMPTY).ordered(), i).orElse(Blocks.AIR).defaultBlockState();
+			BlockState candle = CandelabraData.getItem(stack.getOrDefault(TFDataComponents.CANDELABRA_DATA.value(), CandelabraData.EMPTY).ordered(), i).orElse(Blocks.AIR).defaultBlockState();
 			Minecraft.getInstance().getBlockModelResolver().update(state, candle, BlockDisplayContext.create());
 			models.add(state);
 		}

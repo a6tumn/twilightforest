@@ -38,7 +38,7 @@ public record SkullCandleSpecialRenderer(PlayerSkinRenderCache playerSkinRenderC
 	public Pair<PlayerSkinRenderCache.RenderInfo, SkullCandles> extractArgument(ItemStack stack) {
 		ResolvableProfile profile = stack.get(DataComponents.PROFILE);
 		PlayerSkinRenderCache.RenderInfo info = profile == null ? null : this.playerSkinRenderCache.getOrDefault(profile);
-		return Pair.of(info, stack.get(TFDataComponents.SKULL_CANDLES));
+		return Pair.of(info, stack.get(TFDataComponents.SKULL_CANDLES.value()));
 	}
 
 	@Override

@@ -8,6 +8,8 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
@@ -15,10 +17,7 @@ import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.context.ContextKey;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import org.joml.*;
-import twilightforest.TwilightForestMod;
 
 import java.lang.Math;
 import java.util.Optional;
@@ -26,7 +25,7 @@ import java.util.OptionalDouble;
 
 public class TFSkyRenderer implements AutoCloseable {
 
-	public static final ContextKey<Boolean> RENDER_DARK_DISC = new ContextKey<>(TwilightForestMod.prefix("render_dark_disc"));
+	public static final RenderStateDataKey<Boolean> RENDER_DARK_DISC = RenderStateDataKey.create(() -> "render_dark_disc");
 	private final RenderSystem.AutoStorageIndexBuffer starIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 	private final GpuBuffer starBuffer;
 	private int starIndexCount;
@@ -35,8 +34,8 @@ public class TFSkyRenderer implements AutoCloseable {
 		this.starBuffer = buildStars();
 	}
 
-	public static void extractLevelRender(ExtractLevelRenderStateEvent event) {
-		event.getRenderState().setRenderData(RENDER_DARK_DISC, shouldDarkenSky(event.getLevel(), event.getDeltaTracker().getGameTimeDeltaTicks()));
+	public static void extractLevelRender(LevelExtractionContext context) {
+		context.levelState().setData(RENDER_DARK_DISC, shouldDarkenSky(context.level(), context.deltaTracker().getGameTimeDeltaTicks()));
 	}
 
 	// [VanillaCopy] of the overworld branch from SkyRenderer#render(...) with our own stars and custom height check for the void sky
@@ -59,7 +58,7 @@ public class TFSkyRenderer implements AutoCloseable {
 			renderStars(renderPass, poseStack);
 			poseStack.popPose();
 			// TF: Use custom height checks for the void sky as vanilla hardcodes to 63
-			if (Boolean.TRUE.equals(levelRenderState.getRenderData(RENDER_DARK_DISC))) {
+			if (Boolean.TRUE.equals(levelRenderState.getData(RENDER_DARK_DISC))) {
 				levelRenderer.skyRenderer.renderDarkDisc(renderPass);
 			}
 		}
