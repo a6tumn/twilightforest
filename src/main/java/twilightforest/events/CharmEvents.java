@@ -1,13 +1,19 @@
 package twilightforest.events;
 
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityEquipment;
@@ -22,19 +28,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.registries.DeferredItem;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import tamaized.beanification.PostConstruct;
 import twilightforest.TwilightForestMod;
 import twilightforest.block.KeepsakeCasketBlock;
 import twilightforest.block.entity.SkullChestBlockEntity;
-import twilightforest.compat.curios.CuriosCompat;
 import twilightforest.components.entity.CharmAttachment;
 import twilightforest.config.TFConfig;
 import twilightforest.init.*;
@@ -60,34 +57,29 @@ public class CharmEvents {
 		Inventory.SLOT_OFFHAND
 	};
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(EventPriority.HIGHEST, this::applyCharmOfLife);
-		bus.addListener(EventPriority.HIGH, this::applyKeepingAndCasket);
-		bus.addListener(this::returnItemsOnRespawn);
+	@PostConstruct
+	private void setup() {
+		ServerLivingEntityEvents.ALLOW_DEATH.register(this::applyCharmOfLife);
+		ServerLivingEntityEvents.AFTER_DEATH.register(this::applyKeepingAndCasket);
+		ServerPlayerEvents.AFTER_RESPAWN.register(this::returnItemsOnRespawn);
 	}
 
 	// Check for charm of life first to stop a player from dying
-	private void applyCharmOfLife(LivingDeathEvent event) {
-		LivingEntity living = event.getEntity();
-
+	private boolean applyCharmOfLife(LivingEntity entity, DamageSource damageSource, float damageAmount) {
 		// Ensure our player is real and in survival before attempting anything
-		if (event.isCanceled() || living.level().isClientSide() || !(living instanceof Player player) || living instanceof FakePlayer || player.isCreative() || player.isSpectator())
-			return;
+		if (!(entity instanceof Player player) || entity instanceof FakePlayer || player.isCreative() || player.isSpectator())
+			return true;
 
-		if (handleCharmOfLife(player))
-			event.setCanceled(true); // Executes if the player had charms
+		return !handleCharmOfLife(player); // Executes if the player had charms
 	}
 
 	// Then check if the player should keep any items through death
-	private void applyKeepingAndCasket(LivingDeathEvent event) {
-		LivingEntity living = event.getEntity();
-
+	private void applyKeepingAndCasket(LivingEntity entity, DamageSource damageSource) {
 		// Ensure our player is real and in survival before attempting anything
-		if (event.isCanceled() || living.level().isClientSide() || !(living instanceof Player player) || living instanceof FakePlayer || player.isCreative() || player.isSpectator())
+		if (!(entity instanceof Player player) || entity instanceof FakePlayer || player.isCreative() || player.isSpectator())
 			return;
 
-		if (living.level() instanceof ServerLevel server && !server.getGameRules().get(GameRules.KEEP_INVENTORY)) {
+		if (entity.level() instanceof ServerLevel server && !server.getGameRules().get(GameRules.KEEP_INVENTORY)) {
 			// Did the player recover? No? Let's give them their stuff based on the keeping charms
 			handleCharmOfKeeping(player);
 
@@ -96,17 +88,15 @@ public class CharmEvents {
 		}
 	}
 
-	private void returnItemsOnRespawn(PlayerEvent.PlayerRespawnEvent event) {
-		if (!(event.getEntity() instanceof ServerPlayer serverPlayer))
-			return;
-		if (!event.isEndConquered()) {
-			returnStoredItems(serverPlayer);
+	private void returnItemsOnRespawn(ServerPlayer oldPlayer, ServerPlayer newPlayer, boolean alive) {
+		if (!alive) {
+			returnStoredItems(newPlayer);
 		}
 	}
 
 	private static boolean handleCharmOfLife(Player player) {
-		boolean charm2 = TFItemStackUtils.consumeInventoryItem(player, TFItems.CHARM_OF_LIFE_2.get(), getPlayerData(player), false) || hasCharmCurio(TFItems.CHARM_OF_LIFE_2.get(), player, false);
-		boolean charm1 = !charm2 && (TFItemStackUtils.consumeInventoryItem(player, TFItems.CHARM_OF_LIFE_1.get(), getPlayerData(player), false) || hasCharmCurio(TFItems.CHARM_OF_LIFE_1.get(), player, false));
+		boolean charm2 = TFItemStackUtils.consumeInventoryItem(player, TFItems.CHARM_OF_LIFE_2.value(), getPlayerData(player), false);
+		boolean charm1 = !charm2 && (TFItemStackUtils.consumeInventoryItem(player, TFItems.CHARM_OF_LIFE_1.value(), getPlayerData(player), false));
 
 		if (charm2 || charm1) {
 			if (charm1) {
@@ -123,8 +113,8 @@ public class CharmEvents {
 			}
 
 			if (player instanceof ServerPlayer serverPlayer) {
-				PacketDistributor.sendToPlayer(serverPlayer, new SpawnCharmPacket(new ItemStack(charm1 ? TFItems.CHARM_OF_LIFE_1.get() : TFItems.CHARM_OF_LIFE_2.get()), TFSounds.CHARM_LIFE.keyOrNull(), serverPlayer.level().getNextEntityId()));
-				serverPlayer.awardStat(TFStats.LIFE_CHARMS_ACTIVATED.get());
+				ServerPlayNetworking.send(serverPlayer, new SpawnCharmPacket(new ItemStack(charm1 ? TFItems.CHARM_OF_LIFE_1.value() : TFItems.CHARM_OF_LIFE_2.value()), TFSounds.CHARM_LIFE.unwrapKey().orElseThrow(), serverPlayer.level().getNextEntityId()));
+				serverPlayer.awardStat(TFStats.LIFE_CHARMS_ACTIVATED.value());
 			}
 
 			return true;
@@ -155,9 +145,9 @@ public class CharmEvents {
 		// Save our data to the attachment
 		CharmAttachment attachment = CharmAttachment.fromInventory(keepInventory);
 		if (attachment.isEmpty()) {
-			player.removeData(TFDataAttachments.CHARM_INVENTORY);
+			player.removeAttached(TFDataAttachments.CHARM_INVENTORY);
 		} else {
-			player.setData(TFDataAttachments.CHARM_INVENTORY, attachment);
+			player.setAttached(TFDataAttachments.CHARM_INVENTORY, attachment);
 		}
 	}
 
@@ -169,7 +159,7 @@ public class CharmEvents {
 		}
 	}
 
-	private static boolean applyCharm(DeferredItem<Item> charm, Inventory keptInventory, Player player, int fromSlot, int toSlot) {
+	private static boolean applyCharm(Holder<Item> charm, Inventory keptInventory, Player player, int fromSlot, int toSlot) {
 		Inventory inventory = player.getInventory();
 		List<ItemStack> mergedCheck = new ArrayList<>(inventory.getNonEquipmentItems().subList(fromSlot, toSlot));
 
@@ -184,7 +174,7 @@ public class CharmEvents {
 		}
 
 		// Stop operation if there is no charm present
-		if (!TFItemStackUtils.consumeInventoryItem(player, charm, getPlayerData(player), true) && !hasCharmCurio(charm.value(), player, true)) {
+		if (!TFItemStackUtils.consumeInventoryItem(player, charm.value(), getPlayerData(player), true)) {
 			return false;
 		}
 
@@ -222,7 +212,7 @@ public class CharmEvents {
 	private static void stockKeepsakeCasket(Player player) {
 		// Make sure we are still actually holding onto items before trying to place a casket
 		if (player.getInventory().hasAnyMatching(stack -> !stack.isEmpty() && !stack.is(TFItems.KEEPSAKE_CASKET))) {
-			boolean casketConsumed = TFItemStackUtils.consumeInventoryItem(player, TFBlocks.KEEPSAKE_CASKET, getPlayerData(player), false);
+			boolean casketConsumed = TFItemStackUtils.consumeInventoryItem(player, TFBlocks.KEEPSAKE_CASKET.value(), getPlayerData(player), false);
 
 			if (!casketConsumed)
 				return;
@@ -250,18 +240,18 @@ public class CharmEvents {
 			FluidState fluidState = level.getFluidState(immutablePos);
 
 			int damage = getPlayerData(player).getInt(CASKET_DAMAGE_TAG).orElse(0);
-			BlockState setState = TFBlocks.KEEPSAKE_CASKET.get().defaultBlockState()
+			BlockState setState = TFBlocks.KEEPSAKE_CASKET.value().defaultBlockState()
 				.setValue(BlockLoggingEnum.MULTILOGGED, BlockLoggingEnum.getFromFluid(fluidState.getType()))
 				.setValue(KeepsakeCasketBlock.BREAKAGE, damage)
 				.setValue(KeepsakeCasketBlock.FACING, Direction.from2DDataValue(level.getRandom().nextInt(4)));
 
 			if (player.getRandom().nextFloat() <= 0.15F) {
 				if (damage >= 2) {
-					setState = TFBlocks.SKULL_CHEST.get().withPropertiesOf(setState);
+					setState = TFBlocks.SKULL_CHEST.value().withPropertiesOf(setState);
 					TwilightForestMod.LOGGER.debug("{}'s Casket damage value was too high, placing Skull Chest instead", player.getName().getString());
 				} else {
 					damage = damage + 1;
-					setState = TFBlocks.KEEPSAKE_CASKET.get().withPropertiesOf(setState).setValue(KeepsakeCasketBlock.BREAKAGE, damage);
+					setState = TFBlocks.KEEPSAKE_CASKET.value().withPropertiesOf(setState).setValue(KeepsakeCasketBlock.BREAKAGE, damage);
 					TwilightForestMod.LOGGER.debug("{}'s Casket was randomly damaged, applying new damage", player.getName().getString());
 				}
 			}
@@ -305,7 +295,7 @@ public class CharmEvents {
 			getPlayerData(player).remove(CASKET_DAMAGE_TAG);
 		} else {
 			// Inventory is empty minus the casket: put the casket into the kept inventory
-			CharmAttachment attachment = player.hasData(TFDataAttachments.CHARM_INVENTORY) ? player.getData(TFDataAttachments.CHARM_INVENTORY) : new CharmAttachment();
+			CharmAttachment attachment = player.hasAttached(TFDataAttachments.CHARM_INVENTORY) ? player.getAttachedOrCreate(TFDataAttachments.CHARM_INVENTORY) : new CharmAttachment();
 			Inventory keptInventory = attachment.toInventory(player);
 			boolean keptCasket = false;
 
@@ -318,7 +308,7 @@ public class CharmEvents {
 			}
 
 			if (keptCasket) {
-				player.setData(TFDataAttachments.CHARM_INVENTORY, CharmAttachment.fromInventory(keptInventory));
+				player.setAttached(TFDataAttachments.CHARM_INVENTORY, CharmAttachment.fromInventory(keptInventory));
 			}
 		}
 	}
@@ -329,9 +319,9 @@ public class CharmEvents {
 	private static void returnStoredItems(Player player) {
 		TwilightForestMod.LOGGER.debug("Player {} ({}) respawned and received items held in storage", player.getName().getString(), player.getUUID());
 
-		if (!player.level().isClientSide() && player.hasData(TFDataAttachments.CHARM_INVENTORY)) {
-			CharmAttachment attachment = player.getData(TFDataAttachments.CHARM_INVENTORY);
-			player.removeData(TFDataAttachments.CHARM_INVENTORY);
+		if (!player.level().isClientSide() && player.hasAttached(TFDataAttachments.CHARM_INVENTORY)) {
+			CharmAttachment attachment = player.getAttachedOrCreate(TFDataAttachments.CHARM_INVENTORY);
+			player.removeAttached(TFDataAttachments.CHARM_INVENTORY);
 			if (!attachment.isEmpty()) {
 				attachment.applyTo(player.getInventory());
 			}
@@ -345,27 +335,19 @@ public class CharmEvents {
 					.resultOrPartial(TwilightForestMod.LOGGER::error)
 					.orElse(ItemStack.EMPTY);
 				if (!charm.isEmpty()) {
-					PacketDistributor.sendToPlayer(serverPlayer, new SpawnCharmPacket(charm, TFSounds.CHARM_KEEP.keyOrNull(), serverPlayer.level().getNextEntityId()));
+					ServerPlayNetworking.send(serverPlayer, new SpawnCharmPacket(charm, TFSounds.CHARM_KEEP.unwrapKey().orElseThrow(), serverPlayer.level().getNextEntityId()));
 				}
-				serverPlayer.awardStat(TFStats.KEEPING_CHARMS_ACTIVATED.get());
+				serverPlayer.awardStat(TFStats.KEEPING_CHARMS_ACTIVATED.value());
 			}
 			getPlayerData(player).remove(CONSUMED_CHARM_TAG);
 		}
 	}
 
 	public static CompoundTag getPlayerData(Player player) {
-		if (!player.getPersistentData().contains(Player.PERSISTED_NBT_TAG)) {
-			player.getPersistentData().put(Player.PERSISTED_NBT_TAG, new CompoundTag());
+		if (!player.hasAttached(TFDataAttachments.FABRIC_CHARM_DATA)) {
+			player.setAttached(TFDataAttachments.FABRIC_CHARM_DATA, new CompoundTag());
 		}
-		return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).get();
-	}
-
-	private static boolean hasCharmCurio(Item item, Player player, boolean saveItemToTag) {
-		if (ModList.get().isLoaded("curios")) {
-			return CuriosCompat.findAndConsumeCurio(item, player, saveItemToTag);
-		}
-
-		return false;
+		return player.getAttachedOrCreate(TFDataAttachments.FABRIC_CHARM_DATA);
 	}
 
 }

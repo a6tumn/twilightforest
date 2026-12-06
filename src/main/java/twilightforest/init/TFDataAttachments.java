@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.Unit;
 import twilightforest.TwilightForestMod;
@@ -49,4 +50,5 @@ public class TFDataAttachments {
 	public static final AttachmentType<SlimySolesAttachment> SLIMY_SOLES_BOUNCE_INFO = AttachmentRegistry.create(TwilightForestMod.prefix("slimy_soles_bounce_info"), b -> b.initializer(SlimySolesAttachment::new).persistent(SlimySolesAttachment.CODEC.codec()));
 	public static final AttachmentType<CharmAttachment> CHARM_INVENTORY = AttachmentRegistry.create(TwilightForestMod.prefix("charm_inventory"), b -> b.initializer(CharmAttachment::new).persistent(CharmAttachment.CODEC.codec()).copyOnDeath());
 	public static final AttachmentType<BlockCapabilityDirectionalCache<Storage<ItemVariant>>> SORTING_CORE_CAPABILITY_CACHE = AttachmentRegistry.create(TwilightForestMod.prefix("sorting_core_capability_cache"), b -> b.initializer(() -> new BlockCapabilityDirectionalCache<>(ItemStorage.SIDED)));
+	public static final AttachmentType<CompoundTag> FABRIC_CHARM_DATA = AttachmentRegistry.create(TwilightForestMod.prefix("charm_data"), b -> b.initializer(CompoundTag::new).persistent(CompoundTag.CODEC));
 }
