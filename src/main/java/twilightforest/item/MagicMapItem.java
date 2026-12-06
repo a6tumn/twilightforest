@@ -51,14 +51,14 @@ public class MagicMapItem extends MapItem {
 	}
 
 	public static ItemStack setupNewMap(ServerLevel level, int worldX, int worldZ, byte scale, boolean trackingPosition, boolean unlimitedTracking) {
-		ItemStack itemstack = new ItemStack(TFItems.FILLED_MAGIC_MAP.get());
+		ItemStack itemstack = new ItemStack(TFItems.FILLED_MAGIC_MAP.value());
 		createMapData(itemstack, level, worldX, worldZ, scale, trackingPosition, unlimitedTracking, level.dimension());
 		return itemstack;
 	}
 
 	@Nullable
 	@Override
-	protected TFMagicMapData getCustomMapData(ItemStack stack, Level level) {
+	public TFMagicMapData twilightforest$getCustomMapData(ItemStack stack, Level level) {
 		MapId mapid = stack.get(DataComponents.MAP_ID);
 
 		if (mapid == null) {

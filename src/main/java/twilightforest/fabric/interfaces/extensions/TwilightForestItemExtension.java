@@ -18,4 +18,11 @@ public interface TwilightForestItemExtension {
 	default boolean twilightforest$shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return oldStack != newStack;
 	}
+
+	default boolean twilightforest$canContinueUsing(ItemStack oldStack, ItemStack newStack) {
+		if (oldStack == newStack)
+			return true;
+		else
+			return !oldStack.isEmpty() && !newStack.isEmpty() && ItemStack.isSameItem(newStack, oldStack);
+	}
 }

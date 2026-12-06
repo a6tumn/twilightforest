@@ -1,11 +1,15 @@
 package twilightforest.item;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -26,8 +30,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import twilightforest.init.TFDamageTypes;
 import twilightforest.init.TFItems;
@@ -79,7 +81,8 @@ public class LifedrainScepterItem extends ScepterItem {
 			particlePacket.queueParticle(options, false, false, target.getX() + x, target.getY() + y, target.getZ() + z, x * speed, y * speed, z * speed);
 		}
 
-		PacketDistributor.sendToPlayersTrackingEntity(target, particlePacket);
+		for (ServerPlayer serverPlayer : PlayerLookup.tracking(target))
+			ServerPlayNetworking.send(serverPlayer, particlePacket);
 	}
 
 	/**
@@ -135,14 +138,18 @@ public class LifedrainScepterItem extends ScepterItem {
 
 			if (pointedEntity instanceof LivingEntity target && !(target instanceof ArmorStand) && target.isPickable()) {
 				if (!target.isDeadOrDying()) {
-					PacketDistributor.sendToPlayersTrackingEntityAndSelf(living, new LifedrainParticlePacket(living.getId(), target.getEyePosition()));
-					level.playSound(null, living.blockPosition(), TFSounds.LIFE_SCEPTER_DRAIN.get(), SoundSource.PLAYERS);
+					LifedrainParticlePacket packet = new LifedrainParticlePacket(living.getId(), target.getEyePosition());
+					for (ServerPlayer serverPlayer : PlayerLookup.tracking(living))
+						ServerPlayNetworking.send(serverPlayer, packet);
+					if (living instanceof ServerPlayer serverPlayer)
+						ServerPlayNetworking.send(serverPlayer, packet);
+					level.playSound(null, living.blockPosition(), TFSounds.LIFE_SCEPTER_DRAIN.value(), SoundSource.PLAYERS);
 				}
 
 				DamageSource damageSource = TFDamageTypes.getEntityDamageSource(level, TFDamageTypes.LIFEDRAIN, living);
 				if (target.hurtServer(serverLevel, damageSource, 1)) {
 					// make it explode
-					if (target.getHealth() <= 1 && !target.is(Tags.EntityTypes.BOSSES)) {
+					if (target.getHealth() <= 1 && !target.is(ConventionalEntityTypeTags.BOSSES)) {
 						if (!target.is(TFEntityTypeTags.LIFEDRAIN_DROPS_NO_FLESH) && living instanceof Player player) {
 							LootParams ctx = new LootParams.Builder(serverLevel)
 								.withParameter(LootContextParams.THIS_ENTITY, target)
@@ -205,7 +212,7 @@ public class LifedrainScepterItem extends ScepterItem {
 			float r = 1.0F;
 			float g = 0.5F;
 			float b = 0.5F;
-			level.addParticle(ColorParticleOption.create(TFParticleType.MAGIC_EFFECT.get(), r, g, b), particlePos.x(), particlePos.y(), particlePos.z(), 0.0D, 0.0D, 0.0D);
+			level.addParticle(ColorParticleOption.create(TFParticleType.MAGIC_EFFECT.value(), r, g, b), particlePos.x(), particlePos.y(), particlePos.z(), 0.0D, 0.0D, 0.0D);
 		}
 	}
 
@@ -255,12 +262,12 @@ public class LifedrainScepterItem extends ScepterItem {
 	}
 
 	@Override
-	public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
+	public boolean twilightforest$canContinueUsing(ItemStack oldStack, ItemStack newStack) {
 		return oldStack.getItem() == newStack.getItem();
 	}
 
 	@Override
-	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+	public boolean twilightforest$shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return slotChanged || newStack.getItem() != oldStack.getItem();
 	}
 }

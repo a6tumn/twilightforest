@@ -1,14 +1,16 @@
 package twilightforest.item;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.neoforged.neoforge.network.PacketDistributor;
 import twilightforest.network.ParticlePacket;
 
 import java.util.function.Consumer;
@@ -32,7 +34,10 @@ public class FierySwordItem extends Item {
 			double pz = target.getZ() + target.level().getRandom().nextFloat() * target.getBbWidth() * 2.0F - target.getBbWidth();
 			packet.queueParticle(ParticleTypes.FLAME, false, false, px, py, pz, 0.02, 0.02, 0.02);
 		}
-		PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, packet);
+		for (ServerPlayer serverPlayer : PlayerLookup.tracking(target))
+			ServerPlayNetworking.send(serverPlayer, packet);
+		if (target instanceof ServerPlayer serverPlayer)
+			ServerPlayNetworking.send(serverPlayer, packet);
 	}
 
 	@Override

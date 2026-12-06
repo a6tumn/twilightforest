@@ -26,8 +26,8 @@ public class CubeOfAnnihilationItem extends Item {
 
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-		if (stack.get(TFDataComponents.THROWN_PROJECTILE) != null && getThrownEntity(level, stack) == null) {
-			stack.remove(TFDataComponents.THROWN_PROJECTILE);
+		if (stack.get(TFDataComponents.THROWN_PROJECTILE.value()) != null && getThrownEntity(level, stack) == null) {
+			stack.remove(TFDataComponents.THROWN_PROJECTILE.value());
 		}
 	}
 
@@ -35,13 +35,13 @@ public class CubeOfAnnihilationItem extends Item {
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 
-		if (stack.get(TFDataComponents.THROWN_PROJECTILE) != null)
+		if (stack.get(TFDataComponents.THROWN_PROJECTILE.value()) != null)
 			return InteractionResult.PASS;
 
 		if (!level.isClientSide()) {
-			CubeOfAnnihilation launchedCube = new CubeOfAnnihilation(TFEntities.CUBE_OF_ANNIHILATION.get(), level, player, stack);
+			CubeOfAnnihilation launchedCube = new CubeOfAnnihilation(TFEntities.CUBE_OF_ANNIHILATION.value(), level, player, stack);
 			level.addFreshEntity(launchedCube);
-			stack.set(TFDataComponents.THROWN_PROJECTILE, launchedCube.getUUID());
+			stack.set(TFDataComponents.THROWN_PROJECTILE.value(), launchedCube.getUUID());
 		}
 
 		player.startUsingItem(hand);
@@ -51,7 +51,7 @@ public class CubeOfAnnihilationItem extends Item {
 	@Nullable
 	private static CubeOfAnnihilation getThrownEntity(Level level, ItemStack stack) {
 		if (level instanceof ServerLevel server) {
-			UUID id = stack.get(TFDataComponents.THROWN_PROJECTILE);
+			UUID id = stack.get(TFDataComponents.THROWN_PROJECTILE.value());
 			if (id != null) {
 				Entity e = server.getEntity(id);
 				if (e instanceof CubeOfAnnihilation) {

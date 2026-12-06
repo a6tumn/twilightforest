@@ -4,6 +4,7 @@ import com.google.common.collect.HashMultiset;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockItemTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
 import twilightforest.init.TFDataMaps;
 import twilightforest.init.TFItems;
@@ -59,7 +59,7 @@ public class MazeMapItem extends MapItem {
 
 	@Nullable
 	@Override
-	protected TFMazeMapData getCustomMapData(ItemStack stack, Level level) {
+	public TFMazeMapData twilightforest$getCustomMapData(ItemStack stack, Level level) {
 		MapId mapId = stack.get(DataComponents.MAP_ID);
 
 		if (mapId == null) {
@@ -174,7 +174,7 @@ public class MazeMapItem extends MapItem {
 										OreMapOreColor color = state.typeHolder().getData(TFDataMaps.ORE_MAP_ORE_COLOR);
 										if (color != null) {
 											multiset.add(color.color(), 1000);
-										} else if (!state.isAir() && state.is(Tags.BlockItems.ORES.block())) {
+										} else if (!state.isAir() && state.is(ConventionalBlockItemTags.ORES.block())) {
 											multiset.add(MapColor.COLOR_PINK, 1000);
 										}
 									}
@@ -203,7 +203,7 @@ public class MazeMapItem extends MapItem {
 	// [VanillaCopy] super but shows a dot if player is too far in the vertical direction as well
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-		TFMazeMapData mapdata = this.getCustomMapData(stack, level);
+		TFMazeMapData mapdata = this.twilightforest$getCustomMapData(stack, level);
 
 		if (mapdata != null) {
 			if (owner instanceof Player entityplayer) {

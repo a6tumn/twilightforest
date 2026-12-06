@@ -17,14 +17,14 @@ public class KeepsakeCasketItem extends BlockItem {
 	);
 
 	public KeepsakeCasketItem(Properties properties) {
-		super(TFBlocks.KEEPSAKE_CASKET.get(), properties);
+		super(TFBlocks.KEEPSAKE_CASKET.value(), properties);
 	}
 
 	@Override
 	public Component getName(ItemStack stack) {
 		Component ret = super.getName(stack);
 		if (ret.getString().isEmpty()) {
-			return CASKET_NAMES.get(stack.getOrDefault(TFDataComponents.CASKET_DAMAGE, 0));
+			return CASKET_NAMES.get(stack.getOrDefault(TFDataComponents.CASKET_DAMAGE.value(), 0));
 		}
 		return ret;
 	}

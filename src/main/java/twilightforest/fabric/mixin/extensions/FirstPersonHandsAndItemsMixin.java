@@ -9,6 +9,9 @@ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -28,6 +31,21 @@ abstract class FirstPersonHandsAndItemsMixin {
 	@Unique
 	private static int tf$slotMainHand = 0;
 
+	@ModifyExpressionValue(
+		method = "extractMapRenderState(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/renderer/state/MapRenderState;)Z",
+		at = @At(
+			value = "INVOKE",
+			target = "Lnet/minecraft/world/item/MapItem;getSavedData(Lnet/minecraft/world/level/saveddata/maps/MapId;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;"
+		),
+		allow = 1
+	)
+	private @Nullable MapItemSavedData tf$extractMapRenderState(
+		MapItemSavedData original,
+		@Local(argsOnly = true, name = "player") LocalPlayer player,
+		@Local(argsOnly = true, name = "itemStack") ItemStack itemStack
+	) {
+		return MapItem.getSavedData(itemStack, player.level());
+	}
 
 	@Inject(
 		method = "tick(Lnet/minecraft/client/player/LocalPlayer;)V",

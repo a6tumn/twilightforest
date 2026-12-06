@@ -1,5 +1,7 @@
 package twilightforest.item;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -14,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import twilightforest.init.TFAdvancements;
 import twilightforest.init.TFDataComponents;
@@ -41,11 +42,14 @@ public class GlassSwordItem extends Item {
 				target.getZ() + target.getRandom().nextFloat() * target.getBbWidth() * 2.0F - target.getBbWidth(),
 				0, 0, 0);
 			}
-			PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, particlePacket);
+			for (ServerPlayer serverPlayer : PlayerLookup.tracking(target))
+				ServerPlayNetworking.send(serverPlayer, particlePacket);
+			if (target instanceof ServerPlayer serverPlayer)
+				ServerPlayNetworking.send(serverPlayer, particlePacket);
 		}
 
 		this.hurtAndBreak(stack, attacker, (user) -> {
-			user.level().playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), TFSounds.GLASS_SWORD_BREAK.get(), attacker.getSoundSource(), 1F, 0.5F);
+			user.level().playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), TFSounds.GLASS_SWORD_BREAK.value(), attacker.getSoundSource(), 1F, 0.5F);
 			user.onEquippedItemBroken(stack, EquipmentSlot.MAINHAND);
 		});
 	}
@@ -63,7 +67,7 @@ public class GlassSwordItem extends Item {
 	}
 
 	private boolean hurt(ItemStack stack, @Nullable ServerPlayer player) {
-		if (stack.get(TFDataComponents.INFINITE_GLASS_SWORD) != null || !stack.has(DataComponents.DAMAGE) || !stack.has(DataComponents.MAX_DAMAGE)) {
+		if (stack.get(TFDataComponents.INFINITE_GLASS_SWORD.value()) != null || !stack.has(DataComponents.DAMAGE) || !stack.has(DataComponents.MAX_DAMAGE)) {
 			return false;
 		} else {
 			if (player != null) {
@@ -72,7 +76,7 @@ public class GlassSwordItem extends Item {
 				}
 
 				CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(player, stack, 0);
-				TFAdvancements.BROKE_GLASS_SWORD.get().trigger(player);
+				TFAdvancements.BROKE_GLASS_SWORD.value().trigger(player);
 			}
 
 			return true;

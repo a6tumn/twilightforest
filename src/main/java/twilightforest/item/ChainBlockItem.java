@@ -14,11 +14,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jspecify.annotations.Nullable;
 import twilightforest.entity.projectile.ChainBlock;
+import twilightforest.fabric.util.ServerAccess;
 import twilightforest.init.TFDataComponents;
 import twilightforest.init.TFEnchantments;
 import twilightforest.init.TFEntities;
@@ -39,8 +40,8 @@ public class ChainBlockItem extends Item {
 
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-		if (stack.get(TFDataComponents.THROWN_PROJECTILE) != null && this.getThrownEntity(level, stack) == null) {
-			stack.remove(TFDataComponents.THROWN_PROJECTILE);
+		if (stack.get(TFDataComponents.THROWN_PROJECTILE.value()) != null && this.getThrownEntity(level, stack) == null) {
+			stack.remove(TFDataComponents.THROWN_PROJECTILE.value());
 		}
 	}
 
@@ -48,16 +49,16 @@ public class ChainBlockItem extends Item {
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 
-		if (stack.get(TFDataComponents.THROWN_PROJECTILE) != null || !level.getWorldBorder().isWithinBounds(player.blockPosition()))
+		if (stack.get(TFDataComponents.THROWN_PROJECTILE.value()) != null || !level.getWorldBorder().isWithinBounds(player.blockPosition()))
 			return InteractionResult.PASS;
 
-		player.playSound(TFSounds.BLOCK_AND_CHAIN_FIRED.get(), 0.5F, 1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F));
+		player.playSound(TFSounds.BLOCK_AND_CHAIN_FIRED.value(), 0.5F, 1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F));
 
 		if (!level.isClientSide()) {
-			ChainBlock launchedBlock = new ChainBlock(TFEntities.CHAIN_BLOCK.get(), level, player, hand, stack);
+			ChainBlock launchedBlock = new ChainBlock(TFEntities.CHAIN_BLOCK.value(), level, player, hand, stack);
 			launchedBlock.setOwner(player);
 			level.addFreshEntity(launchedBlock);
-			stack.set(TFDataComponents.THROWN_PROJECTILE, launchedBlock.getUUID());
+			stack.set(TFDataComponents.THROWN_PROJECTILE.value(), launchedBlock.getUUID());
 		}
 
 		player.startUsingItem(hand);
@@ -67,7 +68,7 @@ public class ChainBlockItem extends Item {
 	@Nullable
 	private ChainBlock getThrownEntity(Level level, ItemStack stack) {
 		if (level instanceof ServerLevel server) {
-			UUID id = stack.get(TFDataComponents.THROWN_PROJECTILE);
+			UUID id = stack.get(TFDataComponents.THROWN_PROJECTILE.value());
 			if (id != null) {
 				Entity e = server.getEntity(id);
 				if (e instanceof ChainBlock) {
@@ -92,11 +93,11 @@ public class ChainBlockItem extends Item {
 	@Override
 	public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
 		//dont try to check harvest level if we arent thrown
-		if (stack.get(TFDataComponents.THROWN_PROJECTILE) == null || !state.is(TFBlockTags.MINEABLE_WITH_BLOCK_AND_CHAIN))
+		if (stack.get(TFDataComponents.THROWN_PROJECTILE.value()) == null || !state.is(TFBlockTags.MINEABLE_WITH_BLOCK_AND_CHAIN))
 			return false;
-		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+		MinecraftServer server = ServerAccess.get();
 		if (server != null) {
-			int destruction = stack.getEnchantmentLevel(server.registryAccess().holderOrThrow(TFEnchantments.DESTRUCTION));
+			int destruction = EnchantmentHelper.getItemEnchantmentLevel(server.registryAccess().getOrThrow(TFEnchantments.DESTRUCTION), stack);
 			if (destruction > 0)
 				return this.canHarvest(server.registryAccess(), state, destruction);
 		}

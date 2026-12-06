@@ -11,14 +11,18 @@
     "extensions.EnderDragonMixin",
     "extensions.ExplosionDamageCalculatorMixin",
     "extensions.IllusionerMixin",
+    "extensions.ItemFrameMixin",
     "extensions.ItemStackMixin",
     "extensions.LivingEntityMixin",
+    "extensions.MapItemMixin",
     "extensions.PistonStructureResolverMixin",
     "extensions.PowderSnowBlockMixin",
     "extensions.ProjectileWeaponItemMixin",
     "extensions.RemoveBlockGoalMixin",
+    "extensions.ServerEntityMixin",
     "extensions.ServerGamePacketListenerImplMixin",
     "extensions.ServerPlayerGameModeMixin",
+    "extensions.ServerPlayerMixin",
     "extensions.WalkNodeEvaluatorMixin",
     "extensions.WitherBossMixin",
     "extensions.WitherSkullMixin"
@@ -26,6 +30,7 @@
   "client": [
     "events.ClientLevelMixin",
     "extensions.FirstPersonHandsAndItemsMixin",
+    "extensions.ItemFrameRendererMixin",
     "extensions.MultiPlayerGameModeMixin"
   ],
   "minVersion": "0.8",

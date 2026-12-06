@@ -8,6 +8,7 @@ inject-interface net/minecraft/world/level/block/state/BlockState twilightforest
 inject-interface net/minecraft/world/item/Item twilightforest/fabric/interfaces/extensions/TwilightForestItemExtension
 inject-interface net/minecraft/world/item/ItemStack twilightforest/fabric/interfaces/extensions/TwilightForestItemStackExtension
 inject-interface net/minecraft/world/item/ProjectileWeaponItem twilightforest/fabric/interfaces/extensions/TwilightForestProjectileWeaponItemExtension
+inject-interface net/minecraft/world/item/MapItem twilightforest/fabric/interfaces/extensions/TwilightForestMapItemExtension
 
 # Enum Extensions
 

@@ -40,7 +40,7 @@ public class MagicPaintingItem extends Item {
 				return InteractionResult.CONSUME;
 			MagicPainting painting = optional.get();
 
-			Holder<MagicPaintingVariant> magicPaintingVariantHolder = stack.get(TFDataComponents.MAGIC_PAINTING_VARIANT);
+			Holder<MagicPaintingVariant> magicPaintingVariantHolder = stack.get(TFDataComponents.MAGIC_PAINTING_VARIANT.value());
 
 			if (magicPaintingVariantHolder != null) {
 				painting.setVariant(magicPaintingVariantHolder);
@@ -68,7 +68,7 @@ public class MagicPaintingItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
 		super.appendHoverText(itemStack, context, display, builder, tooltipFlag);
-		Holder<MagicPaintingVariant> magicPainting = itemStack.get(TFDataComponents.MAGIC_PAINTING_VARIANT);
+		Holder<MagicPaintingVariant> magicPainting = itemStack.get(TFDataComponents.MAGIC_PAINTING_VARIANT.value());
 
 		if (magicPainting != null) {
 			magicPainting.value().addToTooltip(context, builder, tooltipFlag, itemStack.getComponents());

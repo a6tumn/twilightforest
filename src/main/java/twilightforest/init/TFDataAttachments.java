@@ -51,4 +51,5 @@ public class TFDataAttachments {
 	public static final AttachmentType<CharmAttachment> CHARM_INVENTORY = AttachmentRegistry.create(TwilightForestMod.prefix("charm_inventory"), b -> b.initializer(CharmAttachment::new).persistent(CharmAttachment.CODEC.codec()).copyOnDeath());
 	public static final AttachmentType<BlockCapabilityDirectionalCache<Storage<ItemVariant>>> SORTING_CORE_CAPABILITY_CACHE = AttachmentRegistry.create(TwilightForestMod.prefix("sorting_core_capability_cache"), b -> b.initializer(() -> new BlockCapabilityDirectionalCache<>(ItemStorage.SIDED)));
 	public static final AttachmentType<CompoundTag> FABRIC_CHARM_DATA = AttachmentRegistry.create(TwilightForestMod.prefix("charm_data"), b -> b.initializer(CompoundTag::new).persistent(CompoundTag.CODEC));
+	public static final AttachmentType<Boolean> FABRIC_ENDER_ARROW = AttachmentRegistry.create(TwilightForestMod.prefix("is_ender_arrow"), b -> b.initializer(() -> false).persistent(Codec.BOOL));
 }
