@@ -1,5 +1,6 @@
 package twilightforest.client.overlay;
 
+import net.fabricmc.api.EnvType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -7,9 +8,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.neoforged.api.distmarker.Dist;
 import tamaized.beanification.Autowired;
-import tamaized.beanification.connector.fml.RequiresDist;
+import tamaized.beanification.connector.fabric.RequiresEnv;
 import twilightforest.TwilightForestMod;
 import twilightforest.config.TFConfig;
 import twilightforest.entity.passive.QuestRam;
@@ -21,7 +21,7 @@ public class QuestingRamIndicatorOverlay {
 	private static final Identifier QUESTING_RAM_X_SPRITE = TwilightForestMod.prefix("questing_ram_x");
 
 	@Autowired
-	@RequiresDist(Dist.CLIENT)
+	@RequiresEnv(EnvType.CLIENT)
 	private static QuestingRamCurrentContext questingRamCurrentContext;
 
 	public static void render(Minecraft minecraft, GuiGraphicsExtractor graphics, Gui gui, Player player) {

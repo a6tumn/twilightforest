@@ -26,7 +26,7 @@ public record OreMeterFlash() implements ConditionalItemModelProperty {
 			rand.setSeed(totalLoadTime + Math.round(progress / 10.0F));
 			return progress >= 50 || progress % 10 >= rand.nextInt(10);
 		}
-		return stack.has(TFDataComponents.ORE_DATA);
+		return stack.has(TFDataComponents.ORE_DATA.value());
 	}
 
 	@Override

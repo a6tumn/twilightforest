@@ -18,7 +18,7 @@ public class Experiment115Type implements SelectItemModelProperty<String> {
 
 	@Override
 	public @Nullable String get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed, ItemDisplayContext context) {
-		return stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS);
+		return stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS.value());
 	}
 
 	@Override

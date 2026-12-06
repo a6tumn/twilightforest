@@ -29,7 +29,7 @@ public class ItemDisplayOverlay {
 		if (!TravellersModifiersManager.isModifierActive(player, goggles, TravellersModifiersManager.ITEM_DISPLAY_MODIFIER))
 			return;
 
-		ItemDisplayContents contents = goggles.get(TFDataComponents.ITEM_DISPLAY);
+		ItemDisplayContents contents = goggles.get(TFDataComponents.ITEM_DISPLAY.value());
 		if (contents == null || contents.isEmpty())
 			return;
 
@@ -69,11 +69,11 @@ public class ItemDisplayOverlay {
 			if (stack.isEmpty())
 				continue;
 
-			ItemDisplayType type = ItemDisplayContents.LAYOUT.get(i).get();
-			if (type == ItemDisplays.MAP.get() && i != activeMapSlot)
+			ItemDisplayType type = ItemDisplayContents.LAYOUT.get(i).value();
+			if (type == ItemDisplays.MAP.value() && i != activeMapSlot)
 				continue;
 
-			if (!ItemDisplayContents.LAYOUT.get(i).get().validItems().test(stack))
+			if (!ItemDisplayContents.LAYOUT.get(i).value().validItems().test(stack))
 				continue;
 
 			ItemDisplay display = type.display().get();

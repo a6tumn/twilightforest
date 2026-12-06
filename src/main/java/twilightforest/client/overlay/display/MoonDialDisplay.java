@@ -19,7 +19,7 @@ public class MoonDialDisplay implements ItemDisplay {
 
 	@Override
 	public void render(ItemStack item, GuiGraphicsExtractor graphics, Minecraft minecraft, Gui gui, Player player, int widestWidgetWidth) {
-		Optional<MoonPhase> phase = item.getOrDefault(TFDataComponents.MOON_DIAL_PHASE, Optional.empty());
+		Optional<MoonPhase> phase = item.getOrDefault(TFDataComponents.MOON_DIAL_PHASE.value(), Optional.empty());
 		int phaseIndex = (phase.isPresent()) ? phase.orElseThrow().index() : 0;
 		FormattedCharSequence formattedcharsequence = this.getText(item).getVisualOrderText();
 		int xRow = phaseIndex % 4;
@@ -37,7 +37,7 @@ public class MoonDialDisplay implements ItemDisplay {
 	}
 
 	private Component getText(ItemStack item) {
-		Optional<MoonPhase> moonPhase = item.getOrDefault(TFDataComponents.MOON_DIAL_PHASE, Optional.empty());
+		Optional<MoonPhase> moonPhase = item.getOrDefault(TFDataComponents.MOON_DIAL_PHASE.value(), Optional.empty());
 		return MoonDialItem.getMoonPhaseComponent(moonPhase.orElse(null));
 	}
 

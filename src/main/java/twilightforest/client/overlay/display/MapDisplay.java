@@ -38,7 +38,7 @@ public class MapDisplay implements ItemDisplay {
 		//render map data
 		minecraft.getMapRenderer().extractRenderState(mapid, data, mapRenderState);
 		int x0 = start + MAP_INSET;
-		graphics.submitPictureInPictureRenderState(new GuiMapRenderState(
+		graphics.guiRenderState.addPicturesInPictureState(new GuiMapRenderState(
 			mapRenderState,
 			new Matrix3x2f(graphics.pose()),
 			x0,
@@ -46,7 +46,7 @@ public class MapDisplay implements ItemDisplay {
 			x0 + MAP_SIZE,
 			MAP_INSET + MAP_SIZE,
 			(float) MAP_SIZE / MapRenderer.WIDTH,
-			graphics.peekScissorStack()
+			graphics.scissorStack.peek()
 		));
 	}
 

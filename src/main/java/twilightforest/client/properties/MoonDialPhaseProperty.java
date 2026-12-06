@@ -39,7 +39,7 @@ public class MoonDialPhaseProperty extends NeedleDirectionHelper implements Rang
 
 	@Override
 	protected float calculate(ItemStack stack, ClientLevel level, int seed, ItemOwner owner) {
-		Optional<MoonPhase> moonPhase = stack.getOrDefault(TFDataComponents.MOON_DIAL_PHASE, Optional.empty());
+		Optional<MoonPhase> moonPhase = stack.getOrDefault(TFDataComponents.MOON_DIAL_PHASE.value(), Optional.empty());
 		long gameTime = level.getGameTime();
 
 		// MoonPhase in item data should be considered stale data if in a tagged moonless dimension, and therefore should wobble instead
@@ -51,14 +51,14 @@ public class MoonDialPhaseProperty extends NeedleDirectionHelper implements Rang
     }
 
 	private boolean moonIsIndeterminate(ItemStack stack, ClientLevel level) {
-		ResourceKey<DimensionType> attunedDimension = stack.getOrDefault(TFDataComponents.MOON_DIAL_DIMENSION, MoonDialItem.DEFAULT_DIMENSION);
+		ResourceKey<DimensionType> attunedDimension = stack.getOrDefault(TFDataComponents.MOON_DIAL_DIMENSION.value(), MoonDialItem.DEFAULT_DIMENSION);
 
         Optional<Registry<DimensionType>> dimensionTypes = level.registryAccess().lookup(Registries.DIMENSION_TYPE);
         if (dimensionTypes.isEmpty())
 			return false; // How'd you get here?
 
         for (Holder<DimensionType> dimensionTypeHolder : dimensionTypes.get().getTagOrEmpty(TFDimensionTypeTags.MOON_DIAL_INDETERMINATE))
-            if (attunedDimension.equals(dimensionTypeHolder.keyOrNull()))
+            if (attunedDimension.equals(dimensionTypeHolder.unwrapKey().orElse(null)))
                 return true;
 
         return false;
