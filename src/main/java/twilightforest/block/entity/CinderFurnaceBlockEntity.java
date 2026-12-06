@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.Tags;
 import twilightforest.init.TFBlockEntities;
 import twilightforest.init.TFBlocks;
 
@@ -129,7 +128,7 @@ public class CinderFurnaceBlockEntity extends FurnaceBlockEntity {
 		if (level.hasChunkAt(pos)) {
 			BlockState nearbyBlock = level.getBlockState(pos);
 
-			if (!nearbyBlock.is(TFBlocks.CINDER_LOG) && nearbyBlock.is(BlockTags.LOGS)) {
+			if (!nearbyBlock.is(TFBlocks.CINDER_LOG.value()) && nearbyBlock.is(BlockTags.LOGS)) {
 				level.setBlock(pos, TFBlocks.CINDER_LOG.value().withPropertiesOf(nearbyBlock), Block.UPDATE_CLIENTS);
 				level.levelEvent(LevelEvent.PARTICLES_MOBBLOCK_SPAWN, pos, 0);
 				level.levelEvent(LevelEvent.PARTICLES_MOBBLOCK_SPAWN, pos, 0);

@@ -23,7 +23,6 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TwilightForestMod;
 import twilightforest.fabric.interfaces.OwnedSpawner;
@@ -176,11 +175,11 @@ public abstract class SinisterSpawnerLogic extends BaseSpawner implements OwnedS
 
 							entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), randomsource.nextFloat() * 360.0F, 0.0F);
 							if (entity instanceof Mob mob) {
-								if (!EventHooks.checkSpawnPositionSpawner(mob, serverLevel, EntitySpawnReason.SPAWNER, spawndata, this)) {
+								if ((spawndata.getCustomSpawnRules().isPresent() || mob.checkSpawnRules(serverLevel, EntitySpawnReason.SPAWNER)) && mob.checkSpawnObstruction(serverLevel)) {
 									continue;
 								}
-								boolean hasNoConfiguration = spawndata.getEntityToSpawn().size() == 1 && spawndata.getEntityToSpawn().getString("id").isPresent();
-								EventHooks.finalizeMobSpawnSpawner(mob, serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null, this, hasNoConfiguration);
+								if (spawndata.getEntityToSpawn().size() == 1 && spawndata.getEntityToSpawn().getString("id").isPresent())
+									mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
 								spawndata.getEquipment().ifPresent(mob::equip);
 								this.checkPos = blockEntityPos.mutable();
 							}
@@ -236,7 +235,7 @@ public abstract class SinisterSpawnerLogic extends BaseSpawner implements OwnedS
 		if (blockBelow.isAir()) {
 			this.checkPos.move(Direction.DOWN);
 		} else {
-			if ((blockBelow.isSolid() || blockBelow.is(TFBlocks.CORONATION_CARPET.get())) && random.nextBoolean() && !this.spawnBuffer.contains(this.checkPos) && serverLevel.getBlockState(this.checkPos).isAir()) {
+			if ((blockBelow.isSolid() || blockBelow.is(TFBlocks.CORONATION_CARPET.value())) && random.nextBoolean() && !this.spawnBuffer.contains(this.checkPos) && serverLevel.getBlockState(this.checkPos).isAir()) {
 				// If below is solid, then maybe record this position for being clear to spawn
 				this.spawnBuffer.add(this.checkPos.immutable());
 			}

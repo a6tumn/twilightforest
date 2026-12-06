@@ -1,6 +1,7 @@
 package twilightforest.init;
 
 import com.mojang.serialization.MapCodec;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.core.Holder;
@@ -34,5 +35,11 @@ public class TFLoot {
 	public static final Holder<MapCodec<? extends ContextIntProvider>> MULTIPLAYER_ROLLS = registryUtil.registerContextIntProviderType("multiplayer_rolls", MultiplayerBasedNumberProvider.MAP_CODEC);
 	public static final Holder<MapCodec<? extends ContextIntProvider>> LOOTING_ROLLS = registryUtil.registerContextIntProviderType("looting_rolls", LootingEnchantNumberProvider.MAP_CODEC);
 
-	public static final Holder<UncraftingTableCondition> UNCRAFTING_TABLE_CONDITION = ResourceConditions.register(ResourceConditionType.create(TwilightForestMod.prefix("uncrafting_table_enabled"), UncraftingTableCondition.CODEC));
+	public static final ResourceConditionType<UncraftingTableCondition> UNCRAFTING_TABLE_CONDITION = registerResourceCondition("uncrafting_table_enabled", UncraftingTableCondition.CODEC);
+
+	private static <T extends ResourceCondition> ResourceConditionType<T> registerResourceCondition(String name, MapCodec<T> codec) {
+		ResourceConditionType<T> type = ResourceConditionType.create(TwilightForestMod.prefix(name), codec);
+		ResourceConditions.register(type);
+		return type;
+	}
 }
