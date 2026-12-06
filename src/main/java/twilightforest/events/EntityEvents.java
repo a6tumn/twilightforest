@@ -1,5 +1,13 @@
 package twilightforest.events;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.BlockEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -14,6 +22,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -44,24 +53,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import org.jspecify.annotations.Nullable;
+import tamaized.beanification.PostConstruct;
 import twilightforest.TwilightForestMod;
 import twilightforest.advancements.DrinkFromFlaskTrigger;
 import tamaized.beanification.Autowired;
@@ -102,58 +105,59 @@ public class EntityEvents {
 	@Autowired
 	private QuestingRamCurrentContext questingRamCurrentContext;
 
-	private static final boolean SHIELD_PARRY_MOD_LOADED = ModList.get().isLoaded("parry");
+	private static final boolean SHIELD_PARRY_MOD_LOADED = FabricLoader.getInstance().isModLoaded("parry");
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(this::ominousFireConversion);
-		bus.addListener(this::zombifiedPlayerAttacks);
+	@PostConstruct
+	private void setup() {
+		ServerLivingEntityEvents.AFTER_DEATH.register(this::ominousFireConversion);
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::zombifiedPlayerAttacks);
 		bus.addListener(this::alertPlayerCastleIsWIP);
+		BlockEvents.USE_ITEM_ON.register(this::attachLeadToWroughtFence);
 		bus.addListener(this::attachLeadToWroughtFence);
 		bus.addListener(this::wipeOreMeterOnLeftClick);
-		bus.addListener(this::entityHurts);
-		bus.addListener(this::onCasketBreak);
+		ServerLivingEntityEvents.AFTER_DAMAGE.register(this::entityHurts);
+		PlayerBlockBreakEvents.BEFORE.register(this::onCasketBreak);
 		bus.addListener(this::reduceFrostedEffectIfOnFire);
 		bus.addListener(this::onParryProjectile);
 		bus.addListener(this::createSkullCandle);
 		bus.addListener(this::addCloudJumpParticles);
 		bus.addListener(this::structureSpecialSpawns);
-		bus.addListener(this::removeCastleTextIfAttacked);
+		AttackEntityCallback.EVENT.register(this::removeCastleTextIfAttacked);
 		bus.addListener(this::adjustEntityHealthInMultiplayerFights);
-		bus.addListener(this::addQualifiedGroupPlayerIfNeeded);
-		bus.addListener(this::grantGroupAdvancementIfNeeded);
+		ServerLivingEntityEvents.AFTER_DAMAGE.register(this::addQualifiedGroupPlayerIfNeeded);
+		ServerLivingEntityEvents.AFTER_DEATH.register(this::grantGroupAdvancementIfNeeded);
 		bus.addListener(this::lichBombsDontBlowUpItems);
-		bus.addListener(this::handleQuestSyncing);
+		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register(this::handleQuestSyncing);
 		bus.addListener(this::resetFlaskLogic);
-		bus.addListener(this::handleLeashPathingOverrides);
-		bus.addListener(this::stopEndermenFromGrabbingBlocksInTF);
+		ServerEntityEvents.ENTITY_LOAD.register(this::handleLeashPathingOverrides);
+		ServerEntityEvents.ENTITY_LOAD.register(this::stopEndermenFromGrabbingBlocksInTF);
 	}
 
-	private void ominousFireConversion(LivingDeathEvent event) {
-		if (!event.isCanceled() && event.getSource().is(TFDamageTypes.OMINOUS_FIRE)) {
-			EntityTransformation dataMap = event.getEntity().getType().builtInRegistryHolder().getData(TFDataMaps.OMINOUS_FIRE);
+	private void ominousFireConversion(LivingEntity entity, DamageSource damageSource) {
+		if (damageSource.is(TFDamageTypes.OMINOUS_FIRE)) {
+			EntityTransformation dataMap = entity.getType().builtInRegistryHolder().getData(TFDataMaps.OMINOUS_FIRE);
 
-			if (event.getEntity() instanceof ServerPlayer player) {
+			if (entity instanceof ServerPlayer player) {
 				Zombie zombie = EntityTypes.ZOMBIE.create(player.level(), EntitySpawnReason.CONVERSION);
-				zombie.setData(TFDataAttachments.ZOMBIFIED_PLAYER, player.getGameProfile());
+				zombie.setAttached(TFDataAttachments.ZOMBIFIED_PLAYER, player.getGameProfile());
 				zombie.setCustomName(player.getName());
 				zombie.copyPosition(player);
 				zombie.setCanPickUpLoot(true);
 				zombie.setBaby(false);
-				EventHooks.finalizeMobSpawn(zombie, player.level(), player.level().getCurrentDifficultyAt(player.blockPosition()), EntitySpawnReason.CONVERSION, null);
+				zombie.finalizeSpawn(player.level(), player.level().getCurrentDifficultyAt(player.blockPosition()), EntitySpawnReason.CONVERSION, null);
 				player.level().addFreshEntity(zombie);
-			} else if (dataMap != null && event.getEntity().level() instanceof ServerLevel) {
-				EntityUtil.convertEntity(event.getEntity(), dataMap.result());
+			} else if (dataMap != null && entity.level() instanceof ServerLevel) {
+				EntityUtil.convertEntity(entity, dataMap.result());
 			}
 		}
 	}
 
-	private void zombifiedPlayerAttacks(LivingIncomingDamageEvent event) {
-		if (!(event.getSource() instanceof OminousFireDamageSource) && event.getSource().getEntity() instanceof Zombie zombie && zombie.hasData(TFDataAttachments.ZOMBIFIED_PLAYER)) {
-			float amount = event.getAmount();
-			event.setCanceled(true);
-			event.getEntity().hurt(new OminousFireDamageSource(event.getSource()), amount);
+	private boolean zombifiedPlayerAttacks(LivingEntity entity, DamageSource source, float amount) {
+		if (!(source instanceof OminousFireDamageSource) && source.getEntity() instanceof Zombie zombie && zombie.hasAttached(TFDataAttachments.ZOMBIFIED_PLAYER)) {
+			entity.hurt(new OminousFireDamageSource(source), amount);
+			return false;
 		}
+		return true;
 	}
 
 	private void alertPlayerCastleIsWIP(AdvancementEvent.AdvancementEarnEvent event) {
@@ -162,20 +166,17 @@ public class EntityEvents {
 		}
 	}
 
-	private void attachLeadToWroughtFence(PlayerInteractEvent.RightClickBlock event) {
-		Player player = event.getEntity();
-		ItemStack stack = player.getItemInHand(event.getHand());
-		if (stack.is(Items.LEAD)) {
-			BlockPos pos = event.getPos();
-			BlockState state = event.getLevel().getBlockState(pos);
-			if (state.is(TFBlocks.WROUGHT_IRON_FENCE) && state.getValue(WroughtIronFenceBlock.POST) != WroughtIronFenceBlock.PostState.NONE) {
-				if (!event.getLevel().isClientSide()) {
-					LeadItem.bindPlayerMobs(player, event.getLevel(), event.getPos());
-					event.setCanceled(true);
-					event.setCancellationResult(InteractionResult.SUCCESS);
+	private @Nullable InteractionResult attachLeadToWroughtFence(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+		if (itemStack.is(Items.LEAD)) {
+			BlockState state = level.getBlockState(blockPos);
+			if (state.is(TFBlocks.WROUGHT_IRON_FENCE.value()) && state.getValue(WroughtIronFenceBlock.POST) != WroughtIronFenceBlock.PostState.NONE) {
+				if (!level.isClientSide()) {
+					LeadItem.bindPlayerMobs(player, level, blockPos);
+					return InteractionResult.SUCCESS;
 				}
 			}
 		}
+		return null;
 	}
 
 	private void wipeOreMeterOnLeftClick(PlayerInteractEvent.LeftClickEmpty event) {
@@ -188,17 +189,15 @@ public class EntityEvents {
 		}
 	}
 
-	private void entityHurts(LivingDamageEvent.Post event) {
-		LivingEntity living = event.getEntity();
-		DamageSource source = event.getSource();
+	private void entityHurts(LivingEntity entity, DamageSource source, float baseDamageTaken, float damageTaken, boolean blocked) {
 		Entity trueSource = source.getEntity();
 
 		// fire react and chill aura
-		if (source.getEntity() != null && trueSource != null && event.getOriginalDamage() > 0) {
-			int fireLevel = getGearCoverage(living, false) * 5;
-			int chillLevel = getGearCoverage(living, true);
+		if (source.getEntity() != null && trueSource != null && baseDamageTaken > 0) {
+			int fireLevel = getGearCoverage(entity, false) * 5;
+			int chillLevel = getGearCoverage(entity, true);
 
-			if (fireLevel > 0 && living.getRandom().nextInt(25) < fireLevel && !trueSource.fireImmune()) {
+			if (fireLevel > 0 && entity.getRandom().nextInt(25) < fireLevel && !trueSource.fireImmune()) {
 				trueSource.igniteForSeconds(fireLevel / 2);
 			}
 
@@ -210,26 +209,24 @@ public class EntityEvents {
 		// triple bow strips invulnerableTime
 		if (source.getMsgId().equals("arrow") && trueSource instanceof Player player) {
 
-			if (player.getItemInHand(player.getUsedItemHand()).is(TFItems.TRIPLE_BOW.get())) {
-				living.setInvulnerableTime(0);
+			if (player.getItemInHand(player.getUsedItemHand()).is(TFItems.TRIPLE_BOW.value())) {
+				entity.setInvulnerableTime(0);
 			}
 		}
 	}
 
 	//if our casket is owned by someone and that player isnt the one breaking it, stop them
-	private void onCasketBreak(BreakBlockEvent event) {
-		Player player = event.getPlayer();
-		if (event.getState().getBlock() instanceof SkullChestBlock) {
-			BlockEntity te = event.getLevel().getBlockEntity(event.getPos());
+	private boolean onCasketBreak(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
+		if (state.getBlock() instanceof SkullChestBlock) {
+			BlockEntity te = level.getBlockEntity(pos);
 			if (te instanceof SkullChestBlockEntity casket) {
 				ResolvableProfile checker = casket.owner;
 				if (checker != null && !casket.isEmpty()) {
-					if (!Commands.LEVEL_ADMINS.check(player.permissions()) || !player.getUUID().equals(checker.partialProfile().id())) {
-						event.setCanceled(true);
-					}
+					return Commands.LEVEL_ADMINS.check(player.permissions()) && player.getUUID().equals(checker.partialProfile().id());
 				}
 			}
 		}
+		return true;
 	}
 
 	private void reduceFrostedEffectIfOnFire(LivingIncomingDamageEvent event) {
@@ -272,86 +269,83 @@ public class EntityEvents {
 	 */
 	// I wanted to make sure absolutely nothing broke, so I also check against the namespaces of the item to make sure theyre vanilla.
 	// Worst case some stupid mod adds their own stuff to the minecraft namespace and breaks this, then you can disable this via config.
-	private void createSkullCandle(PlayerInteractEvent.RightClickBlock event) {
-		ItemStack stack = event.getItemStack();
-		Level level = event.getLevel();
-		BlockPos pos = event.getPos();
-		BlockState state = level.getBlockState(pos);
+	private @Nullable InteractionResult createSkullCandle(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+		BlockState state = level.getBlockState(blockPos);
 		if (!TFConfig.disableSkullCandles) {
-			if (stack.is(ItemTags.CANDLES) && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("minecraft") && !event.getEntity().isShiftKeyDown()) {
+			if (itemStack.is(ItemTags.CANDLES) && BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getNamespace().equals("minecraft") && !player.isShiftKeyDown()) {
 				if (state.getBlock() instanceof AbstractSkullBlock skull && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("minecraft")) {
 					SkullBlock.Types type = (SkullBlock.Types) skull.getType();
 					boolean wall = state.getBlock() instanceof WallSkullBlock;
 					switch (type) {
 						case SKELETON -> {
 							if (wall) {
-								makeSkullCandle(event, TFBlocks.SKELETON_WALL_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.SKELETON_WALL_SKULL_CANDLE.value());
 							} else {
-								makeSkullCandle(event, TFBlocks.SKELETON_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.SKELETON_SKULL_CANDLE.value());
 							}
 						}
 						case WITHER_SKELETON -> {
 							if (wall) {
-								makeSkullCandle(event, TFBlocks.WITHER_SKELE_WALL_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.WITHER_SKELE_WALL_SKULL_CANDLE.value());
 							} else {
-								makeSkullCandle(event, TFBlocks.WITHER_SKELE_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.WITHER_SKELE_SKULL_CANDLE.value());
 							}
 						}
 						case PLAYER -> {
 							if (wall) {
-								makeSkullCandle(event, TFBlocks.PLAYER_WALL_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.PLAYER_WALL_SKULL_CANDLE.value());
 							} else {
-								makeSkullCandle(event, TFBlocks.PLAYER_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.PLAYER_SKULL_CANDLE.value());
 							}
 						}
 						case ZOMBIE -> {
 							if (wall) {
-								makeSkullCandle(event, TFBlocks.ZOMBIE_WALL_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.ZOMBIE_WALL_SKULL_CANDLE.value());
 							} else {
-								makeSkullCandle(event, TFBlocks.ZOMBIE_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.ZOMBIE_SKULL_CANDLE.value());
 							}
 						}
 						case CREEPER -> {
 							if (wall) {
-								makeSkullCandle(event, TFBlocks.CREEPER_WALL_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.CREEPER_WALL_SKULL_CANDLE.value());
 							} else {
-								makeSkullCandle(event, TFBlocks.CREEPER_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.CREEPER_SKULL_CANDLE.value());
 							}
 						}
 						case PIGLIN -> {
 							if (wall) {
-								makeSkullCandle(event, TFBlocks.PIGLIN_WALL_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.PIGLIN_WALL_SKULL_CANDLE.value());
 							} else {
-								makeSkullCandle(event, TFBlocks.PIGLIN_SKULL_CANDLE.get());
+								makeSkullCandle(level, blockPos, itemStack, TFBlocks.PIGLIN_SKULL_CANDLE.value());
 							}
 						}
 						default -> {
-							return;
+							return null;
 						}
 					}
-					stack.consume(1, event.getEntity());
-					event.getEntity().swing(event.getHand(), stack.getInteractAnimation(), false);
-					if (event.getEntity() instanceof ServerPlayer)
-						event.getEntity().awardStat(TFStats.SKULL_CANDLES_MADE.get());
+					itemStack.consume(1, player);
+					player.swing(interactionHand, itemStack.getInteractAnimation(), false);
+					if (player instanceof ServerPlayer)
+						player.awardStat(TFStats.SKULL_CANDLES_MADE.value());
 					//this is to prevent anything from being placed afterwords
-					event.setCanceled(true);
+					return InteractionResult.PASS;
 				}
 			}
 		}
+		return null;
 	}
 
-	private static void makeSkullCandle(PlayerInteractEvent.RightClickBlock event, Block newBlock) {
+	private static void makeSkullCandle(Level level, BlockPos blockPos, ItemStack itemStack, Block newBlock) {
 		ResolvableProfile profile = null;
-		Level level = event.getLevel();
-		if (level.getBlockEntity(event.getPos()) instanceof SkullBlockEntity skull)
+		if (level.getBlockEntity(blockPos) instanceof SkullBlockEntity skull)
 			profile = skull.getOwnerProfile();
-		level.playSound(null, event.getPos(), SoundEvents.CANDLE_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-		level.setBlockAndUpdate(event.getPos(), newBlock.withPropertiesOf(level.getBlockState(event.getPos()))
+		level.playSound(null, blockPos, SoundEvents.CANDLE_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.setBlockAndUpdate(blockPos, newBlock.withPropertiesOf(level.getBlockState(blockPos))
 			.setValue(AbstractSkullCandleBlock.LIGHTING, LightableBlock.Lighting.NONE));
-		level.setBlockEntity(new SkullCandleBlockEntity(event.getPos(), newBlock.withPropertiesOf(level.getBlockState(event.getPos()))
+		level.setBlockEntity(new SkullCandleBlockEntity(blockPos, newBlock.withPropertiesOf(level.getBlockState(blockPos))
 			.setValue(AbstractSkullCandleBlock.LIGHTING, LightableBlock.Lighting.NONE)));
-		if (level.getBlockEntity(event.getPos()) instanceof SkullCandleBlockEntity sc) {
-			sc.setCandleInfo(new SkullCandles(AbstractSkullCandleBlock.candleToCandleColor(event.getItemStack().getItem()).getValue(), sc.getCandleInfo().count()));
+		if (level.getBlockEntity(blockPos) instanceof SkullCandleBlockEntity sc) {
+			sc.setCandleInfo(new SkullCandles(AbstractSkullCandleBlock.candleToCandleColor(itemStack.getItem()).getValue(), sc.getCandleInfo().count()));
 			if (profile != null)
 				sc.setOwnerProfile(profile);
 			sc.setChanged();
@@ -447,14 +441,15 @@ public class EntityEvents {
 		}
 	}
 
-	private void removeCastleTextIfAttacked(AttackEntityEvent event) {
+	private InteractionResult removeCastleTextIfAttacked(Player player, Level level, InteractionHand hand, Entity entity, @Nullable EntityHitResult hitResult) {
 		// For clearing our Display text entities at the Final Castle Gazebo, there's no other way to remove them otherwise
 		// The tag distinguishes our Interaction entities from other Mods' utilization
-		if (event.getTarget().level() instanceof ServerLevel level && event.getTarget() instanceof Interaction interaction && interaction.entityTags().contains(FinalCastleBossGazeboComponent.INTERACTION_TAG)) {
+		if (level instanceof ServerLevel serverLevel && entity instanceof Interaction interaction && interaction.entityTags().contains(FinalCastleBossGazeboComponent.INTERACTION_TAG)) {
 			AABB bounds = interaction.getBoundingBox();
-			level.getEntities(interaction, bounds, e -> e instanceof Display).forEach(Entity::discard);
+			serverLevel.getEntities(interaction, bounds, e -> e instanceof Display).forEach(Entity::discard);
 			interaction.discard();
 		}
+		return InteractionResult.PASS;
 	}
 
 	private void adjustEntityHealthInMultiplayerFights(FinalizeSpawnEvent event) {
@@ -477,18 +472,18 @@ public class EntityEvents {
 		};
 	}
 
-	private void addQualifiedGroupPlayerIfNeeded(LivingDamageEvent.Post event) {
-		if (event.getEntity().is(TFEntityTypeTags.MULTIPLAYER_INCLUSIVE_ENTITIES)) {
-			MultiplayerInclusivityAttachment data = event.getEntity().getData(TFDataAttachments.MULTIPLAYER_FIGHT);
-			if (event.getSource().getEntity() != null) {
-				data.maybeAddQualifiedPlayer(event.getSource().getEntity());
+	private void addQualifiedGroupPlayerIfNeeded(LivingEntity entity, DamageSource source, float baseDamageTaken, float damageTaken, boolean blocked) {
+		if (entity.is(TFEntityTypeTags.MULTIPLAYER_INCLUSIVE_ENTITIES)) {
+			MultiplayerInclusivityAttachment data = entity.getAttachedOrCreate(TFDataAttachments.MULTIPLAYER_FIGHT);
+			if (source.getEntity() != null) {
+				data.maybeAddQualifiedPlayer(source.getEntity());
 			}
 		}
 	}
 
-	private void grantGroupAdvancementIfNeeded(LivingDeathEvent event) {
-		if (!event.isCanceled() && event.getEntity().hasData(TFDataAttachments.MULTIPLAYER_FIGHT)) {
-			event.getEntity().getData(TFDataAttachments.MULTIPLAYER_FIGHT).grantGroupAdvancement(event.getEntity());
+	private void grantGroupAdvancementIfNeeded(LivingEntity entity, DamageSource damageSource) {
+		if (entity.hasAttached(TFDataAttachments.MULTIPLAYER_FIGHT)) {
+			entity.getAttachedOrCreate(TFDataAttachments.MULTIPLAYER_FIGHT).grantGroupAdvancement(entity);
 		}
 	}
 
@@ -498,12 +493,8 @@ public class EntityEvents {
 		}
 	}
 
-	private void handleQuestSyncing(OnDatapackSyncEvent event) {
-		if (event.getPlayer() != null) {
-			PacketDistributor.sendToPlayer(event.getPlayer(), new SyncQuestsPacket(this.questingRamCurrentContext.getContext()));
-		} else {
-			event.getPlayerList().getPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, new SyncQuestsPacket(this.questingRamCurrentContext.getContext())));
-		}
+	private void handleQuestSyncing(ServerPlayer player, boolean joined) {
+		ServerPlayNetworking.send(player, new SyncQuestsPacket(this.questingRamCurrentContext.getContext()));
 	}
 
 	private void resetFlaskLogic(AdvancementEvent.AdvancementEarnEvent event) {
@@ -515,18 +506,18 @@ public class EntityEvents {
 		}
 	}
 
-	private void handleLeashPathingOverrides(EntityJoinLevelEvent event) {
-		if (!(event.getEntity() instanceof PathfinderMob mob && mob.hasData(TFDataAttachments.LEASH_PATHFINDER_OVERRIDE))) {
+	private void handleLeashPathingOverrides(Entity entity, ServerLevel level) {
+		if (!(entity instanceof PathfinderMob mob && mob.hasAttached(TFDataAttachments.LEASH_PATHFINDER_OVERRIDE))) {
 			return;
 		}
 
 		if (!mob.mayBeLeashed()) {
-			mob.removeData(TFDataAttachments.LEASH_PATHFINDER_OVERRIDE);
+			mob.removeAttached(TFDataAttachments.LEASH_PATHFINDER_OVERRIDE);
 		}
 	}
 
-	private void stopEndermenFromGrabbingBlocksInTF(EntityJoinLevelEvent event) {
-		if (event.getEntity() instanceof Enderman enderMan) {
+	private void stopEndermenFromGrabbingBlocksInTF(Entity entity, ServerLevel level) {
+		if (entity instanceof Enderman enderMan) {
 			enderMan.goalSelector.getAvailableGoals().stream()
 				.filter(g -> g.getGoal() instanceof Enderman.EndermanTakeBlockGoal)
 				.findAny()
