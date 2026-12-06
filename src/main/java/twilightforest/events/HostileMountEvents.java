@@ -1,18 +1,18 @@
 package twilightforest.events;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import tamaized.beanification.PostConstruct;
 import twilightforest.entity.IHostileMount;
 import twilightforest.init.TFDamageTypes;
 import twilightforest.init.TFDataAttachments;
@@ -22,32 +22,31 @@ public class HostileMountEvents {
 
 	public static volatile boolean allowDismount = false;
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(this::handleMountDamage);
+	@PostConstruct
+	private void setup() {
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::handleMountDamage);
 		bus.addListener(this::preventTeleportingOffHostileMounts);
 		bus.addListener(this::preventMountDismount);
 		bus.addListener(this::preventHostilMountCrouching);
-		bus.addListener(this::playerLogOut);
+		ServerPlayerEvents.LEAVE.register(this::playerLogOut);
 	}
 
-	private void handleMountDamage(LivingIncomingDamageEvent event) {
-		LivingEntity living = event.getEntity();
-		DamageSource damageSource = event.getSource();
+	private boolean handleMountDamage(LivingEntity entity, DamageSource source, float amount) {
 		// lets not make the player take suffocation damage if riding something
-		if (living instanceof Player && isRidingUnfriendly(living) && damageSource.is(DamageTypes.IN_WALL)) {
-			event.setCanceled(true);
+		if (entity instanceof Player && isRidingUnfriendly(entity) && source.is(DamageTypes.IN_WALL)) {
+			return false;
 		}
 
-		if (damageSource.is(DamageTypes.FALL) && living.getData(TFDataAttachments.YETI_THROWING).getThrown()) {
-			float amount = event.getAmount();
-			event.setCanceled(true);
-			living.hurt(TFDamageTypes.getEntityDamageSource(living.level(), TFDamageTypes.YEETED, living.getData(TFDataAttachments.YETI_THROWING).getThrower()), amount);
+		if (source.is(DamageTypes.FALL) && entity.getAttachedOrCreate(TFDataAttachments.YETI_THROWING).getThrown()) {
+			entity.hurt(TFDamageTypes.getEntityDamageSource(entity.level(), TFDamageTypes.YEETED, entity.getAttachedOrCreate(TFDataAttachments.YETI_THROWING).getThrower()), amount);
+			return false;
 		}
+
+		return true;
 	}
 
-	private void playerLogOut(PlayerEvent.PlayerLoggedOutEvent event) {
-			hostileDismount(event.getEntity());
+	private void playerLogOut(ServerPlayer player) {
+			hostileDismount(player);
 	}
 
 	private void preventTeleportingOffHostileMounts(EntityTeleportEvent event) {
