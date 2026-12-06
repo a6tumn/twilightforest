@@ -119,7 +119,7 @@ public class EntityEvents {
 		PlayerBlockBreakEvents.BEFORE.register(this::onCasketBreak);
 		bus.addListener(this::reduceFrostedEffectIfOnFire);
 		bus.addListener(this::onParryProjectile);
-		bus.addListener(this::createSkullCandle);
+		BlockEvents.USE_ITEM_ON.register(this::createSkullCandle);
 		bus.addListener(this::addCloudJumpParticles);
 		bus.addListener(this::structureSpecialSpawns);
 		AttackEntityCallback.EVENT.register(this::removeCastleTextIfAttacked);
