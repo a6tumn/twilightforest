@@ -77,9 +77,8 @@ public class KnightmetalBlock extends Block implements SimpleWaterloggedBlock, T
 		builder.add(WATERLOGGED);
 	}
 
-	@Nullable
 	@Override
-	public PathType getBlockPathType(BlockState state, BlockGetter getter, BlockPos pos, @Nullable Mob entity) {
+	public @Nullable PathType twilightforest$getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
 		return PathType.DAMAGING;
 	}
 

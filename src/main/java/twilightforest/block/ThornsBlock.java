@@ -85,9 +85,8 @@ public class ThornsBlock extends ConnectableRotatedPillarBlock implements Simple
 		return shape;
 	}
 
-	@Nullable
 	@Override
-	public PathType getBlockPathType(BlockState state, BlockGetter getter, BlockPos pos, @Nullable Mob entity) {
+	public @Nullable PathType twilightforest$getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
 		return PathType.DAMAGING;
 	}
 
@@ -155,7 +154,7 @@ public class ThornsBlock extends ConnectableRotatedPillarBlock implements Simple
 			BlockPos dPos = pos.relative(dir, i);
 
 			if (level.isEmptyBlock(dPos)) {
-				level.setBlock(dPos, TFBlocks.GREEN_THORNS.get().defaultBlockState().setValue(AXIS, dir.getAxis()), Block.UPDATE_CLIENTS);
+				level.setBlock(dPos, TFBlocks.GREEN_THORNS.value().defaultBlockState().setValue(AXIS, dir.getAxis()), Block.UPDATE_CLIENTS);
 			} else {
 				break;
 			}

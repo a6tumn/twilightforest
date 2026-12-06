@@ -63,7 +63,7 @@ public class ReactorDebrisBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	public boolean addLandingEffects(BlockState state1, ServerLevel level, BlockPos pos, BlockState state2, LivingEntity entity, int numberOfParticles) {
+	public boolean twilightforest$addLandingEffects(BlockState state1, ServerLevel level, BlockPos pos, BlockState state2, LivingEntity entity, int numberOfParticles) {
 		return true;  // Actually disables landing particle effects after fall.
 	}
 }

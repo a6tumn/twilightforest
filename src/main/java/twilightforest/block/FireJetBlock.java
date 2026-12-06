@@ -36,9 +36,8 @@ public class FireJetBlock extends BaseEntityBlock {
 		builder.add(STATE);
 	}
 
-	@Nullable
 	@Override
-	public PathType getBlockPathType(BlockState state, BlockGetter getter, BlockPos pos, @Nullable Mob mob) {
+	public @Nullable PathType twilightforest$getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
 		return state.getValue(STATE) == FireJetVariant.IDLE ? null : PathType.FIRE;
 	}
 
@@ -85,6 +84,6 @@ public class FireJetBlock extends BaseEntityBlock {
 	@Nullable
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return createTickerHelper(type, TFBlockEntities.FLAME_JET.get(), FireJetBlockEntity::tick);
+		return createTickerHelper(type, TFBlockEntities.FLAME_JET.value(), FireJetBlockEntity::tick);
 	}
 }

@@ -33,13 +33,13 @@ public class LockedVanishingBlock extends VanishingBlock {
 	}
 
 	@Override
-	public float getExplosionResistance(BlockState state, BlockGetter getter, BlockPos pos, Explosion explosion) {
-		return state.getValue(LOCKED) ? 6000000.0F : super.getExplosionResistance(state, getter, pos, explosion);
+	public float twilightforest$getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion) {
+		return state.getValue(LOCKED) ? 6000000.0F : super.twilightforest$getExplosionResistance(state, level, pos, explosion);
 	}
 
 	@Override
-	public boolean canEntityDestroy(BlockState state, BlockGetter getter, BlockPos pos, Entity entity) {
-		return !state.getValue(LOCKED) && super.canEntityDestroy(state, getter, pos, entity);
+	public boolean twilightforest$canEntityDestroy(BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
+		return !state.getValue(LOCKED) && super.twilightforest$canEntityDestroy(state, level, pos, entity);
 	}
 
 	@Override
@@ -48,7 +48,7 @@ public class LockedVanishingBlock extends VanishingBlock {
 			if (!level.isClientSide()) {
 				stack.consume(1, player);
 				level.setBlockAndUpdate(pos, state.setValue(LOCKED, false));
-				level.playSound(null, pos, TFSounds.UNLOCK_VANISHING_BLOCK.get(), SoundSource.BLOCKS, 0.3F, 0.6F);
+				level.playSound(null, pos, TFSounds.UNLOCK_VANISHING_BLOCK.value(), SoundSource.BLOCKS, 0.3F, 0.6F);
 			}
 			return InteractionResult.SUCCESS;
 		}

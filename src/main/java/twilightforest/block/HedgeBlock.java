@@ -43,9 +43,8 @@ public class HedgeBlock extends Block {
 		return HEDGE_BB;
 	}
 
-	@Nullable
 	@Override
-	public PathType getBlockPathType(BlockState state, BlockGetter getter, BlockPos pos, @Nullable Mob mob) {
+	public @Nullable PathType twilightforest$getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
 		return mob != null && this.shouldDamage(mob) ? PathType.DAMAGING : null;
 	}
 

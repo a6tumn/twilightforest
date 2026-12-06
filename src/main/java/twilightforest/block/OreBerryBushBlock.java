@@ -47,9 +47,8 @@ public class OreBerryBushBlock extends TFBushBlock {
 		return shape;
 	}
 
-	@Nullable
 	@Override
-	public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+	public @Nullable PathType twilightforest$getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
 		return PathType.DAMAGING;
 	}
 

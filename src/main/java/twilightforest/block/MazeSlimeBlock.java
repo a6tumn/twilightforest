@@ -11,12 +11,12 @@ public class MazeSlimeBlock extends SlimeBlock {
 	}
 
 	@Override
-	public boolean canStickTo(BlockState state, BlockState other) {
+	public boolean twilightforest$canStickTo(BlockState state, BlockState other) {
 		return other.is(TFBlockTags.STORAGE_BLOCKS_MAZE_SLIME) || other.is(TFBlocks.MAZESTONE);
 	}
 
 	@Override
-	public boolean isStickyBlock(BlockState state) {
+	public boolean twilightforest$isStickyBlock(BlockState state) {
 		return true;
 	}
 }

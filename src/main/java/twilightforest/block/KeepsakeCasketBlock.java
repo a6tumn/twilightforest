@@ -50,7 +50,7 @@ public class KeepsakeCasketBlock extends SkullChestBlock {
 	@Nullable
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return createTickerHelper(type, TFBlockEntities.KEEPSAKE_CASKET.get(), SkullChestBlockEntity::tick);
+		return createTickerHelper(type, TFBlockEntities.KEEPSAKE_CASKET.value(), SkullChestBlockEntity::tick);
 	}
 
 	@Override
@@ -60,7 +60,7 @@ public class KeepsakeCasketBlock extends SkullChestBlock {
 			if (stack.is(TFItemTags.KEEPSAKE_CASKET_REPAIR_ITEMS) && state.getValue(BREAKAGE) > 0) {
 				stack.consume(1, player);
 				level.setBlockAndUpdate(pos, state.setValue(BREAKAGE, state.getValue(BREAKAGE) - 1));
-				level.playSound(null, pos, TFSounds.CASKET_REPAIR.get(), SoundSource.BLOCKS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+				level.playSound(null, pos, TFSounds.CASKET_REPAIR.value(), SoundSource.BLOCKS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
 				flag = true;
 			} else {
 				if (level.isClientSide()) {
@@ -85,7 +85,7 @@ public class KeepsakeCasketBlock extends SkullChestBlock {
 		if (breakage > 0) {
 			for (ItemStack stack : drops) {
 				if (stack.is(this.asItem()))
-					stack.set(TFDataComponents.CASKET_DAMAGE, breakage);
+					stack.set(TFDataComponents.CASKET_DAMAGE.value(), breakage);
 			}
 		}
 		return drops;
@@ -93,7 +93,7 @@ public class KeepsakeCasketBlock extends SkullChestBlock {
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-		level.setBlock(pos, state.setValue(BREAKAGE, stack.getOrDefault(TFDataComponents.CASKET_DAMAGE, 0)), Block.UPDATE_CLIENTS);
+		level.setBlock(pos, state.setValue(BREAKAGE, stack.getOrDefault(TFDataComponents.CASKET_DAMAGE.value(), 0)), Block.UPDATE_CLIENTS);
 
 		super.setPlacedBy(level, pos, state, placer, stack);
 	}
@@ -105,12 +105,12 @@ public class KeepsakeCasketBlock extends SkullChestBlock {
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+	public ItemStack twilightforest$getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
 		if (state.getValue(BREAKAGE) > 0) {
 			ItemStack itemstack = new ItemStack(this);
-			itemstack.applyComponents(DataComponentPatch.builder().set(TFDataComponents.CASKET_DAMAGE.get(), state.getValue(BREAKAGE)).build());
+			itemstack.applyComponents(DataComponentPatch.builder().set(TFDataComponents.CASKET_DAMAGE.value(), state.getValue(BREAKAGE)).build());
 			return itemstack;
 		}
-		return super.getCloneItemStack(level, pos, state, includeData, player);
+		return super.twilightforest$getCloneItemStack(level, pos, state, includeData, player);
 	}
 }

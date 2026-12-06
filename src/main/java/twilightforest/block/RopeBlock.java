@@ -95,7 +95,7 @@ public class RopeBlock extends Block implements SimpleWaterloggedBlock {
 	}
 
 	@Override
-	public boolean isScaffolding(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
+	public boolean twilightforest$isScaffolding(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
 		return true;
 	}
 

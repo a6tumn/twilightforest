@@ -38,10 +38,10 @@ public class FireflyJarBlock extends JarBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult result) {
 		if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof JarBlockEntity jarBE && level instanceof ServerLevel sl) {
-			ItemEntity firefly = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(TFBlocks.FIREFLY));
+			ItemEntity firefly = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(TFBlocks.FIREFLY.value()));
 			level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 			firefly.spawnAtLocation(sl, firefly.getItem());
-			firefly.spawnAtLocation(sl, Util.make(new ItemStack(TFBlocks.MASON_JAR.get()), jar -> jar.set(TFDataComponents.JAR_LID.get(), new JarLid(jarBE.lid))));
+			firefly.spawnAtLocation(sl, Util.make(new ItemStack(TFBlocks.MASON_JAR.value()), jar -> jar.set(TFDataComponents.JAR_LID.value(), new JarLid(jarBE.lid))));
 			level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 			return InteractionResult.SUCCESS;
 		}
@@ -54,7 +54,7 @@ public class FireflyJarBlock extends JarBlock {
 			double dx = pos.getX() + ((random.nextFloat() - random.nextFloat()) * 0.2F + 0.5F);
 			double dy = pos.getY() + 0.4F + ((random.nextFloat() - random.nextFloat()) * 0.3F);
 			double dz = pos.getZ() + ((random.nextFloat() - random.nextFloat()) * 0.2F + 0.5F);
-			level.addParticle(TFParticleType.FIREFLY.get(), dx, dy, dz, 0, 0, 0);
+			level.addParticle(TFParticleType.FIREFLY.value(), dx, dy, dz, 0, 0, 0);
 		}
 	}
 }

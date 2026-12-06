@@ -9,8 +9,12 @@
     "extensions.BreakDoorGoalMixin",
     "extensions.EnderDragonMixin",
     "extensions.ExplosionDamageCalculatorMixin",
+    "extensions.LivingEntityMixin",
+    "extensions.PistonStructureResolverMixin",
     "extensions.RemoveBlockGoalMixin",
+    "extensions.ServerGamePacketListenerImplMixin",
     "extensions.ServerPlayerGameModeMixin",
+    "extensions.WalkNodeEvaluatorMixin",
     "extensions.WitherBossMixin",
     "extensions.WitherSkullMixin"
   ],
