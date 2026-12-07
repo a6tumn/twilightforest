@@ -35,7 +35,7 @@ public record HugeWaterLilyFeature() implements Feature {
 			);
 
 			if (shouldPlacePadAt(worldGenLevel, pos)) {
-				worldGenLevel.setBlock(pos, TFBlocks.HUGE_WATER_LILY.get().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
+				worldGenLevel.setBlock(pos, TFBlocks.HUGE_WATER_LILY.value().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
 			}
 		}
 

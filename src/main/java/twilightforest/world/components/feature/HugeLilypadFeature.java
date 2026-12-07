@@ -40,9 +40,9 @@ public record HugeLilypadFeature() implements Feature {
 				randomSource.nextInt(8) - randomSource.nextInt(8)
 			);
 
-			if (shouldPlacePadAt(worldGenLevel, dPos) && worldGenLevel.isAreaLoaded(dPos, 1)) {
+			if (shouldPlacePadAt(worldGenLevel, dPos) && worldGenLevel.hasChunksAt(dPos.offset(-1 ,-1, -1), dPos.offset(1 ,1 ,1))) {
 				final Direction horizontal = Direction.from2DDataValue(randomSource.nextInt(4));
-				final BlockState lilypad = TFBlocks.HUGE_LILY_PAD.get().defaultBlockState().setValue(FACING, horizontal);
+				final BlockState lilypad = TFBlocks.HUGE_LILY_PAD.value().defaultBlockState().setValue(FACING, horizontal);
 
 				worldGenLevel.setBlock(dPos, lilypad.setValue(PIECE, NW), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
 				worldGenLevel.setBlock(dPos.east(), lilypad.setValue(PIECE, NE), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);

@@ -33,7 +33,7 @@ public class TravellersGogglesItem extends TravellersArmorItem {
 	public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
 		TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		return !display.hideTooltip()
-			? Optional.ofNullable(stack.get(TFDataComponents.ITEM_DISPLAY)).map(Tooltip::new)
+			? Optional.ofNullable(stack.get(TFDataComponents.ITEM_DISPLAY.value())).map(Tooltip::new)
 			: Optional.empty();
 	}
 
@@ -42,7 +42,7 @@ public class TravellersGogglesItem extends TravellersArmorItem {
 		if (stack.getCount() != 1 || action != ClickAction.SECONDARY)
 			return false;
 
-		ItemDisplayContents contents = stack.get(TFDataComponents.ITEM_DISPLAY);
+		ItemDisplayContents contents = stack.get(TFDataComponents.ITEM_DISPLAY.value());
 		if (contents == null)
 			return false;
 
@@ -59,7 +59,7 @@ public class TravellersGogglesItem extends TravellersArmorItem {
 				this.playInsertSound(player);
 		}
 
-		stack.set(TFDataComponents.ITEM_DISPLAY, mutableContents.toImmutable());
+		stack.set(TFDataComponents.ITEM_DISPLAY.value(), mutableContents.toImmutable());
 		return true;
 	}
 
@@ -68,7 +68,7 @@ public class TravellersGogglesItem extends TravellersArmorItem {
 		if (stack.getCount() != 1 || action != ClickAction.SECONDARY || !slot.allowModification(player))
 			return false;
 
-		ItemDisplayContents contents = stack.get(TFDataComponents.ITEM_DISPLAY);
+		ItemDisplayContents contents = stack.get(TFDataComponents.ITEM_DISPLAY.value());
 		if (contents == null)
 			return false;
 
@@ -84,7 +84,7 @@ public class TravellersGogglesItem extends TravellersArmorItem {
 				this.playInsertSound(player);
 		}
 
-		stack.set(TFDataComponents.ITEM_DISPLAY, mutableContents.toImmutable());
+		stack.set(TFDataComponents.ITEM_DISPLAY.value(), mutableContents.toImmutable());
 		return true;
 	}
 
@@ -96,14 +96,14 @@ public class TravellersGogglesItem extends TravellersArmorItem {
 		if (!TravellersModifiersManager.isModifierActive(owner, TravellersModifiersManager.ITEM_DISPLAY_MODIFIER))
 			return;
 
-		ItemDisplayContents contents = stack.get(TFDataComponents.ITEM_DISPLAY);
+		ItemDisplayContents contents = stack.get(TFDataComponents.ITEM_DISPLAY.value());
 		if (contents == null || contents.isEmpty())
 			return;
 
 		this.updateMap(level, owner, contents);
 		ItemDisplayContents updatedContents = this.updateInstruments(level, owner, contents);
 		if (updatedContents != null) {
-			stack.set(TFDataComponents.ITEM_DISPLAY, updatedContents);
+			stack.set(TFDataComponents.ITEM_DISPLAY.value(), updatedContents);
 		}
 	}
 

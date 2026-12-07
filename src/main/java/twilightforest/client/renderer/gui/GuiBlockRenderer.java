@@ -26,7 +26,7 @@ public class GuiBlockRenderer extends PictureInPictureRenderer<GuiBlockRenderSta
 		minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_FLAT);
 		poseStack.scale(1.0F, -1.0F, -1.0F);
 		poseStack.translate(-0.5F, -0.5F, -0.5F);
-		minecraft.getBlockModelResolver().update(blockModelRenderState, guiBlockRenderState.blockState(), displayContext);
+		minecraft.twilightforest$getBlockModelResolver().update(blockModelRenderState, guiBlockRenderState.blockState(), displayContext);
 		blockModelRenderState.submit(poseStack, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
 	}
 

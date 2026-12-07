@@ -34,6 +34,6 @@ public final class WoodPaletteSwizzle implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.PLANK_SWIZZLE.get();
+		return TFStructureProcessors.PLANK_SWIZZLE.value();
 	}
 }

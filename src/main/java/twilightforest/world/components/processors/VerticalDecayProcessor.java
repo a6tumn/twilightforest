@@ -53,6 +53,6 @@ public class VerticalDecayProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.VERTICAL_DECAY.get();
+		return TFStructureProcessors.VERTICAL_DECAY.value();
 	}
 }

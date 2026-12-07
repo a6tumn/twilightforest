@@ -84,7 +84,7 @@ public record EnchantedForestVinesFeature() implements Feature {
 
 		for (Direction dir : Direction.values()) {
 			BlockPos relativePos = pos.relative(dir);
-			if (dir != Direction.DOWN && VineBlock.isAcceptableNeighbour(world, relativePos, dir) && !world.getBlockState(relativePos).is(TFBlocks.RAINBOW_OAK_LEAVES.get())) {
+			if (dir != Direction.DOWN && VineBlock.isAcceptableNeighbour(world, relativePos, dir) && !world.getBlockState(relativePos).is(TFBlocks.RAINBOW_OAK_LEAVES.value())) {
 				if (!isTree(world.getBlockState(relativePos)))
 					isTree = false;
 
@@ -101,7 +101,7 @@ public record EnchantedForestVinesFeature() implements Feature {
 	}
 
 	private boolean isSuitableBiome(WorldGenLevel world, BlockPos pos) {
-		return Objects.requireNonNull(world.getBiome(pos).keyOrNull()).identifier().getPath().equals("enchanted_forest");
+		return Objects.requireNonNull(world.getBiome(pos).unwrapKey().orElse(null)).identifier().getPath().equals("enchanted_forest");
 	}
 
 	private boolean isTree(BlockState state) {

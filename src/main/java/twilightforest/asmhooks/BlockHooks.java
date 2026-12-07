@@ -72,7 +72,7 @@ public class BlockHooks {
 		if (o)
 			return true; // Short-circuit to avoid an unnecessary #getBlockState call
 		BlockState fenceState = entity.level().getBlockState(entity.getPos());
-		return fenceState.is(TFBlocks.WROUGHT_IRON_FENCE) && fenceState.getValue(WroughtIronFenceBlock.POST) != WroughtIronFenceBlock.PostState.NONE;
+		return fenceState.is(TFBlocks.WROUGHT_IRON_FENCE.value()) && fenceState.getValue(WroughtIronFenceBlock.POST) != WroughtIronFenceBlock.PostState.NONE;
 	}
 
 	/**
@@ -92,7 +92,7 @@ public class BlockHooks {
 				BlockPos checkPos = pos.offset(x, -1, z);
 				if (!level.hasChunkAt(checkPos))
 					continue;
-				if (level.getBlockState(checkPos).is(TFBlocks.TWILIGHT_PORTAL))
+				if (level.getBlockState(checkPos).is(TFBlocks.TWILIGHT_PORTAL.value()))
 					return TriState.TRUE;
 			}
 		}

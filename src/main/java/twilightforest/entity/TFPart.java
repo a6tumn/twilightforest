@@ -10,9 +10,9 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TwilightForestMod;
+import twilightforest.fabric.util.PartEntity;
 import twilightforest.network.UpdateTFMultipartPacket;
 
 import java.util.List;
@@ -161,10 +161,10 @@ public abstract class TFPart<T extends Entity> extends PartEntity<T> {
 	}
 
 	public static void forEachPart(Entity parent, ObjIntConsumer<TFPart<?>> action) {
-		if (!parent.isMultipartEntity())
+		if (!parent.twilightforest$isMultipartEntity())
 			return;
 
-		@SuppressWarnings("NullableProblems") PartEntity<?>[] parts = parent.getParts();
+		@SuppressWarnings("NullableProblems") PartEntity<?>[] parts = parent.twilightforest$getParts();
 		// getParts is nullable, the annotation is used incorrectly
 		//noinspection ConstantValue
 		if (parts == null)

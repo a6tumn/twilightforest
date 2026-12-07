@@ -60,7 +60,7 @@ public record MiningTreeFeature(
 		}
 
 		// check soil
-		if (world.getBlockState(pos.below()).canSustainPlant(world, pos.below(), Direction.UP, TFBlocks.MINING_SAPLING.get().defaultBlockState()).isFalse()) {
+		if (world.getBlockState(pos.below()).canSustainPlant(world, pos.below(), Direction.UP, TFBlocks.MINING_SAPLING.value().defaultBlockState()).isFalse()) {
 			return false;
 		}
 
@@ -85,8 +85,8 @@ public record MiningTreeFeature(
 		// place minewood core
 		BlockState stateAtCorePos = world.getBlockState(pos.above());
 		if (stateAtCorePos.is(BlockTags.LOGS) || stateAtCorePos.canBeReplaced()) {
-			world.setBlock(pos.above(), TFBlocks.MINING_LOG_CORE.get().defaultBlockState(), Block.UPDATE_ALL);
-			world.scheduleTick(pos.above(), TFBlocks.MINING_LOG_CORE.get(), 20);
+			world.setBlock(pos.above(), TFBlocks.MINING_LOG_CORE.value().defaultBlockState(), Block.UPDATE_ALL);
+			world.scheduleTick(pos.above(), TFBlocks.MINING_LOG_CORE.value(), 20);
 		}
 
 		// root bulb

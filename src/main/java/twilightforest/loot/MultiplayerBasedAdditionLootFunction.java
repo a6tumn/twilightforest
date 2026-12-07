@@ -44,8 +44,8 @@ public class MultiplayerBasedAdditionLootFunction extends LootItemConditionalFun
 	@Override
 	protected ItemStack run(ItemStack stack, LootContext context) {
 		if (TFConfig.multiplayerFightAdjuster.adjustsLootRolls()) {
-			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Entity entity && entity.hasData(TFDataAttachments.MULTIPLAYER_FIGHT)) {
-				int qualifiedPlayers = entity.getData(TFDataAttachments.MULTIPLAYER_FIGHT).getQualifiedPlayers().size();
+			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Entity entity && entity.hasAttached(TFDataAttachments.MULTIPLAYER_FIGHT)) {
+				int qualifiedPlayers = entity.getAttachedOrCreate(TFDataAttachments.MULTIPLAYER_FIGHT).getQualifiedPlayers().size();
 				if (qualifiedPlayers > 1) {
 					int participatingPlayers = qualifiedPlayers - 1;
 					int extraItems = this.value.getInt(context) * participatingPlayers;

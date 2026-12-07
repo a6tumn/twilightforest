@@ -46,7 +46,7 @@ public class MapHooks {
 		ItemStack headStack = inventory.player.getItemBySlot(EquipmentSlot.HEAD);
 		if (!TravellersModifiersManager.isModifierActive(inventory.player, headStack, TravellersModifiersManager.ITEM_DISPLAY_MODIFIER))
 			return false;
-		ItemDisplayContents contents = headStack.get(TFDataComponents.ITEM_DISPLAY);
+		ItemDisplayContents contents = headStack.get(TFDataComponents.ITEM_DISPLAY.value());
 		if (contents == null || contents.isEmpty())
 			return false;
 		NonNullList<ItemStack> items = contents.items();

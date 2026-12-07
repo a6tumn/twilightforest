@@ -27,15 +27,15 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 import twilightforest.entity.TFPart;
+import twilightforest.fabric.util.PartEntity;
 import twilightforest.init.*;
 import twilightforest.network.UpdateTFMultipartPacket;
 import twilightforest.util.entities.EntityUtil;
@@ -559,7 +559,7 @@ public class Hydra extends BaseTFBoss {
 	}
 
 	private void destroyBlocksInAABB(ServerLevel server, AABB box) {
-		if (this.deathTime <= 0 && EventHooks.canEntityGrief(server, this)) {
+		if (this.deathTime <= 0 && server.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			for (BlockPos pos : WorldUtil.getAllInBB(box)) {
 				if (EntityUtil.canDestroyBlock(this.level(), pos, this)) {
 					this.level().destroyBlock(pos, false);
@@ -646,7 +646,7 @@ public class Hydra extends BaseTFBoss {
 	}
 
 	@Override
-	public boolean isMultipartEntity() {
+	public boolean twilightforest$isMultipartEntity() {
 		return true;
 	}
 
@@ -654,7 +654,7 @@ public class Hydra extends BaseTFBoss {
 	 * We need to do this for the bounding boxes on the parts to become active
 	 */
 	@Override
-	public @Nullable PartEntity<?>[] getParts() {
+	public PartEntity<?> @Nullable [] twilightforest$getParts() {
 		return this.partArray;
 	}
 
@@ -718,17 +718,17 @@ public class Hydra extends BaseTFBoss {
 
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return TFSounds.HYDRA_GROWL.get();
+		return TFSounds.HYDRA_GROWL.value();
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return TFSounds.HYDRA_HURT.get();
+		return TFSounds.HYDRA_HURT.value();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return TFSounds.HYDRA_DEATH.get();
+		return TFSounds.HYDRA_DEATH.value();
 	}
 
 	@Override
@@ -764,12 +764,12 @@ public class Hydra extends BaseTFBoss {
 
 	@Override
 	public Block getDeathContainer(RandomSource random) {
-		return TFBlocks.MANGROVE_CHEST.get();
+		return TFBlocks.MANGROVE_CHEST.value();
 	}
 
 	@Override
 	public Block getBossSpawner() {
-		return TFBlocks.HYDRA_BOSS_SPAWNER.get();
+		return TFBlocks.HYDRA_BOSS_SPAWNER.value();
 	}
 
 	@Override

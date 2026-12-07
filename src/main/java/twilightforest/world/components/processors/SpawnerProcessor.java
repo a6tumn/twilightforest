@@ -127,7 +127,7 @@ public class SpawnerProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.SPAWNER_PROCESSOR.get();
+		return TFStructureProcessors.SPAWNER_PROCESSOR.value();
 	}
 
 	private Optional<Short> serializeRange() {

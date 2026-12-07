@@ -29,11 +29,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 import twilightforest.entity.IBreathAttacker;
 import twilightforest.entity.TFPart;
@@ -41,6 +40,7 @@ import twilightforest.entity.ai.goal.HoverBeamGoal;
 import twilightforest.entity.ai.goal.HoverSummonGoal;
 import twilightforest.entity.ai.goal.HoverThenDropGoal;
 import twilightforest.entity.monster.IceCrystal;
+import twilightforest.fabric.util.PartEntity;
 import twilightforest.init.*;
 import twilightforest.tags.TFBlockTags;
 import twilightforest.util.entities.EntityUtil;
@@ -118,17 +118,17 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return TFSounds.SNOW_QUEEN_AMBIENT.get();
+		return TFSounds.SNOW_QUEEN_AMBIENT.value();
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return TFSounds.SNOW_QUEEN_HURT.get();
+		return TFSounds.SNOW_QUEEN_HURT.value();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return TFSounds.SNOW_QUEEN_DEATH.get();
+		return TFSounds.SNOW_QUEEN_DEATH.value();
 	}
 
 	@Override
@@ -146,7 +146,7 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 			float py = this.getEyeHeight() + (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.5F;
 			float pz = (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.3F;
 
-			this.level().addParticle(TFParticleType.SNOW_GUARDIAN.get(), this.xOld + px, this.yOld + py, this.zOld + pz, 0.0D, 0.0D, 0.0D);
+			this.level().addParticle(TFParticleType.SNOW_GUARDIAN.value(), this.xOld + px, this.yOld + py, this.zOld + pz, 0.0D, 0.0D, 0.0D);
 		}
 
 		// during drop phase, all the ice blocks should make particles
@@ -156,7 +156,7 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 				float py = (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.5F;
 				float pz = (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.5F;
 
-				this.level().addParticle(TFParticleType.SNOW_WARNING.get(), ice.xOld + px, ice.yOld + py, ice.zOld + pz, 0.0D, 0.0D, 0.0D);
+				this.level().addParticle(TFParticleType.SNOW_WARNING.value(), ice.xOld + px, ice.yOld + py, ice.zOld + pz, 0.0D, 0.0D, 0.0D);
 			}
 		}
 
@@ -185,7 +185,7 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 				dy *= velocity;
 				dz *= velocity;
 
-				this.level().addParticle(TFParticleType.ICE_BEAM.get(), px, py, pz, dx, dy, dz);
+				this.level().addParticle(TFParticleType.ICE_BEAM.value(), px, py, pz, dx, dy, dz);
 			}
 		}
 	}
@@ -247,14 +247,14 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 			if (collided instanceof LivingEntity && this.doHurtTarget(server, collided)) {
 				Vec3 motion = collided.getDeltaMovement();
 				collided.setDeltaMovement(motion.x(), motion.y() + 0.4, motion.z());
-				this.playSound(TFSounds.SNOW_QUEEN_ATTACK.get(), 1.0F, 1.0F);
+				this.playSound(TFSounds.SNOW_QUEEN_ATTACK.value(), 1.0F, 1.0F);
 			}
 		}
 	}
 
 	@Override
 	public boolean doHurtTarget(ServerLevel server, Entity entity) {
-		DamageSource source = this.getCurrentPhase() == Phase.DROP ? TFDamageTypes.getEntityDamageSource(this.level(), TFDamageTypes.SQUISH, this, TFEntities.SNOW_QUEEN.get()) : this.level().damageSources().mobAttack(this);
+		DamageSource source = this.getCurrentPhase() == Phase.DROP ? TFDamageTypes.getEntityDamageSource(this.level(), TFDamageTypes.SQUISH, this, TFEntities.SNOW_QUEEN.value()) : this.level().damageSources().mobAttack(this);
 		return EntityUtil.properlyApplyCustomDamageSource(server, this, entity, source, null);
 	}
 
@@ -304,7 +304,7 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 	}
 
 	public void destroyBlocksInAABB(ServerLevel server, AABB box) {
-		if (EventHooks.canEntityGrief(server, this)) {
+		if (server.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			for (BlockPos pos : WorldUtil.getAllInBB(box)) {
 				BlockState state = this.level().getBlockState(pos);
 				if (state.is(BlockTags.ICE)) {
@@ -395,12 +395,12 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 
 	@Override
 	public void doBreathAttack(ServerLevel server, Entity target) {
-		target.hurtServer(server, TFDamageTypes.getEntityDamageSource(this.level(), TFDamageTypes.CHILLING_BREATH, this, TFEntities.SNOW_QUEEN.get()), BREATH_DAMAGE);
+		target.hurtServer(server, TFDamageTypes.getEntityDamageSource(this.level(), TFDamageTypes.CHILLING_BREATH, this, TFEntities.SNOW_QUEEN.value()), BREATH_DAMAGE);
 		// TODO: slow target?
 	}
 
 	@Override
-	public boolean isMultipartEntity() {
+	public boolean twilightforest$isMultipartEntity() {
 		return true;
 	}
 
@@ -414,7 +414,7 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 	 * We need to do this for the bounding boxes on the parts to become active
 	 */
 	@Override
-	public @Nullable PartEntity<?>[] getParts() {
+	public PartEntity<?> @Nullable[] twilightforest$getParts() {
 		return this.iceArray;
 	}
 
@@ -430,12 +430,12 @@ public class SnowQueen extends BaseTFBoss implements IBreathAttacker {
 
 	@Override
 	public Block getDeathContainer(RandomSource random) {
-		return TFBlocks.TWILIGHT_OAK_CHEST.get();
+		return TFBlocks.TWILIGHT_OAK_CHEST.value();
 	}
 
 	@Override
 	public Block getBossSpawner() {
-		return TFBlocks.SNOW_QUEEN_BOSS_SPAWNER.get();
+		return TFBlocks.SNOW_QUEEN_BOSS_SPAWNER.value();
 	}
 
 	@Override

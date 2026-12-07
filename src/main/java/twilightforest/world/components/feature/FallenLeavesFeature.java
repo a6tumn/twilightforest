@@ -19,7 +19,7 @@ public class FallenLeavesFeature implements Feature {
 
 	public static final MapCodec<FallenLeavesFeature> MAP_CODEC = MapCodec.unit(FallenLeavesFeature::new);
 
-	private final BlockState state = TFBlocks.FALLEN_LEAVES.get().defaultBlockState();
+	private final BlockState state = TFBlocks.FALLEN_LEAVES.value().defaultBlockState();
 
 	@Override
 	public MapCodec<? extends Feature> codec() {

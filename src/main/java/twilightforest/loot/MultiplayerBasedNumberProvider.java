@@ -33,8 +33,8 @@ public record MultiplayerBasedNumberProvider(ContextFloatProvider rollsPerPlayer
 	public int getIntUnsafe(LootContext lootContext) throws ArithmeticException {
 		float total = this.defaultRolls.getFloat(lootContext);
 		if (TFConfig.multiplayerFightAdjuster.adjustsLootRolls()) {
-			if (lootContext.getOptional(LootContextParams.THIS_ENTITY) instanceof Entity entity && entity.hasData(TFDataAttachments.MULTIPLAYER_FIGHT)) {
-				int qualifiedPlayers = entity.getData(TFDataAttachments.MULTIPLAYER_FIGHT).getQualifiedPlayers().size();
+			if (lootContext.getOptional(LootContextParams.THIS_ENTITY) instanceof Entity entity && entity.hasAttached(TFDataAttachments.MULTIPLAYER_FIGHT)) {
+				int qualifiedPlayers = entity.getAttachedOrCreate(TFDataAttachments.MULTIPLAYER_FIGHT).getQualifiedPlayers().size();
 				for (int i = 0; i < qualifiedPlayers - 1; i++) {
 					total += Math.max(0, this.rollsPerPlayer.getFloat(lootContext));
 				}

@@ -61,7 +61,7 @@ public record ThornFeature(int maxSpread, int chanceOfBranch, int chanceOfLeaf, 
 			// Makes it avoid the troll clouds
 			if (!avoidGiantCloud || checkIsUnderCloud(world, pos, dPos)) {
 				if (Math.abs(dPos.getX() - oPos.getX()) < maxSpread && Math.abs(dPos.getZ() - oPos.getZ()) < maxSpread && canPlaceThorns(world, dPos)) {
-					world.setBlock(dPos, TFBlocks.BROWN_THORNS.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, dir.getAxis()), Block.UPDATE_CLIENTS);
+					world.setBlock(dPos, TFBlocks.BROWN_THORNS.value().defaultBlockState().setValue(RotatedPillarBlock.AXIS, dir.getAxis()), Block.UPDATE_CLIENTS);
 					world.getChunk(dPos).markPosForPostProcessing(dPos);
 
 					// did we make it to the end?
@@ -71,10 +71,10 @@ public record ThornFeature(int maxSpread, int chanceOfBranch, int chanceOfLeaf, 
 						if (rand.nextInt(chanceOfLeaf) == 0 && world.isEmptyBlock(dPos.relative(dir))) {
 							if (rand.nextInt(chanceLeafIsRose) > 0) {
 								// leaf
-								world.setBlock(dPos.relative(dir), TFBlocks.THORN_LEAVES.get().defaultBlockState().setValue(LeavesBlock.DISTANCE, 1), Block.UPDATE_ALL);
+								world.setBlock(dPos.relative(dir), TFBlocks.THORN_LEAVES.value().defaultBlockState().setValue(LeavesBlock.DISTANCE, 1), Block.UPDATE_ALL);
 							} else {
 								// rose
-								world.setBlock(dPos.relative(dir), TFBlocks.THORN_ROSE.get().defaultBlockState().setValue(DirectionalBlock.FACING, dir), Block.UPDATE_ALL);
+								world.setBlock(dPos.relative(dir), TFBlocks.THORN_ROSE.value().defaultBlockState().setValue(DirectionalBlock.FACING, dir), Block.UPDATE_ALL);
 							}
 						}
 					}
@@ -120,7 +120,7 @@ public record ThornFeature(int maxSpread, int chanceOfBranch, int chanceOfLeaf, 
 			BlockPos nextPos = pos.relative(dir, middle).relative(nextDir);
 
 			if (world.isEmptyBlock(nextPos)) {
-				world.setBlock(nextPos, TFBlocks.THORN_LEAVES.get().defaultBlockState().setValue(LeavesBlock.DISTANCE, 1), Block.UPDATE_ALL/*.with(LeavesBlock.CHECK_DECAY, false)*/);
+				world.setBlock(nextPos, TFBlocks.THORN_LEAVES.value().defaultBlockState().setValue(LeavesBlock.DISTANCE, 1), Block.UPDATE_ALL/*.with(LeavesBlock.CHECK_DECAY, false)*/);
 			}
 		}
 	}

@@ -18,15 +18,15 @@ public final class TFFeatureModifiers {
 	@Autowired
 	private static RegistryUtil registryUtil;
 
-	public static final Holder<TrunkPlacerType<?>> TRUNK_BRANCHING = registryUtil.registerTrunkPlacerType("branching_trunk_placer", new TrunkPlacerType<>(BranchingTrunkPlacer.CODEC));
-	public static final Holder<TrunkPlacerType<?>> TRUNK_RISER = registryUtil.registerTrunkPlacerType("trunk_mover_upper", new TrunkPlacerType<>(TrunkRiser.CODEC));
+	public static final Holder<TrunkPlacerType<BranchingTrunkPlacer>> TRUNK_BRANCHING = registryUtil.registerTrunkPlacerType("branching_trunk_placer", new TrunkPlacerType<>(BranchingTrunkPlacer.CODEC));
+	public static final Holder<TrunkPlacerType<TrunkRiser>> TRUNK_RISER = registryUtil.registerTrunkPlacerType("trunk_mover_upper", new TrunkPlacerType<>(TrunkRiser.CODEC));
 
 	public static final Holder<FoliagePlacerType<?>> FOLIAGE_SPHEROID = registryUtil.registerFoliagePlacerType("spheroid_foliage_placer", new FoliagePlacerType<>(LeafSpheroidFoliagePlacer.CODEC));
 
-	public static final Holder<TreeDecoratorType<?>> CORE_PLACER = registryUtil.registerTreeDecoratorType("core_placer", new TreeDecoratorType<>(TreeCorePlacer.CODEC));
-	public static final Holder<TreeDecoratorType<?>> TRUNKSIDE_DECORATOR = registryUtil.registerTreeDecoratorType("trunkside_decorator", new TreeDecoratorType<>(TrunkSideDecorator.CODEC));
-	public static final Holder<TreeDecoratorType<?>> TREE_ROOTS = registryUtil.registerTreeDecoratorType("tree_roots", new TreeDecoratorType<>(TreeRootsDecorator.CODEC));
-	public static final Holder<TreeDecoratorType<?>> DANGLING_DECORATOR = registryUtil.registerTreeDecoratorType("dangle_from_tree_decorator", new TreeDecoratorType<>(DangleFromTreeDecorator.CODEC));
+	public static final Holder<TreeDecoratorType<TreeCorePlacer>> CORE_PLACER = registryUtil.registerTreeDecoratorType("core_placer", new TreeDecoratorType<>(TreeCorePlacer.CODEC));
+	public static final Holder<TreeDecoratorType<TrunkSideDecorator>> TRUNKSIDE_DECORATOR = registryUtil.registerTreeDecoratorType("trunkside_decorator", new TreeDecoratorType<>(TrunkSideDecorator.CODEC));
+	public static final Holder<TreeDecoratorType<TreeRootsDecorator>> TREE_ROOTS = registryUtil.registerTreeDecoratorType("tree_roots", new TreeDecoratorType<>(TreeRootsDecorator.CODEC));
+	public static final Holder<TreeDecoratorType<DangleFromTreeDecorator>> DANGLING_DECORATOR = registryUtil.registerTreeDecoratorType("dangle_from_tree_decorator", new TreeDecoratorType<>(DangleFromTreeDecorator.CODEC));
 
 	public static final Holder<MapCodec<? extends PlacementModifier>> NO_STRUCTURE = registryUtil.registerPlacementModifierType("no_structure", AvoidLandmarkModifier.CODEC);
 	public static final Holder<MapCodec<? extends PlacementModifier>> CHUNK_CENTERER = registryUtil.registerPlacementModifierType("chunk_centerer", ChunkCenterModifier.CODEC);

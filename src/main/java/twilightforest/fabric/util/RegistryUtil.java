@@ -31,7 +31,9 @@ import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -201,7 +203,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<TreeDecoratorType<?>> registerTreeDecoratorType(String name, TreeDecoratorType<?> value) {
+	public <T extends TreeDecorator> Holder<TreeDecoratorType<T>> registerTreeDecoratorType(String name, TreeDecoratorType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.TREE_DECORATOR_TYPE,
 			TwilightForestMod.prefix(name),
@@ -217,7 +219,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<TrunkPlacerType<?>> registerTrunkPlacerType(String name, TrunkPlacerType<?> value) {
+	public <T extends TrunkPlacer> Holder<TrunkPlacerType<T>> registerTrunkPlacerType(String name, TrunkPlacerType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.TRUNK_PLACER_TYPE,
 			TwilightForestMod.prefix(name),

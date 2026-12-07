@@ -3,6 +3,8 @@ package twilightforest.entity.boss;
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Ints;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -49,7 +51,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TwilightForestMod;
 import twilightforest.entity.ai.control.NoClipMoveControl;
@@ -121,10 +122,13 @@ public class KnightPhantom extends BaseTFBoss {
 
 	@Override
 	public void startSeenByPlayer(ServerPlayer player) {
-		if (this.isDeadOrDying())
-			PacketDistributor.sendToPlayersTrackingEntity(this, new UpdateDeathTimePacket(this.getId(), this.deathTime));
-		else if (this.getNumber() == 0)
+		if (this.isDeadOrDying()) {
+			UpdateDeathTimePacket packet = new UpdateDeathTimePacket(this.getId(), this.deathTime);
+			for (ServerPlayer serverPlayer : PlayerLookup.tracking(this))
+				ServerPlayNetworking.send(serverPlayer, packet);
+		} else if (this.getNumber() == 0) {
 			this.getBossBar().addPlayer(player);
+		}
 	}
 
 	@Override
@@ -146,9 +150,9 @@ public class KnightPhantom extends BaseTFBoss {
 
 	@Override
 	protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
-		this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_SWORD.get()));
-		this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TFItems.PHANTOM_CHESTPLATE.get()));
-		this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TFItems.PHANTOM_HELMET.get()));
+		this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_SWORD.value()));
+		this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TFItems.PHANTOM_CHESTPLATE.value()));
+		this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TFItems.PHANTOM_HELMET.value()));
 	}
 
 	public Formation getCurrentFormation() {
@@ -174,7 +178,7 @@ public class KnightPhantom extends BaseTFBoss {
 		if (this.level().isClientSide() && this.isChargingAtPlayer() && this.hasYetToDisappear()) {
 			// make particles
 			for (int i = 0; i < 4; ++i) {
-				Item particleID = this.getRandom().nextBoolean() ? TFItems.PHANTOM_HELMET.get() : TFItems.KNIGHTMETAL_SWORD.get();
+				Item particleID = this.getRandom().nextBoolean() ? TFItems.PHANTOM_HELMET.value() : TFItems.KNIGHTMETAL_SWORD.value();
 
 				this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStackTemplate(particleID)), this.getX() + (this.getRandom().nextFloat() - 0.5D) * this.getBbWidth(), this.getY() + this.getRandom().nextFloat() * (this.getBbHeight() - 0.75D) + 0.5D, this.getZ() + (this.getRandom().nextFloat() - 0.5D) * this.getBbWidth(), 0.0D, -0.1D, 0.0D);
 				this.level().addParticle(ParticleTypes.SMOKE, this.getX() + (this.getRandom().nextFloat() - 0.5D) * this.getBbWidth(), this.getY() + this.getRandom().nextFloat() * (this.getBbHeight() - 0.75D) + 0.5D, this.getZ() + (this.getRandom().nextFloat() - 0.5D) * this.getBbWidth(), 0.0D, 0.1D, 0.0D);
@@ -259,9 +263,9 @@ public class KnightPhantom extends BaseTFBoss {
 
 				//trigger criteria for killing every phantom in a group
 				if (cause.getEntity() instanceof ServerPlayer player) {
-					TFAdvancements.KILL_ALL_PHANTOMS.get().trigger(player);
+					TFAdvancements.KILL_ALL_PHANTOMS.value().trigger(player);
 					for (ServerPlayer otherPlayer : this.level().getEntitiesOfClass(ServerPlayer.class, new AABB(treasurePos).inflate(32.0D))) {
-						TFAdvancements.KILL_ALL_PHANTOMS.get().trigger(otherPlayer);
+						TFAdvancements.KILL_ALL_PHANTOMS.value().trigger(otherPlayer);
 					}
 				}
 
@@ -271,7 +275,9 @@ public class KnightPhantom extends BaseTFBoss {
 				// tell the other knights to reset their animation
 				for (KnightPhantom phantom : this.level().getEntitiesOfClass(KnightPhantom.class, this.getBoundingBox().inflate(64.0D), LivingEntity::isDeadOrDying)) {
 					phantom.deathTime = 1;
-					PacketDistributor.sendToPlayersTrackingEntity(phantom, new UpdateDeathTimePacket(phantom.getId(), 1));
+					UpdateDeathTimePacket packet = new UpdateDeathTimePacket(phantom.getId(), 1);
+					for (ServerPlayer serverPlayer : PlayerLookup.tracking(phantom))
+						ServerPlayNetworking.send(serverPlayer, packet);
 				}
 				this.getEntityData().set(IT_IS_OVER, true);
 			}
@@ -384,13 +390,13 @@ public class KnightPhantom extends BaseTFBoss {
 				BlockPos ground = getBlockPosBelowThatAffectsMyMovement();
 				float f = 0.91F;
 				if (this.onGround()) {
-					f = this.level().getBlockState(ground).getFriction(this.level(), ground, this) * 0.91F;
+					f = this.level().getBlockState(ground).getBlock().getFriction() * 0.91F;
 				}
 
 				float f1 = 0.16277137F / (f * f * f);
 				f = 0.91F;
 				if (this.onGround()) {
-					f = this.level().getBlockState(ground).getFriction(this.level(), ground, this) * 0.91F;
+					f = this.level().getBlockState(ground).getBlock().getFriction() * 0.91F;
 				}
 
 				this.moveRelative(this.onGround() ? 0.1F * f1 : 0.02F, vec3);
@@ -498,17 +504,17 @@ public class KnightPhantom extends BaseTFBoss {
 
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return TFSounds.KNIGHT_PHANTOM_AMBIENT.get();
+		return TFSounds.KNIGHT_PHANTOM_AMBIENT.value();
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return TFSounds.KNIGHT_PHANTOM_HURT.get();
+		return TFSounds.KNIGHT_PHANTOM_HURT.value();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return TFSounds.KNIGHT_PHANTOM_DEATH.get();
+		return TFSounds.KNIGHT_PHANTOM_DEATH.value();
 	}
 
 	private void switchToFormationByNumber(int formationNumber) {
@@ -541,15 +547,15 @@ public class KnightPhantom extends BaseTFBoss {
 	}
 
 	public boolean isSwordKnight() {
-		return this.getMainHandItem().is(TFItems.KNIGHTMETAL_SWORD.get());
+		return this.getMainHandItem().is(TFItems.KNIGHTMETAL_SWORD.value());
 	}
 
 	public boolean isAxeKnight() {
-		return this.getMainHandItem().is(TFItems.KNIGHTMETAL_AXE.get());
+		return this.getMainHandItem().is(TFItems.KNIGHTMETAL_AXE.value());
 	}
 
 	public boolean isPickKnight() {
-		return this.getMainHandItem().is(TFItems.KNIGHTMETAL_PICKAXE.get());
+		return this.getMainHandItem().is(TFItems.KNIGHTMETAL_PICKAXE.value());
 	}
 
 	public int getNumber() {
@@ -563,9 +569,9 @@ public class KnightPhantom extends BaseTFBoss {
 
 		// set weapon per number
 		switch (number % 3) {
-			case 0 -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_SWORD.get()));
-			case 1 -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_AXE.get()));
-			case 2 -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_PICKAXE.get()));
+			case 0 -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_SWORD.value()));
+			case 1 -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_AXE.value()));
+			case 2 -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(TFItems.KNIGHTMETAL_PICKAXE.value()));
 		}
 	}
 
@@ -610,12 +616,12 @@ public class KnightPhantom extends BaseTFBoss {
 
 	@Override
 	public Block getDeathContainer(RandomSource random) {
-		return TFBlocks.DARK_CHEST.get();
+		return TFBlocks.DARK_CHEST.value();
 	}
 
 	@Override
 	public Block getBossSpawner() {
-		return TFBlocks.KNIGHT_PHANTOM_BOSS_SPAWNER.get();
+		return TFBlocks.KNIGHT_PHANTOM_BOSS_SPAWNER.value();
 	}
 
 	public boolean hasYetToDisappear() {
@@ -689,7 +695,7 @@ public class KnightPhantom extends BaseTFBoss {
 					}
 
 					if (this.random.nextInt(5) == 0) {
-						Item particleID = this.getRandom().nextBoolean() ? TFItems.PHANTOM_HELMET.get() : TFItems.KNIGHTMETAL_SWORD.get();
+						Item particleID = this.getRandom().nextBoolean() ? TFItems.PHANTOM_HELMET.value() : TFItems.KNIGHTMETAL_SWORD.value();
 						this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStackTemplate(particleID)), this.getX() + (this.getRandom().nextFloat() - 0.5D) * this.getBbWidth(), this.getY() + this.getRandom().nextFloat() * (this.getBbHeight() - 0.75D) + 0.5D, this.getZ() + (this.getRandom().nextFloat() - 0.5D) * this.getBbWidth(), 0.0D, -0.1D, 0.0D);
 					}
 				}

@@ -26,7 +26,7 @@ public class TrunkRiser extends TrunkPlacer {
 	private final TrunkPlacer placer;
 
 	public TrunkRiser(int baseHeight, TrunkPlacer placer) {
-		super(placer.baseHeight, placer.heightRandA, placer.heightRandB);
+		super(placer.getBaseHeight(), placer.heightRandA, placer.heightRandB);
 
 		this.offset = baseHeight;
 		this.placer = placer;
@@ -34,7 +34,7 @@ public class TrunkRiser extends TrunkPlacer {
 
 	@Override
 	protected TrunkPlacerType<TrunkRiser> type() {
-		return TFFeatureModifiers.TRUNK_RISER.get();
+		return TFFeatureModifiers.TRUNK_RISER.value();
 	}
 
 	@Override

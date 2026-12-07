@@ -42,6 +42,6 @@ public class StateTransfiguringProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.STATE_TRANSFIGURING.get();
+		return TFStructureProcessors.STATE_TRANSFIGURING.value();
 	}
 }

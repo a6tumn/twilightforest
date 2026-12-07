@@ -45,6 +45,6 @@ public final class SoftReplaceProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.SOFT_REPLACE.get();
+		return TFStructureProcessors.SOFT_REPLACE.value();
 	}
 }

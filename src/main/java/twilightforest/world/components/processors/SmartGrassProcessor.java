@@ -43,8 +43,8 @@ public class SmartGrassProcessor implements StructureProcessor {
 				return new StructureTemplate.StructureBlockInfo(modifiedBlockInfo.pos(), Blocks.DIRT_PATH.defaultBlockState(), null);
 			if (stateAt.getBlock() == Blocks.COARSE_DIRT)
 				return new StructureTemplate.StructureBlockInfo(modifiedBlockInfo.pos(), Blocks.COARSE_DIRT.defaultBlockState(), null);
-			if (stateAt.getBlock() == TFBlocks.UBEROUS_SOIL.get())
-				return new StructureTemplate.StructureBlockInfo(modifiedBlockInfo.pos(), TFBlocks.UBEROUS_SOIL.get().defaultBlockState(), null);
+			if (stateAt.getBlock() == TFBlocks.UBEROUS_SOIL.value())
+				return new StructureTemplate.StructureBlockInfo(modifiedBlockInfo.pos(), TFBlocks.UBEROUS_SOIL.value().defaultBlockState(), null);
 		}
 
 		return modifiedBlockInfo;
@@ -52,6 +52,6 @@ public class SmartGrassProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.SMART_GRASS.get();
+		return TFStructureProcessors.SMART_GRASS.value();
 	}
 }

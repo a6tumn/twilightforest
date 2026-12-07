@@ -1,13 +1,15 @@
 package twilightforest.entity.ai.goal;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.world.level.gamerules.GameRules;
 import twilightforest.entity.boss.Naga;
 import twilightforest.init.TFSounds;
 import twilightforest.network.ParticlePacket;
@@ -172,14 +174,14 @@ public class NagaMovementPattern extends Goal {
 
 	private void doIntimidate() {
 		this.state = MovementState.INTIMIDATE;
-		this.naga.playSound(TFSounds.NAGA_RATTLE.get(), 4.0F, this.naga.getVoicePitch());
+		this.naga.playSound(TFSounds.NAGA_RATTLE.value(), 4.0F, this.naga.getVoicePitch());
 		this.naga.gameEvent(GameEvent.ENTITY_ACTION);
 
 		this.stateCounter += 15 + this.naga.getRandom().nextInt(10);
 	}
 
 	private void crumbleBelowTarget(int range) {
-		if (!EventHooks.canEntityGrief(getServerLevel(this.naga), this.naga) || naga.getTarget() == null)
+		if (!getServerLevel(this.naga).getGameRules().get(GameRules.MOB_GRIEFING) || naga.getTarget() == null)
 			return;
 
 		int floor = (int) this.naga.getBoundingBox().minY;
@@ -218,7 +220,8 @@ public class NagaMovementPattern extends Goal {
 						d2
 					);
 				}
-				PacketDistributor.sendToPlayersTrackingEntity(this.naga, packet);
+				for (ServerPlayer serverPlayer : PlayerLookup.tracking(this.naga))
+					ServerPlayNetworking.send(serverPlayer, packet);
 			}
 		}
 	}

@@ -50,7 +50,7 @@ public record UndergroundPlantFeature(BlockState state, int maxCount, boolean sp
 			BlockState state = state();
 			Optional<StructureStart> structureStart = LandmarkUtil.locateNearestLandmarkStart(level, SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
 			if (state.is(TFBlocks.TROLLVIDR) && random.nextInt(10) == 0)
-				state = TFBlocks.UNRIPE_TROLLBER.get().defaultBlockState();
+				state = TFBlocks.UNRIPE_TROLLBER.value().defaultBlockState();
 			if (state.canSurvive(level, pos) && (spawnInStructure || structureStart.isEmpty() || !structureStart.get().getBoundingBox().isInside(pos))) {
 				level.setBlock(pos, state, Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
 				placed++;

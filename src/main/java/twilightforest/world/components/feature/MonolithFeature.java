@@ -88,7 +88,7 @@ public record MonolithFeature() implements Feature {
 			dPos = worldGenLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, dPos);
 
 			if (dPos.getY() > 0) {
-				Raven raven = TFEntities.RAVEN.get().create(worldGenLevel.getLevel(), EntitySpawnReason.STRUCTURE);
+				Raven raven = TFEntities.RAVEN.value().create(worldGenLevel.getLevel(), EntitySpawnReason.STRUCTURE);
 				raven.snapTo(dPos, randomSource.nextFloat() * 360.0F, 0.0F);
 
 				worldGenLevel.addFreshEntity(raven);

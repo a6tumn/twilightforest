@@ -46,7 +46,7 @@ public record LampostFeature(BlockState state) implements Feature {
 
 		// generate lamp
 		for (int dy = 0; dy < height; dy++) {
-			worldGenLevel.setBlock(blockPos.above(dy), TFBlocks.CANOPY_FENCE.get().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
+			worldGenLevel.setBlock(blockPos.above(dy), TFBlocks.CANOPY_FENCE.value().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
 		}
 		worldGenLevel.setBlock(blockPos.above(height), state().rotate(ROTATIONS[randomSource.nextInt(ROTATIONS.length)]), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
 		return true;

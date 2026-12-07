@@ -41,6 +41,6 @@ public class UpdateMarkingProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.UPDATE_MARKING_PROCESSOR.get();
+		return TFStructureProcessors.UPDATE_MARKING_PROCESSOR.value();
 	}
 }

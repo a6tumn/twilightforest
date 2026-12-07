@@ -51,7 +51,7 @@ public class TFSkyRenderer implements AutoCloseable {
 		try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Twilight Forest Sky", colorTexture, Optional.empty(), depthTexture, OptionalDouble.empty())) {
 			RenderSystem.bindDefaultUniforms(renderPass);
 			PoseStack poseStack = new PoseStack();
-			levelRenderer.skyRenderer.renderSkyDisc(renderPass, skyRenderState.skyColor);
+			levelRenderer.skyRenderer().renderSkyDisc(renderPass, skyRenderState.skyColor);
 			// TF: Use our own method for stars, rotation is taken from SkyRenderer#renderSunMoonAndStars(...)
 			poseStack.pushPose();
 			poseStack.rotateDegrees(Axis.YP, -90.0F);
@@ -59,7 +59,7 @@ public class TFSkyRenderer implements AutoCloseable {
 			poseStack.popPose();
 			// TF: Use custom height checks for the void sky as vanilla hardcodes to 63
 			if (Boolean.TRUE.equals(levelRenderState.getData(RENDER_DARK_DISC))) {
-				levelRenderer.skyRenderer.renderDarkDisc(renderPass);
+				levelRenderer.skyRenderer().renderDarkDisc(renderPass);
 			}
 		}
 

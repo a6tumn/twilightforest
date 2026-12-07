@@ -42,7 +42,7 @@ public final class BoxCuttingProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.BOX_CUTTING_PROCESSOR.get();
+		return TFStructureProcessors.BOX_CUTTING_PROCESSOR.value();
 	}
 
 	public static BoxCuttingProcessor fromNBT(ListTag tag) {

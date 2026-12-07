@@ -28,9 +28,9 @@ public class TravellersArmorBeltItem extends TravellersArmorItem {
 
 	public static Properties beltProperties(Properties properties) {
 		return properties
-			.component(TFDataComponents.SWAP_HOTBAR_ABILITY, Unit.INSTANCE)
+			.component(TFDataComponents.SWAP_HOTBAR_ABILITY.value(), Unit.INSTANCE)
 			.component(DataComponents.CONTAINER, DEFAULT_EMPTY_BELT_CONTAINER)
-			.component(TFDataComponents.TRAVELLERS_HAS_BELT, Unit.INSTANCE);
+			.component(TFDataComponents.TRAVELLERS_HAS_BELT.value(), Unit.INSTANCE);
 	}
 
 	@Override
@@ -77,7 +77,7 @@ public class TravellersArmorBeltItem extends TravellersArmorItem {
 		}
 		legArmor.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(hotbarStacks));
 		if (hasChanged)
-			player.level().playSound(null, player, TFSounds.SWAP_HOTBAR.get(), SoundSource.PLAYERS, 1F, 1F);
+			player.level().playSound(null, player, TFSounds.SWAP_HOTBAR.value(), SoundSource.PLAYERS, 1F, 1F);
 	}
 
 	public static boolean isSwapHotbarActive(Player player, ItemStack stack) {

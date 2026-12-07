@@ -135,7 +135,7 @@ public interface CanopyMushroomFeature extends AbstractHugeMushroomFeature {
 			return false;
 		}
 
-		BlockState bugState = TFBlocks.FIREFLY.get().defaultBlockState().setValue(DirectionalBlock.FACING, direction);
+		BlockState bugState = TFBlocks.FIREFLY.value().defaultBlockState().setValue(DirectionalBlock.FACING, direction);
 		setBlock(level, bugPos, bugState);
 		return true;
 	}

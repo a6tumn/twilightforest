@@ -1,4 +1,4 @@
-package twilightforest.fabric.mixin;
+package twilightforest.fabric.mixin.extensions;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;

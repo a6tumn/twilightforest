@@ -63,7 +63,7 @@ public record FilteredBiomeLayer(ResourceKey<Biome> biomeFirst) implements AreaT
 
 		@Override
 		public BiomeLayerType getType() {
-			return BiomeLayerTypes.FILTERED.get();
+			return BiomeLayerTypes.FILTERED.value();
 		}
 
 		public long salt() {

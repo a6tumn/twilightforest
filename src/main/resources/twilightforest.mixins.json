@@ -2,7 +2,6 @@
   "package": "twilightforest.fabric.mixin",
   "mixins": [
     "ChunkMapMixin",
-    "LevelMixin",
     "PlayerMixin",
     "ServerLevelMixin",
     "ServerPlayerMixin",
@@ -37,6 +36,7 @@
     "events.ClientLevelMixin",
     "extensions.FirstPersonHandsAndItemsMixin",
     "extensions.ItemFrameRendererMixin",
+    "extensions.MinecraftMixin",
     "extensions.MultiPlayerGameModeMixin"
   ],
   "minVersion": "0.8",

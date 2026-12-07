@@ -41,7 +41,7 @@ public interface CanopyTreeFeature extends TFTreeFeature {
 			return false;
 		}
 
-		if (world.getBlockState(pos.below()).canSustainPlant(world, pos.below(), Direction.UP, TFBlocks.CANOPY_SAPLING.get().defaultBlockState()).isFalse()) {
+		if (world.getBlockState(pos.below()).canSustainPlant(world, pos.below(), Direction.UP, TFBlocks.CANOPY_SAPLING.value().defaultBlockState()).isFalse()) {
 			return false;
 		}
 
@@ -88,7 +88,7 @@ public interface CanopyTreeFeature extends TFTreeFeature {
 		BlockPos dest = FeatureLogic.translate(src, length, angle, tilt);
 
 		// Only actually draw the branch if it's not going to load new chunks
-		if (world.isAreaLoaded(dest, 5)) {
+		if (world.hasChunksAt(dest.offset(-5, -5, -5), dest.offset(5, 5, 5))) {
 
 			if (trunk) {
 				FeaturePlacers.drawBresenhamTree(world, trunkPlacer, FeaturePlacers.VALID_TREE_POS, src, dest, trunkProvider().value(), treeRNG);

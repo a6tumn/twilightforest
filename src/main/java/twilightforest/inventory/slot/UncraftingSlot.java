@@ -87,7 +87,7 @@ public class UncraftingSlot extends Slot {
 		ItemStack inputStack = this.inputSlot.getItem(0);
 		if (!inputStack.isEmpty()) {
 			if (player instanceof ServerPlayer server) {
-				TFAdvancements.UNCRAFT_ITEM.get().trigger(server, inputStack);
+				TFAdvancements.UNCRAFT_ITEM.value().trigger(server, inputStack);
 			}
 
 			if (inputStack.has(DataComponents.CONTAINER)) {
@@ -98,8 +98,8 @@ public class UncraftingSlot extends Slot {
 				inputStack.get(DataComponents.BUNDLE_CONTENTS).items().forEach(s -> InventoryUtil.giveItemToPlayer(player, s.create(), Prediction.PREDICTED));
 			}
 
-			if (inputStack.has(TFDataComponents.ITEM_DISPLAY)) {
-				inputStack.get(TFDataComponents.ITEM_DISPLAY).items().forEach(s -> InventoryUtil.giveItemToPlayer(player, s.copy(), Prediction.PREDICTED));
+			if (inputStack.has(TFDataComponents.ITEM_DISPLAY.value())) {
+				inputStack.get(TFDataComponents.ITEM_DISPLAY.value()).items().forEach(s -> InventoryUtil.giveItemToPlayer(player, s.copy(), Prediction.PREDICTED));
 			}
 
 			this.inputSlot.removeItem(0, this.uncraftingMatrix.numberOfInputItems);
