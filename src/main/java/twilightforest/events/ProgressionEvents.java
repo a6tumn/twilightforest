@@ -1,41 +1,46 @@
 package twilightforest.events;
 
 import com.mojang.datafixers.util.Pair;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.BlockEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.util.TriState;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.util.BlockSnapshot;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.level.GameRuleChangedEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import tamaized.beanification.PostConstruct;
 import twilightforest.block.TFPortalBlock;
 import twilightforest.config.TFConfig;
 import twilightforest.init.TFAdvancements;
@@ -65,87 +70,58 @@ import java.util.*;
 @Component
 public class ProgressionEvents {
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(this::gameRuleChanged);
-		bus.addListener(this::preventLockedAreaBlockBreaking);
-		bus.addListener(this::preventLockedAreaBlockPlacing);
-		bus.addListener(this::preventLockedAreaBlockInteracting);
-		bus.addListener(this::preventLockedAreaMultiblocks);
-		bus.addListener(this::preventLockedAreaEntityDamage);
+	@PostConstruct
+	private void setup() {
+		GameRuleEvents.changeCallback(TFGameRules.ENFORCED_PROGRESSION_RULE.value()).register(this::gameRuleChanged);
+		PlayerBlockBreakEvents.BEFORE.register(this::preventLockedAreaBlockBreaking);
+		BlockEvents.USE_ITEM_ON.register(this::preventLockedAreaBlockPlacing);
+		BlockEvents.USE_ITEM_ON.register(this::preventLockedAreaBlockInteracting);
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::preventLockedAreaEntityDamage);
 		bus.addListener(this::performProtectionAndPortalChecks);
-		bus.addListener(this::syncProgressionGameRuleStatus);
+		ServerPlayerEvents.JOIN.register(this::syncProgressionGameRuleStatus);
 	}
 
 	/**
 	 * Notify all players' clients of gamerule change if progression is the change.
 	 */
-	private void gameRuleChanged(GameRuleChangedEvent event) {
-		if (event.getGameRule() != TFGameRules.ENFORCED_PROGRESSION_RULE.value())
-			return;
-
-		boolean progressionEnforced = ServerLifecycleHooks.getCurrentServer().getGameRules().get(TFGameRules.ENFORCED_PROGRESSION_RULE.value());
-		PacketDistributor.sendToAllPlayers(new EnforceProgressionStatusPacket(progressionEnforced));
+	private void gameRuleChanged(Boolean progressionEnforced, MinecraftServer server) {
+		for (ServerPlayer serverPlayer : PlayerLookup.all(server)) {
+			ServerPlayNetworking.send(serverPlayer, new EnforceProgressionStatusPacket(progressionEnforced));
+		}
 	}
 
 	/**
 	 * Check if the player is trying to break a block in a structure that's considered unbreakable for progression reasons
 	 */
-	private void preventLockedAreaBlockBreaking(BreakBlockEvent event) {
-		if (!(event.getLevel() instanceof ServerLevel level) || event.isCanceled())
-			return;
-
-		BlockPos pos = event.getPos();
-		if (isBlockProtectedFromBreaking(level, pos) && isAreaProtected(level, event.getPlayer(), pos)) {
-			event.setCanceled(true);
-			event.setNotifyClient(true);
-		}
+	private boolean preventLockedAreaBlockBreaking(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
+		if (!(level instanceof ServerLevel serverLevel))
+			return true;
+		return !isBlockProtectedFromBreaking(serverLevel, pos) || !isAreaProtected(serverLevel, player, pos);
 	}
 
 	/**
 	 * Check if the player is trying to place a block in a structure that's considered inaccessible for progression reasons
 	 */
-	private void preventLockedAreaBlockPlacing(PlayerInteractEvent.RightClickBlock event) {
-		if (!(event.getLevel() instanceof ServerLevel level) || event.isCanceled())
-			return;
+	private @Nullable InteractionResult preventLockedAreaBlockPlacing(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+		if (!(level instanceof ServerLevel serverLevel))
+			return null;
 
-		BlockPos pos = event.getPos();
-		if (isAreaProtected(level, event.getEntity(), pos)) {
-			event.setCanceled(true);
-			event.getEntity().inventoryMenu.sendAllDataToRemote();
+		if (isAreaProtected(serverLevel, player, blockPos)) {
+			player.inventoryMenu.sendAllDataToRemote();
+			return InteractionResult.PASS;
 		}
-	}
 
-	/**
-	 * Check if the player is trying to break a multi-block that intersects a structure that's considered inaccessible for progression reasons
-	 */
-	private void preventLockedAreaMultiblocks(BlockEvent.EntityMultiPlaceEvent event) {
-		Entity entity = event.getEntity();
-
-		if (!(event.getLevel() instanceof ServerLevel level) || !(entity instanceof Player player) || event.isCanceled())
-			return;
-
-		for (BlockSnapshot snapshot : event.getReplacedBlockSnapshots()) {
-			BlockPos pos = snapshot.getPos();
-
-			if (isBlockProtectedFromBreaking(level, pos) && isAreaProtected(level, player, pos)) {
-				event.setCanceled(true);
-				player.inventoryMenu.sendAllDataToRemote();
-				break;
-			}
-		}
+		return null;
 	}
 
 	/**
 	 * Stop the player from interacting with blocks that could produce treasure or open doors in a protected area
 	 */
-	private void preventLockedAreaBlockInteracting(PlayerInteractEvent.RightClickBlock event) {
-		Player player = event.getEntity();
-		Level level = player.level();
-
-		if (!level.isClientSide() && level instanceof ServerLevel serverLevel && isBlockProtectedFromInteraction(level, event.getPos()) && isAreaProtected(serverLevel, player, event.getPos())) {
-			event.setUseBlock(TriState.FALSE);
+	private @Nullable InteractionResult preventLockedAreaBlockInteracting(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+		if (!level.isClientSide() && level instanceof ServerLevel serverLevel && isBlockProtectedFromInteraction(level, blockPos) && isAreaProtected(serverLevel, player, blockPos)) {
+			return InteractionResult.PASS;
 		}
+		return null;
 	}
 
 	/**
@@ -182,14 +158,11 @@ public class ProgressionEvents {
 		return false;
 	}
 
-	private void preventLockedAreaEntityDamage(LivingIncomingDamageEvent event) {
-		LivingEntity living = event.getEntity();
+	private boolean preventLockedAreaEntityDamage(LivingEntity entity, DamageSource source, float amount) {
 		// cancel attacks in protected areas
-		if (living.level() instanceof ServerLevel serverLevel && living instanceof Enemy && event.getSource().getEntity() instanceof Player && !living.is(TFEntityTypeTags.PROGRESSION_LOCK_VULNERABLE)
-			&& isAreaProtected(serverLevel, (Player) event.getSource().getEntity(), living.blockPosition())) {
-
-			event.setCanceled(true);
-		}
+		return !(entity.level() instanceof ServerLevel serverLevel) || !(entity instanceof Enemy)
+			|| !(source.getEntity() instanceof Player) || entity.is(TFEntityTypeTags.PROGRESSION_LOCK_VULNERABLE)
+			|| !isAreaProtected(serverLevel, (Player) source.getEntity(), entity.blockPosition());
 	}
 
 	private void performProtectionAndPortalChecks(PlayerTickEvent.Post event) {
@@ -252,7 +225,7 @@ public class ProgressionEvents {
 
 			for (ItemEntity entityItem : itemList) {
 				if (entityItem.getItem().is(TFItemTags.PORTAL_ACTIVATOR) &&
-					TFBlocks.TWILIGHT_PORTAL.get().canFormPortal(level.getBlockState(entityItem.blockPosition())) &&
+					TFBlocks.TWILIGHT_PORTAL.value().canFormPortal(level.getBlockState(entityItem.blockPosition())) &&
 					Objects.equals(entityItem.getOwner(), player)) {
 
 					qualified = entityItem;
@@ -271,7 +244,7 @@ public class ProgressionEvents {
 					if (!TFPortalBlock.isPlayerNotifiedOfRequirement(player)) {
 						// .doesPlayerHaveRequiredAdvancement null-checks already, so we can skip null-checking the `requirement`
 						DisplayInfo info = requirement.value().display().orElse(null);
-						PacketDistributor.sendToPlayer(player, info == null ? new MissingAdvancementToastPacket(net.minecraft.network.chat.Component.translatable("twilightforest.ui.advancement.no_title"), new ItemStackTemplate(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.get().asItem())) : new MissingAdvancementToastPacket(info.title(), info.icon()));
+						ServerPlayNetworking.send(player, info == null ? new MissingAdvancementToastPacket(net.minecraft.network.chat.Component.translatable("twilightforest.ui.advancement.no_title"), new ItemStackTemplate(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.value().asItem())) : new MissingAdvancementToastPacket(info.title(), info.icon()));
 
 						TFPortalBlock.playerNotifiedOfRequirement(player);
 					}
@@ -280,11 +253,13 @@ public class ProgressionEvents {
 				}
 			}
 
-			if (TFBlocks.TWILIGHT_PORTAL.get().tryToCreatePortal(level, qualified.blockPosition(), qualified, player))
-				TFAdvancements.MADE_TF_PORTAL.get().trigger(player);
-			else
-				PacketDistributor.sendToPlayersTrackingEntity(qualified, new CreatePortalItemEmitterPacket(qualified.getId(), checkInterval));
-
+			if (TFBlocks.TWILIGHT_PORTAL.value().tryToCreatePortal(level, qualified.blockPosition(), qualified, player)) {
+				TFAdvancements.MADE_TF_PORTAL.value().trigger(player);
+			} else {
+				CreatePortalItemEmitterPacket packet = new CreatePortalItemEmitterPacket(qualified.getId(), checkInterval);
+				for (ServerPlayer serverPlayer : PlayerLookup.tracking(qualified))
+					ServerPlayNetworking.send(serverPlayer, packet);
+			}
 		}
 	}
 
@@ -304,29 +279,28 @@ public class ProgressionEvents {
 		int[] entityIds = new int[sbb.size()];
 		for (int i = 0; i < entityIds.length; i++)
 			entityIds[i] = level.getNextEntityId();
-		PacketDistributor.sendToPlayersNear(level, null, pos.getX(), pos.getY(), pos.getZ(), 64, new AreaProtectionPacket(sbb, pos, entityIds));
+		AreaProtectionPacket packet = new AreaProtectionPacket(sbb, pos, entityIds);
+		for (ServerPlayer serverPlayer : PlayerLookup.around(level, new Vec3i(pos.getX(), pos.getY(), pos.getZ()), 64.0D))
+			ServerPlayNetworking.send(serverPlayer, packet);
 	}
 
 	private static void sendStructureProtectionPacket(Player player, List<Pair<BoundingBox, Boolean>> sbbData) {
 		if (player instanceof ServerPlayer sp) {
-			PacketDistributor.sendToPlayer(sp, new StructureProtectionPacket(Optional.of(sbbData)));
+			ServerPlayNetworking.send(sp, new StructureProtectionPacket(Optional.of(sbbData)));
 		}
 	}
 
 	private static void sendAllClearPacket(Player player) {
 		if (player instanceof ServerPlayer sp) {
-			PacketDistributor.sendToPlayer(sp, new StructureProtectionPacket(Optional.empty()));
+			ServerPlayNetworking.send(sp, new StructureProtectionPacket(Optional.empty()));
 		}
 	}
 
 	/**
 	 * TFWeatherRenderer.progressionEnforced defaults to true on the client, so it's up to the server (via this listener) to notify true status when the player logs in
 	 */
-	private void syncProgressionGameRuleStatus(PlayerEvent.PlayerLoggedInEvent event) {
-		if (!(event.getEntity() instanceof ServerPlayer serverPlayer))
-			return;
-
-        boolean progressionEnforced = ServerLifecycleHooks.getCurrentServer().getGameRules().get(TFGameRules.ENFORCED_PROGRESSION_RULE.value());
-		PacketDistributor.sendToPlayer(serverPlayer, new EnforceProgressionStatusPacket(progressionEnforced));
+	private void syncProgressionGameRuleStatus(ServerPlayer player) {
+        boolean progressionEnforced = player.level().getServer().getGameRules().get(TFGameRules.ENFORCED_PROGRESSION_RULE.value());
+		ServerPlayNetworking.send(player, new EnforceProgressionStatusPacket(progressionEnforced));
 	}
 }

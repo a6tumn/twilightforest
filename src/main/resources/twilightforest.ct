@@ -34,3 +34,11 @@ accessible method net/minecraft/world/level/BaseSpawner delay (Lnet/minecraft/wo
 accessible method net/minecraft/world/level/BaseSpawner getOrCreateNextSpawnData (Lnet/minecraft/world/level/Level;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/SpawnData;
 accessible field net/minecraft/world/level/BaseSpawner maxNearbyEntities I
 accessible field net/minecraft/world/level/BaseSpawner spawnRange I
+
+accessible field net/minecraft/world/level/block/entity/BaseContainerBlockEntity name Lnet/minecraft/network/chat/Component;
+
+accessible class net/minecraft/world/entity/monster/Enderman$EndermanTakeBlockGoal
+accessible method net/minecraft/world/entity/monster/Enderman$EndermanTakeBlockGoal canUse ()Z
+accessible method net/minecraft/world/entity/monster/Enderman$EndermanTakeBlockGoal tick ()V
+
+accessible field net/minecraft/world/effect/MobEffectInstance amplifier I

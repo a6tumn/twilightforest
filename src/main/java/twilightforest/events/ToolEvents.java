@@ -1,6 +1,13 @@
 package twilightforest.events;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.effect.EffectEventContext;
+import net.fabricmc.fabric.api.entity.event.v1.effect.ServerMobEffectEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
@@ -9,6 +16,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -17,31 +26,27 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import tamaized.beanification.PostConstruct;
 import twilightforest.block.GiantBlock;
 import twilightforest.components.entity.GiantPickaxeMiningAttachment;
 import twilightforest.init.TFDataAttachments;
 import twilightforest.init.TFItems;
 import twilightforest.item.*;
-import twilightforest.loot.modifiers.GiantToolGroupingModifier;
 import twilightforest.tags.TFBlockTags;
 
 import java.util.List;
@@ -52,16 +57,16 @@ public class ToolEvents {
 	private static final int KNIGHTMETAL_BONUS_DAMAGE = 2;
 	private static final int MINOTAUR_AXE_BONUS_DAMAGE = 7;
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
+	@PostConstruct
+	private void setup() {
 		bus.addListener(this::onEnderBowHit);
-		bus.addListener(this::fieryToolSetFire);
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::fieryToolSetFire);
 		bus.addListener(this::doKnightmetalToolLogic);
 		bus.addListener(this::addExtraAxeChargingDamage);
-		bus.addListener(this::damageNonMazebreakerToolsMore);
-		bus.addListener(this::preventFatigueWithPocketWatch);
-		bus.addListener(this::handleGiantPickaxeMining);
-		bus.addListener(this::refreshOreMagnetCache);
+		PlayerBlockBreakEvents.AFTER.register(this::damageNonMazebreakerToolsMore);
+		ServerMobEffectEvents.ALLOW_ADD.register(this::preventFatigueWithPocketWatch);
+		PlayerBlockBreakEvents.BEFORE.register(this::handleGiantPickaxeMining);
+		CommonLifecycleEvents.TAGS_LOADED.register(this::refreshOreMagnetCache);
 	}
 
 	private void onEnderBowHit(ProjectileImpactEvent evt) {
@@ -69,7 +74,7 @@ public class ToolEvents {
 		if (arrow.getOwner() instanceof Player player
 			&& evt.getRayTraceResult() instanceof EntityHitResult result
 			&& result.getEntity() instanceof LivingEntity living
-			&& arrow.getOwner() != result.getEntity() && !result.getEntity().is(Tags.EntityTypes.BOSSES)) {
+			&& arrow.getOwner() != result.getEntity() && !result.getEntity().is(ConventionalEntityTypeTags.BOSSES)) {
 
 			if (arrow.getPersistentData().contains(EnderBowItem.KEY)) {
 				double sourceX = player.getX(), sourceY = player.getY(), sourceZ = player.getZ();
@@ -99,10 +104,11 @@ public class ToolEvents {
 		}
 	}
 
-	private void fieryToolSetFire(LivingIncomingDamageEvent event) {
-		if (event.getSource().getEntity() instanceof LivingEntity living && (living.getMainHandItem().is(TFItems.FIERY_SWORD.get()) || living.getMainHandItem().is(TFItems.FIERY_PICKAXE.get())) && !event.getEntity().fireImmune()) {
-			event.getEntity().igniteForSeconds(1);
+	private boolean fieryToolSetFire(LivingEntity entity, DamageSource source, float amount) {
+		if ((entity.getMainHandItem().is(TFItems.FIERY_SWORD.value()) || entity.getMainHandItem().is(TFItems.FIERY_PICKAXE.value())) && !entity.fireImmune()) {
+			entity.igniteForSeconds(1);
 		}
+		return true;
 	}
 
 	private void doKnightmetalToolLogic(LivingIncomingDamageEvent event) {
@@ -123,7 +129,7 @@ public class ToolEvents {
 						}
 						// enchantment attack sparkles
 						((ServerLevel) target.level()).getChunkSource().sendToTrackingPlayersAndSelf(target, new ClientboundAnimatePacket(target, ClientboundAnimatePacket.MAGIC_CRITICAL_HIT));
-					} else if (target.getArmorValue() == 0 && weapon.is(TFItems.KNIGHTMETAL_AXE.get())) {
+					} else if (target.getArmorValue() == 0 && weapon.is(TFItems.KNIGHTMETAL_AXE.value())) {
 						container.setNewDamage(container.getOriginalDamage() + KNIGHTMETAL_BONUS_DAMAGE);
 						// enchantment attack sparkles
 						((ServerLevel) target.level()).getChunkSource().sendToTrackingPlayersAndSelf(target, new ClientboundAnimatePacket(target, ClientboundAnimatePacket.MAGIC_CRITICAL_HIT));
@@ -148,44 +154,39 @@ public class ToolEvents {
 		}
 	}
 
-	private void damageNonMazebreakerToolsMore(BreakBlockEvent event) {
-		ItemStack stack = event.getPlayer().getMainHandItem();
-		if (event.getState().is(TFBlockTags.MAZEBREAKER_ACCELERATED)) {
+	private void damageNonMazebreakerToolsMore(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
+		ItemStack stack = player.getMainHandItem();
+		if (state.is(TFBlockTags.MAZEBREAKER_ACCELERATED)) {
 			if (stack.isDamageableItem() && !(stack.getItem() instanceof MazebreakerPickItem)) {
-				stack.hurtAndBreak(16, event.getPlayer(), EquipmentSlot.MAINHAND);
+				stack.hurtAndBreak(16, player, EquipmentSlot.MAINHAND);
 			}
 		}
 	}
 
-	private void preventFatigueWithPocketWatch(MobEffectEvent.Applicable event) {
-		if (event.getApplicationResult() && event.getEffectInstance().is(MobEffects.MINING_FATIGUE) && event.getEntity().isHolding(TFItems.POCKET_WATCH.get())) {
-			event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-		}
+	private boolean preventFatigueWithPocketWatch(MobEffectInstance effectInstance, LivingEntity entity, EffectEventContext ctx) {
+		return !effectInstance.is(MobEffects.MINING_FATIGUE) || !entity.isHolding(TFItems.POCKET_WATCH.value());
 	}
 
-	private void handleGiantPickaxeMining(BreakBlockEvent event) {
-		BlockPos pos = event.getPos();
-		BlockState state = event.getState();
+	private boolean handleGiantPickaxeMining(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
+		if (player instanceof ServerPlayer serverPlayer && canHarvestWithGiantPick(player, state)) {
+			GiantPickaxeMiningAttachment attachment = player.getAttachedOrCreate(TFDataAttachments.GIANT_PICKAXE_MINING);
 
-		if (event.getPlayer() instanceof ServerPlayer player && canHarvestWithGiantPick(player, state, pos)) {
-			GiantPickaxeMiningAttachment attachment = player.getData(TFDataAttachments.GIANT_PICKAXE_MINING);
-
-			if (shouldBreakGiantBlock(player, attachment)) {
+			if (shouldBreakGiantBlock(serverPlayer, attachment)) {
 				attachment.setBreaking(true); // Tell the capability that a block breaking loop is happening, so it knows to fail the if check above. Otherwise, this would go on forever
 
-				LootParams.Builder builder = new LootParams.Builder(player.level())
+				LootParams.Builder builder = new LootParams.Builder(serverPlayer.level())
 					.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
 					.withParameter(LootContextParams.BLOCK_STATE, state)
-					.withOptionalParameter(LootContextParams.THIS_ENTITY, player)
-					.withParameter(LootContextParams.TOOL, player.getMainHandItem());
+					.withOptionalParameter(LootContextParams.THIS_ENTITY, serverPlayer)
+					.withParameter(LootContextParams.TOOL, serverPlayer.getMainHandItem());
 
 				List<ItemStack> drops = state.getDrops(builder);
 
 				if (!drops.isEmpty() && drops.getFirst().getItem() instanceof BlockItem block) {
-					boolean allTheSame = GiantToolGroupingModifier.CONVERSIONS.containsKey(block.getBlock()); //check if the block drops can be converted instead of the block itself so things like stone can make giant cobble
+					boolean allTheSame = LootEvents.GIANT_BLOCK_CONVERSIONS.containsKey(block.getBlock()); //check if the block drops can be converted instead of the block itself so things like stone can make giant cobble
 					if (allTheSame) {
 						for (BlockPos offsetPos : GiantBlock.getVolume(pos)) {
-							if (!player.level().getBlockState(offsetPos).is(state.getBlock())) {
+							if (!serverPlayer.level().getBlockState(offsetPos).is(state.getBlock())) {
 								allTheSame = false;
 								break; //end early: we have determined we arent getting a giant block from this. No need to keep checking positions
 							}
@@ -193,32 +194,33 @@ public class ToolEvents {
 					}
 					attachment.setGiantBlockConversion(allTheSame ? 64 : 0); // NO IN-BETWEEN! Either the whole 64 get converted, or none do
 				}
-				event.setCanceled(true); // We cancel this event, since we want to break the block we're looking at first
-				player.level().levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
-				player.gameMode.destroyBlock(pos); // Break the block we broke, for real this time
+				serverPlayer.level().levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+				serverPlayer.gameMode.destroyBlock(pos); // Break the block we broke, for real this time
 
 				// Break all the other blocks, if they're the same type
 				for (BlockPos offsetPos : GiantBlock.getVolume(pos)) {
-					if (!offsetPos.equals(pos) && player.level().getBlockState(offsetPos).is(state.getBlock())) {
+					if (!offsetPos.equals(pos) && serverPlayer.level().getBlockState(offsetPos).is(state.getBlock())) {
 						BlockPos newPos = offsetPos.immutable();
-						player.level().levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, newPos, Block.getId(player.level().getBlockState(newPos)));
-						player.gameMode.destroyBlock(newPos);
+						serverPlayer.level().levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, newPos, Block.getId(serverPlayer.level().getBlockState(newPos)));
+						serverPlayer.gameMode.destroyBlock(newPos);
 					}
 				}
 				attachment.setBreaking(false); // Tell the capability that the loop is over, and all is good in the world
+				return false; // We cancel this event, since we want to break the block we're looking at first
 			}
 		}
+		return true;
 	}
 
-	private static boolean canHarvestWithGiantPick(Player player, BlockState state, BlockPos pos) {
-		return player.getMainHandItem().getItem() instanceof GiantPickItem && EventHooks.doPlayerHarvestCheck(player, state, player.level(), pos);
+	private static boolean canHarvestWithGiantPick(Player player, BlockState state) {
+		return player.getMainHandItem().getItem() instanceof GiantPickItem && player.hasCorrectToolForDrops(state);
 	}
 
 	private static boolean shouldBreakGiantBlock(Player player, GiantPickaxeMiningAttachment attachment) {
 		return attachment.getMining() == player.level().getGameTime() && !attachment.getBreaking();
 	}
 
-	private void refreshOreMagnetCache(TagsUpdatedEvent event) {
+	private void refreshOreMagnetCache(RegistryAccess registries, boolean client) {
 		OreMagnetItem.MAGNET_ORE_TO_BLOCK_REPLACEMENTS.clear();
 		OreMagnetItem.TREE_ORE_TO_BLOCK_REPLACEMENTS.clear();
 

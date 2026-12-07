@@ -1,6 +1,7 @@
 {
   "package": "twilightforest.fabric.mixin",
   "mixins": [
+    "accessors.MobAccessor",
     "events.EntityMixin",
     "events.PlayerMixin",
     "events.ServerLevelMixin",

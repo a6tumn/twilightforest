@@ -1,5 +1,7 @@
 package twilightforest.events;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
@@ -29,8 +31,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
@@ -43,10 +43,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
+import tamaized.beanification.PostConstruct;
 import twilightforest.components.entity.SlimySolesAttachment;
 import twilightforest.init.*;
 import twilightforest.init.custom.TravellersModifiersManager;
@@ -65,12 +64,12 @@ import java.util.stream.Stream;
 
 @Component
 public class TravellersGearEvents {
-	private static final List<DeferredHolder<AttachmentType<?>, ? extends AttachmentType<?>>> ATTACHMENTS_TO_PRESERVE_ON_DEATH = List.of(
+	private static final List<? extends AttachmentType<?>> ATTACHMENTS_TO_PRESERVE_ON_DEATH = List.of(
 		TFDataAttachments.TRAVELLERS_GOGGLES_RED_THREAD_VISION
 	);
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
+	@PostConstruct
+	private void setup() {
 		bus.addListener(this::magnetizeArrows);
 		bus.addListener(this::performPerfectDodge);
 		bus.addListener(this::reduceSlimySolesFallDamage);
@@ -87,7 +86,7 @@ public class TravellersGearEvents {
 		bus.addListener(this::removeModifiersFromTravellersGear);
 		bus.addListener(this::stopDamagingTravellersGear);
 		bus.addListener(this::setLastDamageArmorTime);
-		bus.addListener(this::keepAttachmentsOnDeath);
+		ServerPlayerEvents.COPY_FROM.register(this::keepAttachmentsOnDeath);
 	}
 
 	private void magnetizeArrows(ProjectileImpactEvent event) {
@@ -121,7 +120,7 @@ public class TravellersGearEvents {
 		if (projectile.getOwner() == livingEntity)
 			return;
 		ItemStack chest = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
-		Float probability = chest.get(TFDataComponents.PERFECT_DODGE_PROBABILITY);
+		Float probability = chest.get(TFDataComponents.PERFECT_DODGE_PROBABILITY.value());
 		Level level = livingEntity.level();
 		if (!TravellersModifiersManager.isModifierActive(livingEntity, chest, TravellersModifiersManager.PERFECT_DODGE_MODIFIER) || probability == null)
 			return;
@@ -132,7 +131,7 @@ public class TravellersGearEvents {
 		if (probability <= level.getRandom().nextFloat())
 			return;
 		Vec3 hitPosition = projectile.position();
-		level.playSound(null, hitPosition.x(), hitPosition.y(), hitPosition.z(), TFSounds.PERFECT_DODGE.get(), livingEntity.getSoundSource(), 1.5F, livingEntity.getVoicePitch());
+		level.playSound(null, hitPosition.x(), hitPosition.y(), hitPosition.z(), TFSounds.PERFECT_DODGE.value(), livingEntity.getSoundSource(), 1.5F, livingEntity.getVoicePitch());
 		event.setCanceled(true);
 		ParticlePacket particlePacket = new ParticlePacket();
 		for (int particleNumber = 0; particleNumber < 20; particleNumber++) {
@@ -141,7 +140,7 @@ public class TravellersGearEvents {
 				(level.getRandom().nextDouble() - 0.5),
 				(level.getRandom().nextDouble() - 0.5)
 			);
-			ParticleOptions type = TFParticleType.PERFECT_DODGE.get();
+			ParticleOptions type = TFParticleType.PERFECT_DODGE.value();
 			particlePacket.queueParticle(type, false, false, hitPosition, particleVelocity);
 		}
 		PacketDistributor.sendToPlayersTrackingEntityAndSelf(livingEntity, particlePacket);
@@ -150,14 +149,14 @@ public class TravellersGearEvents {
 	private void reduceSlimySolesFallDamage(LivingFallEvent event) {
 		LivingEntity livingEntity = event.getEntity();
 		ItemStack boots = livingEntity.getItemBySlot(EquipmentSlot.FEET);
-		Float coefficient = boots.get(TFDataComponents.SLIMY_SOLES_COEFFICIENT);
-		SlimySolesAttachment slimySolesAttachment = livingEntity.getData(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
+		Float coefficient = boots.get(TFDataComponents.SLIMY_SOLES_COEFFICIENT.value());
+		SlimySolesAttachment slimySolesAttachment = livingEntity.getAttachedOrCreate(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
 		if (!livingEntity.isShiftKeyDown() && TravellersModifiersManager.isModifierActive(livingEntity, boots, TravellersModifiersManager.SLIMY_SOLES_MODIFIER) && coefficient != null && (calculateFallDamage(event) > 0 || slimySolesAttachment.forceBounce)) {
 			event.setCanceled(true);
 			slimySolesAttachment.bounceVelocity = -livingEntity.getDeltaMovement().y() * Math.sqrt(coefficient);
 			slimySolesAttachment.doubleJumpBoostVelocity = slimySolesAttachment.bounceVelocity;
 			slimySolesAttachment.hasBounced = false;
-			livingEntity.setData(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
+			livingEntity.setAttached(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
 		}
 	}
 
@@ -171,10 +170,10 @@ public class TravellersGearEvents {
 
 	private void cancelSlimySolesJump(LivingEvent.LivingJumpEvent event) {
 		LivingEntity livingEntity = event.getEntity();
-		SlimySolesAttachment slimySolesAttachment = livingEntity.getData(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
+		SlimySolesAttachment slimySolesAttachment = livingEntity.getAttachedOrCreate(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
 		slimySolesAttachment.bounceVelocity = 0;
 		slimySolesAttachment.forceBounce = false;
-		livingEntity.setData(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
+		livingEntity.setAttached(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
 	}
 
 	private void tickMovementModifiers(PlayerTickEvent.Pre event) {
@@ -185,9 +184,9 @@ public class TravellersGearEvents {
 		else if (player.onGround() || player.isInLiquid() || player.onClimbable())
 			hasDoubleJump = true;
 
-		if (hasDoubleJump != null && hasDoubleJump != player.getData(TFDataAttachments.HAS_DOUBLE_JUMP)) {
-			player.setData(TFDataAttachments.HAS_DOUBLE_JUMP, hasDoubleJump);
-			player.setData(TFDataAttachments.DOUBLE_JUMP_VALIDATOR, 0);
+		if (hasDoubleJump != null && hasDoubleJump != player.getAttachedOrCreate(TFDataAttachments.HAS_DOUBLE_JUMP)) {
+			player.setAttached(TFDataAttachments.HAS_DOUBLE_JUMP, hasDoubleJump);
+			player.setAttached(TFDataAttachments.DOUBLE_JUMP_VALIDATOR, 0);
 			AttributeInstance instance = player.getAttribute(Attributes.SAFE_FALL_DISTANCE);
 			if (instance != null)
 				instance.removeModifier(TFAttributeModifiers.TRAVELLERS_DOUBLE_JUMP_SAFE_FALL_DISTANCE);
@@ -195,16 +194,16 @@ public class TravellersGearEvents {
 
 		if (!player.level().isClientSide()) {
 			boolean modifierActive = TravellersModifiersManager.isModifierActive(player, TravellersModifiersManager.GRADUAL_GLIDE_MODIFIER);
-			if (!modifierActive && player.getData(TFDataAttachments.IS_GRADUALLY_GLIDING)) {
-				player.setData(TFDataAttachments.IS_GRADUALLY_GLIDING, false);
+			if (!modifierActive && player.getAttachedOrCreate(TFDataAttachments.IS_GRADUALLY_GLIDING)) {
+				player.setAttached(TFDataAttachments.IS_GRADUALLY_GLIDING, false);
 				PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new GradualGlidePacket(false, player.getUUID()));
 			}
 		}
 
 		//reset double jump wing anim if on the ground
 		if (event.getEntity().level().isClientSide()) {
-			if (player.getData(TFDataAttachments.TRAVELLERS_WINGS_ANIM).doubleJump && player.onGround()) {
-				player.getData(TFDataAttachments.TRAVELLERS_WINGS_ANIM).doubleJump = false;
+			if (player.getAttachedOrCreate(TFDataAttachments.TRAVELLERS_WINGS_ANIM).doubleJump && player.onGround()) {
+				player.getAttachedOrCreate(TFDataAttachments.TRAVELLERS_WINGS_ANIM).doubleJump = false;
 			}
 		}
 
@@ -255,22 +254,22 @@ public class TravellersGearEvents {
 			return;
 
 		ItemStack armor = event.getItemStack();
-		if (!armor.has(TFDataComponents.IS_TRAVELLERS_GEAR) || !armor.isDamageableItem())
+		if (!armor.has(TFDataComponents.IS_TRAVELLERS_GEAR.value()) || !armor.isDamageableItem())
 			return;
 
 		if (TravellersArmorItem.isTravellersArmorAndBroken(armor)) {
 			if (armor.has(DataComponents.ATTRIBUTE_MODIFIERS)) {
 				Set<ItemAttributeModifiers.Entry> entries = new LinkedHashSet<>(armor.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers());
-				if (armor.has(TFDataComponents.STORED_BROKEN_ATTRIBUTES)) {
-					entries.addAll(armor.get(TFDataComponents.STORED_BROKEN_ATTRIBUTES).modifiers());
+				if (armor.has(TFDataComponents.STORED_BROKEN_ATTRIBUTES.value())) {
+					entries.addAll(armor.get(TFDataComponents.STORED_BROKEN_ATTRIBUTES.value()).modifiers());
 				}
-				armor.set(TFDataComponents.STORED_BROKEN_ATTRIBUTES, new ItemAttributeModifiers(entries.stream().toList()));
+				armor.set(TFDataComponents.STORED_BROKEN_ATTRIBUTES.value(), new ItemAttributeModifiers(entries.stream().toList()));
 				event.clearModifiers();
 			}
 		} else {
-			if (armor.has(TFDataComponents.STORED_BROKEN_ATTRIBUTES)) {
-				armor.get(TFDataComponents.STORED_BROKEN_ATTRIBUTES).modifiers().forEach(entry -> event.replaceModifier(entry.attribute(), entry.modifier(), entry.slot()));
-				armor.remove(TFDataComponents.STORED_BROKEN_ATTRIBUTES);
+			if (armor.has(TFDataComponents.STORED_BROKEN_ATTRIBUTES.value())) {
+				armor.get(TFDataComponents.STORED_BROKEN_ATTRIBUTES.value()).modifiers().forEach(entry -> event.replaceModifier(entry.attribute(), entry.modifier(), entry.slot()));
+				armor.remove(TFDataComponents.STORED_BROKEN_ATTRIBUTES.value());
 				armor.set(DataComponents.ATTRIBUTE_MODIFIERS, event.build());
 			}
 		}
@@ -282,7 +281,7 @@ public class TravellersGearEvents {
 
 		event.getArmorMap().forEach((slot, _) -> {
 			ItemStack damagedStack = event.getArmorItemStack(slot);
-			if (!damagedStack.has(TFDataComponents.IS_TRAVELLERS_GEAR))
+			if (!damagedStack.has(TFDataComponents.IS_TRAVELLERS_GEAR.value()))
 				return;
 
 			int currentDamage = damagedStack.getDamageValue();
@@ -305,7 +304,7 @@ public class TravellersGearEvents {
 		if (Arrays.stream(EquipmentSlot.values()).noneMatch(slot -> event.getNewDamage(slot) > 0))
 			return;
 		LivingEntity entity = event.getEntity();
-		entity.setData(TFDataAttachments.LAST_DAMAGE_ARMOR_TIME, entity.level().getGameTime());
+		entity.setAttached(TFDataAttachments.LAST_DAMAGE_ARMOR_TIME, entity.level().getGameTime());
 	}
 
 
@@ -320,7 +319,7 @@ public class TravellersGearEvents {
 			return;
 		RegistryAccess access = ServerLifecycleHooks.getCurrentServer().registryAccess();
 		List<ItemStack> travellersItemStacks = Stream.of(event.getTopItem(), event.getBottomItem())
-				.filter(stack -> stack.has(TFDataComponents.IS_TRAVELLERS_GEAR))
+				.filter(stack -> stack.has(TFDataComponents.IS_TRAVELLERS_GEAR.value()))
 				.toList();
 
 		if (travellersItemStacks.isEmpty())
@@ -350,7 +349,7 @@ public class TravellersGearEvents {
 
 		returnModifierItems(event,
 			TravellersModifiersManager.ITEM_DISPLAY_MODIFIER,
-			TFDataComponents.ITEM_DISPLAY.get(),
+			TFDataComponents.ITEM_DISPLAY.value(),
 			contents -> contents.items().stream()
 		);
 	}
@@ -367,7 +366,7 @@ public class TravellersGearEvents {
 
 	private Optional<ItemStack> getUniqueTravellersGear(ItemStack top, ItemStack bottom, Predicate<ItemStack> predicate) {
 		List<ItemStack> travellersItemStacks = Stream.of(top, bottom)
-			.filter(stack -> stack.has(TFDataComponents.IS_TRAVELLERS_GEAR))
+			.filter(stack -> stack.has(TFDataComponents.IS_TRAVELLERS_GEAR.value()))
 			.filter(predicate)
 			.toList();
 		return travellersItemStacks.size() == 1 ? Optional.of(travellersItemStacks.getFirst()) : Optional.empty();
@@ -391,22 +390,22 @@ public class TravellersGearEvents {
 				var oldMods = TravellersModifiersManager.findAllInsertableModifiers(player, compareStack);
 				TravellersModifiersManager.findAllInsertableModifiers(player, event.getCrafting()).stream()
 					.filter(modifier -> !oldMods.contains(modifier)).toList()
-						.forEach(modifier -> TFAdvancements.ADD_MODIFIER.get().trigger(player, modifier.key().identifier()));
+						.forEach(modifier -> TFAdvancements.ADD_MODIFIER.value().trigger(player, modifier.key().identifier()));
 			}
 		}
 	}
 
-	public void keepAttachmentsOnDeath(PlayerEvent.Clone event) {
-		if (event.isWasDeath()) {
-			for (DeferredHolder<AttachmentType<?>, ? extends AttachmentType<?>> attachmentHolder : ATTACHMENTS_TO_PRESERVE_ON_DEATH) {
-				copyAttachmentData(event.getOriginal(), event.getEntity(), attachmentHolder.get());
+	public void keepAttachmentsOnDeath(ServerPlayer oldPlayer, ServerPlayer newPlayer, boolean alive) {
+		if (!alive) {
+			for (AttachmentType<?> attachmentHolder : ATTACHMENTS_TO_PRESERVE_ON_DEATH) {
+				copyAttachmentData(oldPlayer, newPlayer, attachmentHolder);
 			}
 		}
 	}
 
 	private <T> void copyAttachmentData(Player source, Player target, AttachmentType<T> type) {
-		if (source.hasData(type)) {
-			target.setData(type, source.getData(type));
+		if (source.hasAttached(type)) {
+			target.setAttached(type, source.getAttachedOrCreate(type));
 		}
 	}
 }

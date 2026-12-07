@@ -181,10 +181,10 @@ public class EntityEvents {
 
 	private void wipeOreMeterOnLeftClick(PlayerInteractEvent.LeftClickEmpty event) {
 		ItemStack item = event.getItemStack();
-		if (item.is(TFItems.ORE_METER.get()) && (item.has(TFDataComponents.ORE_DATA) || item.has(TFDataComponents.ORE_FILTER))) {
+		if (item.is(TFItems.ORE_METER.get()) && (item.has(TFDataComponents.ORE_DATA.value()) || item.has(TFDataComponents.ORE_FILTER.value()))) {
 			ClientPacketDistributor.sendToServer(new WipeOreMeterPacket(event.getHand()));
-			item.remove(TFDataComponents.ORE_DATA);
-			item.remove(TFDataComponents.ORE_FILTER);
+			item.remove(TFDataComponents.ORE_DATA.value());
+			item.remove(TFDataComponents.ORE_FILTER.value());
 			event.getLevel().playSound(event.getEntity(), event.getEntity().blockPosition(), TFSounds.ORE_METER_CLEAR.get(), SoundSource.PLAYERS, 1.25F, event.getLevel().getRandom().nextFloat() * 0.2F + 0.6F);
 		}
 	}
@@ -518,12 +518,12 @@ public class EntityEvents {
 
 	private void stopEndermenFromGrabbingBlocksInTF(Entity entity, ServerLevel level) {
 		if (entity instanceof Enderman enderMan) {
-			enderMan.goalSelector.getAvailableGoals().stream()
+			enderMan.getGoalSelector().getAvailableGoals().stream()
 				.filter(g -> g.getGoal() instanceof Enderman.EndermanTakeBlockGoal)
 				.findAny()
 				.ifPresent(g -> {
-					enderMan.goalSelector.removeGoal(g.getGoal());
-					enderMan.goalSelector.addGoal(g.getPriority(), new ExtendedEndermanTakeBlockGoal((Enderman.EndermanTakeBlockGoal) g.getGoal(), enderMan));
+					enderMan.getGoalSelector().removeGoal(g.getGoal());
+					enderMan.getGoalSelector().addGoal(g.getPriority(), new ExtendedEndermanTakeBlockGoal((Enderman.EndermanTakeBlockGoal) g.getGoal(), enderMan));
 				});
 		}
 	}
