@@ -10,6 +10,10 @@ inject-interface net/minecraft/world/item/ItemStack twilightforest/fabric/interf
 inject-interface net/minecraft/world/item/ProjectileWeaponItem twilightforest/fabric/interfaces/extensions/TwilightForestProjectileWeaponItemExtension
 inject-interface net/minecraft/world/item/MapItem twilightforest/fabric/interfaces/extensions/TwilightForestMapItemExtension
 
+inject-interface net/minecraft/world/entity/Entity twilightforest/fabric/interfaces/extensions/TwilightForestEntityExtension
+
+inject-interface net/minecraft/world/level/Level twilightforest/fabric/interfaces/extensions/TwilightForestLevelExtension
+
 # Enum Extensions
 
 # Access Wideners
