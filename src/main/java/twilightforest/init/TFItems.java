@@ -3,14 +3,18 @@ package twilightforest.init;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
@@ -332,6 +336,62 @@ public class TFItems {
 
 	public static final Holder<Item> TREATED_LEATHER = register("treated_leather", Item::new, Item.Properties::new);
 	public static final Holder<Item> TANNED_LEATHER = register("tanned_leather", Item::new, Item.Properties::new);
+
+	public static final Holder<SpawnEggItem> ALPHA_YETI_SPAWN_EGG = registerSpawnEgg("alpha_yeti_spawn_egg", TFEntities.ALPHA_YETI);
+	public static final Holder<SpawnEggItem> ARMORED_GIANT_SPAWN_EGG = registerSpawnEgg("armored_giant_spawn_egg", TFEntities.ARMORED_GIANT);
+	public static final Holder<SpawnEggItem> BIGHORN_SHEEP_SPAWN_EGG = registerSpawnEgg("bighorn_sheep_spawn_egg", TFEntities.BIGHORN_SHEEP);
+	public static final Holder<SpawnEggItem> BLOCKCHAIN_GOBLIN_SPAWN_EGG = registerSpawnEgg("block_and_chain_goblin_spawn_egg", TFEntities.BLOCKCHAIN_GOBLIN);
+	public static final Holder<SpawnEggItem> BOAR_SPAWN_EGG = registerSpawnEgg("boar_spawn_egg", TFEntities.BOAR);
+	public static final Holder<SpawnEggItem> CARMINITE_BROODLING_SPAWN_EGG = registerSpawnEgg("carminite_broodling_spawn_egg", TFEntities.CARMINITE_BROODLING);
+	public static final Holder<SpawnEggItem> CARMINITE_GHASTGUARD_SPAWN_EGG = registerSpawnEgg("carminite_ghastguard_spawn_egg", TFEntities.CARMINITE_GHASTGUARD);
+	public static final Holder<SpawnEggItem> CARMINITE_GHASTLING_SPAWN_EGG = registerSpawnEgg("carminite_ghastling_spawn_egg", TFEntities.CARMINITE_GHASTLING);
+	public static final Holder<SpawnEggItem> CARMINITE_GOLEM_SPAWN_EGG = registerSpawnEgg("carminite_golem_spawn_egg", TFEntities.CARMINITE_GOLEM);
+	public static final Holder<SpawnEggItem> DEATH_TOME_SPAWN_EGG = registerSpawnEgg("death_tome_spawn_egg", TFEntities.DEATH_TOME);
+	public static final Holder<SpawnEggItem> DEER_SPAWN_EGG = registerSpawnEgg("deer_spawn_egg", TFEntities.DEER);
+	public static final Holder<SpawnEggItem> DWARF_RABBIT_SPAWN_EGG = registerSpawnEgg("dwarf_rabbit_spawn_egg", TFEntities.DWARF_RABBIT);
+	public static final Holder<SpawnEggItem> FIRE_BEETLE_SPAWN_EGG = registerSpawnEgg("fire_beetle_spawn_egg", TFEntities.FIRE_BEETLE);
+	public static final Holder<SpawnEggItem> GIANT_MINER_SPAWN_EGG = registerSpawnEgg("giant_miner_spawn_egg", TFEntities.GIANT_MINER);
+	public static final Holder<SpawnEggItem> HEDGE_SPIDER_SPAWN_EGG = registerSpawnEgg("hedge_spider_spawn_egg", TFEntities.HEDGE_SPIDER);
+	public static final Holder<SpawnEggItem> HELMET_CRAB_SPAWN_EGG = registerSpawnEgg("helmet_crab_spawn_egg", TFEntities.HELMET_CRAB);
+	public static final Holder<SpawnEggItem> HOSTILE_WOLF_SPAWN_EGG = registerSpawnEgg("hostile_wolf_spawn_egg", TFEntities.HOSTILE_WOLF);
+	public static final Holder<SpawnEggItem> HYDRA_SPAWN_EGG = registerSpawnEgg("hydra_spawn_egg", TFEntities.HYDRA);
+	public static final Holder<SpawnEggItem> ICE_CRYSTAL_SPAWN_EGG = registerSpawnEgg("ice_crystal_spawn_egg", TFEntities.ICE_CRYSTAL);
+	public static final Holder<SpawnEggItem> KING_SPIDER_SPAWN_EGG = registerSpawnEgg("king_spider_spawn_egg", TFEntities.KING_SPIDER);
+	public static final Holder<SpawnEggItem> KNIGHT_PHANTOM_SPAWN_EGG = registerSpawnEgg("knight_phantom_spawn_egg", TFEntities.KNIGHT_PHANTOM);
+	public static final Holder<SpawnEggItem> KOBOLD_SPAWN_EGG = registerSpawnEgg("kobold_spawn_egg", TFEntities.KOBOLD);
+	public static final Holder<SpawnEggItem> LICH_SPAWN_EGG = registerSpawnEgg("lich_spawn_egg", TFEntities.LICH);
+	public static final Holder<SpawnEggItem> LOWER_GOBLIN_KNIGHT_SPAWN_EGG = registerSpawnEgg("lower_goblin_knight_spawn_egg", TFEntities.LOWER_GOBLIN_KNIGHT);
+	public static final Holder<SpawnEggItem> MAZE_SLIME_SPAWN_EGG = registerSpawnEgg("maze_slime_spawn_egg", TFEntities.MAZE_SLIME);
+	public static final Holder<SpawnEggItem> MINOSHROOM_SPAWN_EGG = registerSpawnEgg("minoshroom_spawn_egg", TFEntities.MINOSHROOM);
+	public static final Holder<SpawnEggItem> MINOTAUR_SPAWN_EGG = registerSpawnEgg("minotaur_spawn_egg", TFEntities.MINOTAUR);
+	public static final Holder<SpawnEggItem> MIST_WOLF_SPAWN_EGG = registerSpawnEgg("mist_wolf_spawn_egg", TFEntities.MIST_WOLF);
+	public static final Holder<SpawnEggItem> MOSQUITO_SWARM_SPAWN_EGG = registerSpawnEgg("mosquito_swarm_spawn_egg", TFEntities.MOSQUITO_SWARM);
+	public static final Holder<SpawnEggItem> NAGA_SPAWN_EGG = registerSpawnEgg("naga_spawn_egg", TFEntities.NAGA);
+	public static final Holder<SpawnEggItem> PENGUIN_SPAWN_EGG = registerSpawnEgg("penguin_spawn_egg", TFEntities.PENGUIN);
+	public static final Holder<SpawnEggItem> PINCH_BEETLE_SPAWN_EGG = registerSpawnEgg("pinch_beetle_spawn_egg", TFEntities.PINCH_BEETLE);
+	public static final Holder<SpawnEggItem> QUEST_RAM_SPAWN_EGG = registerSpawnEgg("quest_ram_spawn_egg", TFEntities.QUEST_RAM);
+	public static final Holder<SpawnEggItem> RAVEN_SPAWN_EGG = registerSpawnEgg("raven_spawn_egg", TFEntities.RAVEN);
+	public static final Holder<SpawnEggItem> REDCAP_SPAWN_EGG = registerSpawnEgg("redcap_spawn_egg", TFEntities.REDCAP);
+	public static final Holder<SpawnEggItem> REDCAP_SAPPER_SPAWN_EGG = registerSpawnEgg("redcap_sapper_spawn_egg", TFEntities.REDCAP_SAPPER);
+	public static final Holder<SpawnEggItem> SKELETON_DRUID_SPAWN_EGG = registerSpawnEgg("skeleton_druid_spawn_egg", TFEntities.SKELETON_DRUID);
+	public static final Holder<SpawnEggItem> SLIME_BEETLE_SPAWN_EGG = registerSpawnEgg("slime_beetle_spawn_egg", TFEntities.SLIME_BEETLE);
+	public static final Holder<SpawnEggItem> SNOW_GUARDIAN_SPAWN_EGG = registerSpawnEgg("snow_guardian_spawn_egg", TFEntities.SNOW_GUARDIAN);
+	public static final Holder<SpawnEggItem> SNOW_QUEEN_SPAWN_EGG = registerSpawnEgg("snow_queen_spawn_egg", TFEntities.SNOW_QUEEN);
+	public static final Holder<SpawnEggItem> SQUIRREL_SPAWN_EGG = registerSpawnEgg("squirrel_spawn_egg", TFEntities.SQUIRREL);
+	public static final Holder<SpawnEggItem> STABLE_ICE_CORE_SPAWN_EGG = registerSpawnEgg("stable_ice_core_spawn_egg", TFEntities.STABLE_ICE_CORE);
+	public static final Holder<SpawnEggItem> SWARM_SPIDER_SPAWN_EGG = registerSpawnEgg("swarm_spider_spawn_egg", TFEntities.SWARM_SPIDER);
+	public static final Holder<SpawnEggItem> TINY_BIRD_SPAWN_EGG = registerSpawnEgg("tiny_bird_spawn_egg", TFEntities.TINY_BIRD);
+	public static final Holder<SpawnEggItem> TOWERWOOD_BORER_SPAWN_EGG = registerSpawnEgg("towerwood_borer_spawn_egg", TFEntities.TOWERWOOD_BORER);
+	public static final Holder<SpawnEggItem> TROLL_SPAWN_EGG = registerSpawnEgg("troll_spawn_egg", TFEntities.TROLL);
+	public static final Holder<SpawnEggItem> UNSTABLE_ICE_CORE_SPAWN_EGG = registerSpawnEgg("unstable_ice_core_spawn_egg", TFEntities.UNSTABLE_ICE_CORE);
+	public static final Holder<SpawnEggItem> UR_GHAST_SPAWN_EGG = registerSpawnEgg("ur_ghast_spawn_egg", TFEntities.UR_GHAST);
+	public static final Holder<SpawnEggItem> WINTER_WOLF_SPAWN_EGG = registerSpawnEgg("winter_wolf_spawn_egg", TFEntities.WINTER_WOLF);
+	public static final Holder<SpawnEggItem> WRAITH_SPAWN_EGG = registerSpawnEgg("wraith_spawn_egg", TFEntities.WRAITH);
+	public static final Holder<SpawnEggItem> YETI_SPAWN_EGG = registerSpawnEgg("yeti_spawn_egg", TFEntities.YETI);
+
+	private static <E extends LivingEntity> Holder<SpawnEggItem> registerSpawnEgg(String name, Holder<EntityType<E>> type) {
+		return Registry.registerForHolder(BuiltInRegistries.ITEM, TwilightForestMod.prefix(name), new SpawnEggItem(new Item.Properties().spawnEgg(type.value()).setId(ResourceKey.create(Registries.ITEM, TwilightForestMod.prefix(name)))));
+	}
 
 	public static <T extends Item> Holder<T> register(String name, Function<Item.Properties, T> item, Supplier<Item.Properties> properties) {
 		return registryUtil.registerItem(name, item.apply(properties.get().setId(ResourceKey.create(Registries.ITEM, TwilightForestMod.prefix(name)))));

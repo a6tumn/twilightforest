@@ -7,6 +7,9 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
+import twilightforest.block.ClimbableHollowLogBlock;
+import twilightforest.block.HorizontalHollowLogBlock;
+import twilightforest.block.VerticalHollowLogBlock;
 
 import java.util.Map;
 
@@ -15,7 +18,7 @@ public class HollowLogItem extends BlockItem {
 	private final Block verticalLog;
 	private final Block climbable;
 
-	public HollowLogItem(Holder<Block> horizontalLog, Holder<Block> verticalLog, Holder<Block> climbable, Properties properties) {
+	public HollowLogItem(Holder<HorizontalHollowLogBlock> horizontalLog, Holder<VerticalHollowLogBlock> verticalLog, Holder<ClimbableHollowLogBlock> climbable, Properties properties) {
 		super(verticalLog.value(), properties);
 		this.horizontalLog = horizontalLog.value();
 		this.verticalLog = verticalLog.value();
