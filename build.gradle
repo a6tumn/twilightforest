@@ -169,6 +169,10 @@ repositories {
 		}
 	}
 	maven {
+		name = "Fuzs Mod Resources" // Forge Config API Port
+		url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
+	}
+	maven {
 		name 'Jared\'s Maven' // JEI
 		url 'https://maven.blamejared.com/'
 	}
@@ -193,6 +197,7 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	// Compatibility
+	implementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.forge_config_api_port_version}"
 	implementation "mezz.jei:jei-${project.base_minecraft_version}-fabric:${project.jei_version}"
 	implementation "curse.maven:jade-324717:9042194"
 }
