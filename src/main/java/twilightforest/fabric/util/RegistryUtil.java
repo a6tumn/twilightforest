@@ -15,6 +15,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -291,7 +292,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<MenuType<?>> registerMenuType(String name, MenuType<?> value) {
+	public <T extends AbstractContainerMenu> Holder<MenuType<T>> registerMenuType(String name, MenuType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.MENU,
 			TFCommon.prefix(name),

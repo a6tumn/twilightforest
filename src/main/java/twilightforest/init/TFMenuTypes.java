@@ -13,7 +13,7 @@ public class TFMenuTypes {
 	@Autowired
 	private static RegistryUtil registryUtil;
 
-	public static final Holder<MenuType<?>> UNCRAFTING = registryUtil.registerMenuType("uncrafting", new MenuType<>(UncraftingMenu::fromNetwork, FeatureFlags.REGISTRY.allFlags()));
+	public static final Holder<MenuType<UncraftingMenu>> UNCRAFTING = registryUtil.registerMenuType("uncrafting", new MenuType<>(UncraftingMenu::fromNetwork, FeatureFlags.REGISTRY.allFlags()));
 
 	public static void register() {
 		TFCommon.LOGGER.info("Registering menu types...");
