@@ -6,9 +6,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
 import twilightforest.block.entity.MasonJarBlockEntity;
+import twilightforest.fabric.util.PayloadContext;
 
 public record SetMasonJarItemPacket(BlockPos pos, boolean empty, ItemStack stack, int rotation) implements CustomPacketPayload {
 	public static final Type<SetMasonJarItemPacket> TYPE = new Type<>(TFCommon.prefix("set_mason_jar_item"));
@@ -39,13 +39,13 @@ public record SetMasonJarItemPacket(BlockPos pos, boolean empty, ItemStack stack
 	}
 
 	@SuppressWarnings("Convert2Lambda")
-	public static void handle(SetMasonJarItemPacket packet, IPayloadContext ctx) {
+	public static void handle(SetMasonJarItemPacket packet, PayloadContext ctx) {
 		if (ctx.flow().isClientbound()) {
 			ctx.enqueueWork(new Runnable() {
 				@Override
 				public void run() {
 					if (ctx.player().level() instanceof ClientLevel level && level.getBlockEntity(packet.pos()) instanceof MasonJarBlockEntity blockEntity) {
-						blockEntity.getItemHandler().setItem(packet.stack());
+						blockEntity.getItemHandler().setStack(packet.stack().copy());
 						blockEntity.setItemRotation(packet.rotation());
 						blockEntity.setChanged();
 					}

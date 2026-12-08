@@ -8,9 +8,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
 import twilightforest.client.particle.emitter.PortalItemEmitter;
+import twilightforest.fabric.util.PayloadContext;
 
 public record CreatePortalItemEmitterPacket(int entityID, int lifetime) implements CustomPacketPayload {
 
@@ -31,7 +31,7 @@ public record CreatePortalItemEmitterPacket(int entityID, int lifetime) implemen
 		return TYPE;
 	}
 
-	public static void handle(CreatePortalItemEmitterPacket message, IPayloadContext ctx) {
+	public static void handle(CreatePortalItemEmitterPacket message, PayloadContext ctx) {
 		if (ctx.flow().isClientbound()) {
 			@SuppressWarnings("Convert2Lambda")
 			Runnable work = new Runnable() {

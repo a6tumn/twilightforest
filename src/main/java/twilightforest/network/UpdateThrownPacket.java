@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
 import twilightforest.components.entity.YetiThrowAttachment;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.init.TFDataAttachments;
 
 public record UpdateThrownPacket(int entityID, boolean thrown, int thrower) implements CustomPacketPayload {
@@ -33,12 +33,12 @@ public record UpdateThrownPacket(int entityID, boolean thrown, int thrower) impl
 		return TYPE;
 	}
 
-	public static void handle(UpdateThrownPacket message, IPayloadContext ctx) {
+	public static void handle(UpdateThrownPacket message, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			Level level = ctx.player().level();
 			Entity entity = level.getEntity(message.entityID());
 			if (entity instanceof Player player) {
-				YetiThrowAttachment attachment = player.getData(TFDataAttachments.YETI_THROWING);
+				YetiThrowAttachment attachment = player.getAttachedOrCreate(TFDataAttachments.YETI_THROWING);
 				LivingEntity thrower = message.thrower() != 0 ? (LivingEntity) level.getEntity(message.thrower()) : null;
 				attachment.setThrown(player, message.thrown(), thrower);
 			}

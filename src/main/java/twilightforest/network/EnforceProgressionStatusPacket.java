@@ -4,10 +4,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
 import twilightforest.client.event.LockedBiomeToastHandler;
 import twilightforest.client.renderer.TFWeatherRenderer;
+import twilightforest.fabric.util.PayloadContext;
 
 public record EnforceProgressionStatusPacket(boolean enforce) implements CustomPacketPayload {
 
@@ -27,7 +27,7 @@ public record EnforceProgressionStatusPacket(boolean enforce) implements CustomP
 		return TYPE;
 	}
 
-	public static void handle(EnforceProgressionStatusPacket message, IPayloadContext ctx) {
+	public static void handle(EnforceProgressionStatusPacket message, PayloadContext ctx) {
 		boolean enforce = message.enforce;
 		ctx.enqueueWork(() -> {
 			TFWeatherRenderer.setProgressionEnforced(enforce);

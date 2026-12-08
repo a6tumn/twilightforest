@@ -15,10 +15,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
 import twilightforest.entity.CharmEffect;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.init.TFEntities;
 
 public record SpawnCharmPacket(ItemStack charm, ResourceKey<SoundEvent> event, int entityId) implements CustomPacketPayload {
@@ -42,7 +42,7 @@ public record SpawnCharmPacket(ItemStack charm, ResourceKey<SoundEvent> event, i
 	}
 
 	@SuppressWarnings("Convert2Lambda")
-	public static void handle(SpawnCharmPacket packet, IPayloadContext ctx) {
+	public static void handle(SpawnCharmPacket packet, PayloadContext ctx) {
 		if (ctx.flow().isClientbound()) {
 			ctx.enqueueWork(new Runnable() {
 				@Override
@@ -55,7 +55,7 @@ public record SpawnCharmPacket(ItemStack charm, ResourceKey<SoundEvent> event, i
 						//prefer the camera pos over the player as the player position isnt quite synced to the client yet
 						Minecraft.getInstance().particleEngine.createTrackingEmitter(camera != null ? camera : player, new ItemParticleOption(ParticleTypes.ITEM, packet.charm().getItem()), 20);
 					} else {
-						CharmEffect effect = new CharmEffect(TFEntities.CHARM_EFFECT.get(), player.level(), player, packet.charm());
+						CharmEffect effect = new CharmEffect(TFEntities.CHARM_EFFECT.value(), player.level(), player, packet.charm());
 						effect.setId(packet.entityId());
 						effect.offset = (float) Math.PI;
 						level.addEntity(effect);

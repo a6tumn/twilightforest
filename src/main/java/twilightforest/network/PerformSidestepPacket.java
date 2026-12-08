@@ -3,8 +3,8 @@ package twilightforest.network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.item.travellers_gear.TravellersGearLogic;
 
 public record PerformSidestepPacket(boolean isLeftStepSide) implements CustomPacketPayload {
@@ -23,7 +23,7 @@ public record PerformSidestepPacket(boolean isLeftStepSide) implements CustomPac
 		return TYPE;
 	}
 
-	public static void handle(twilightforest.network.PerformSidestepPacket message, IPayloadContext ctx) {
+	public static void handle(twilightforest.network.PerformSidestepPacket message, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			if (!TravellersGearLogic.tryPerformSidestep(ctx.player(), message.isLeftStepSide))
 				TravellersGearLogic.handleSidestepAbuse(ctx.player());

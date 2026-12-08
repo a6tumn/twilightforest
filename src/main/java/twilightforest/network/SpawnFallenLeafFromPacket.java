@@ -9,8 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.init.TFParticleType;
 
 import java.util.Random;
@@ -36,7 +36,7 @@ public record SpawnFallenLeafFromPacket(BlockPos pos, Vec3 motion) implements Cu
 		return TYPE;
 	}
 
-	public static void handle(SpawnFallenLeafFromPacket message, IPayloadContext ctx) {
+	public static void handle(SpawnFallenLeafFromPacket message, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			Level level = ctx.player().level();
 			Random rand = new Random();
@@ -45,7 +45,7 @@ public record SpawnFallenLeafFromPacket(BlockPos pos, Vec3 motion) implements Cu
 			int r = Mth.clamp(((color >> 16) & 0xFF) + rand.nextInt(0x22) - 0x11, 0x00, 0xFF);
 			int g = Mth.clamp(((color >> 8) & 0xFF) + rand.nextInt(0x22) - 0x11, 0x00, 0xFF);
 			int b = Mth.clamp((color & 0xFF) + rand.nextInt(0x22) - 0x11, 0x00, 0xFF);
-			level.addParticle(ColorParticleOption.create(TFParticleType.FALLEN_LEAF.get(), r / 255F, g / 255F, b / 255F),
+			level.addParticle(ColorParticleOption.create(TFParticleType.FALLEN_LEAF.value(), r / 255F, g / 255F, b / 255F),
 				message.pos().getX() + level.getRandom().nextFloat(),
 				message.pos().getY(),
 				message.pos().getZ() + level.getRandom().nextFloat(),

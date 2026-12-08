@@ -6,9 +6,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
 import twilightforest.components.entity.TravellersWingsAttachment;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.init.TFDataAttachments;
 
 public class TravellersWingsStatePacket implements CustomPacketPayload {
@@ -42,13 +42,13 @@ public class TravellersWingsStatePacket implements CustomPacketPayload {
 		this.sidestepTimer = buf.readInt();
 	}
 
-	public static void handle(TravellersWingsStatePacket message, IPayloadContext ctx) {
+	public static void handle(TravellersWingsStatePacket message, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			Player player = ctx.player();
 			if (player != null && player.level() != null) {
 				Entity entity = player.level().getEntity(message.entityId);
 				if (entity instanceof LivingEntity livingEntity) {
-					TravellersWingsAttachment attachment = livingEntity.getData(TFDataAttachments.TRAVELLERS_WINGS);
+					TravellersWingsAttachment attachment = livingEntity.getAttachedOrCreate(TFDataAttachments.TRAVELLERS_WINGS);
 					attachment.state = message.state;
 					attachment.sidestepLeft = message.sidestepLeft;
 					attachment.doubleJumpTimer = message.doubleJumpTimer;

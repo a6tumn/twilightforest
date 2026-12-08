@@ -5,8 +5,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.item.travellers_gear.TravellersArmorBeltItem;
 
 public class SwapHotbarPacket implements CustomPacketPayload {
@@ -22,7 +22,7 @@ public class SwapHotbarPacket implements CustomPacketPayload {
 		return TYPE;
 	}
 
-	public static void handle(SwapHotbarPacket message, IPayloadContext ctx) {
+	public static void handle(SwapHotbarPacket message, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			Player player = ctx.player();
 			TravellersArmorBeltItem.travellersTrySwapHotbar(player);

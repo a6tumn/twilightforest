@@ -5,10 +5,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TFCommon;
 import twilightforest.entity.TFPart;
+import twilightforest.fabric.util.PayloadContext;
 
 import java.util.*;
 import java.util.function.Function;
@@ -58,7 +58,7 @@ public record UpdateTFMultipartPacket(int entityId, @Nullable Entity entity, @Nu
 		return TYPE;
 	}
 
-	public static void handle(UpdateTFMultipartPacket message, IPayloadContext ctx) {
+	public static void handle(UpdateTFMultipartPacket message, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			int eId = message.entity != null && message.entityId <= 0 ? message.entity.getId() : message.entityId; // Account for Singleplayer
 			Entity ent = ctx.player().level().getEntity(eId);

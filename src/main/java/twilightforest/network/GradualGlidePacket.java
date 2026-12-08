@@ -1,12 +1,14 @@
 package twilightforest.network;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.init.TFDataAttachments;
 
 import java.util.UUID;
@@ -19,17 +21,19 @@ public record GradualGlidePacket(boolean isGraduallyGliding, UUID playerUUID) im
 		this(registryFriendlyByteBuf.readBoolean(), registryFriendlyByteBuf.readUUID());
 	}
 
-	public static void handle(GradualGlidePacket packet, IPayloadContext ctx) {
+	public static void handle(GradualGlidePacket packet, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			Player player = ctx.player().level().getPlayerByUUID(packet.playerUUID);
 			if (player == null)
 				return;
 			if (player.level().isClientSide()) {
-				player.setData(TFDataAttachments.IS_GRADUALLY_GLIDING, packet.isGraduallyGliding);
+				player.setAttached(TFDataAttachments.IS_GRADUALLY_GLIDING, packet.isGraduallyGliding);
 				return;
 			}
-			player.setData(TFDataAttachments.IS_GRADUALLY_GLIDING, packet.isGraduallyGliding);
-			PacketDistributor.sendToPlayersTrackingEntity(player, new GradualGlidePacket(packet.isGraduallyGliding, player.getUUID()));
+			player.setAttached(TFDataAttachments.IS_GRADUALLY_GLIDING, packet.isGraduallyGliding);
+			GradualGlidePacket glidePacket = new GradualGlidePacket(packet.isGraduallyGliding, player.getUUID());
+			for (ServerPlayer serverPlayer : PlayerLookup.tracking(player))
+				ServerPlayNetworking.send(serverPlayer, glidePacket);
 		});
 	}
 

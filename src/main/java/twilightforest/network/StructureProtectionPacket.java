@@ -6,12 +6,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.neoforged.neoforge.client.CustomEnvironmentEffectsRendererManager;
-import net.neoforged.neoforge.client.CustomWeatherEffectRenderer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
-import twilightforest.client.TwilightForestRenderInfo;
 import twilightforest.client.renderer.TFWeatherRenderer;
+import twilightforest.fabric.util.PayloadContext;
+import twilightforest.init.TFDimension;
 import twilightforest.util.Codecs;
 
 import java.util.List;
@@ -33,10 +31,8 @@ public record StructureProtectionPacket(Optional<List<Pair<BoundingBox, Boolean>
 		return TYPE;
 	}
 
-	public static void handle(StructureProtectionPacket message, IPayloadContext ctx) {
-		CustomWeatherEffectRenderer info = CustomEnvironmentEffectsRendererManager.getCustomWeatherEffectRenderer(TwilightForestRenderInfo.WEATHER_RENDERER);
-
-		if (info instanceof TwilightForestRenderInfo) {
+	public static void handle(StructureProtectionPacket message, PayloadContext ctx) {
+		if (ctx.player().level().dimension().equals(TFDimension.DIMENSION_KEY)) {
 			ctx.enqueueWork(() ->
 				TFWeatherRenderer.setProtectedBoxes(message.boxes().orElse(null))
 			);

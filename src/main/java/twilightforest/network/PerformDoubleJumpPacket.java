@@ -3,8 +3,8 @@ package twilightforest.network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import twilightforest.TFCommon;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.item.travellers_gear.TravellersGearLogic;
 
 public record PerformDoubleJumpPacket() implements CustomPacketPayload {
@@ -24,7 +24,7 @@ public record PerformDoubleJumpPacket() implements CustomPacketPayload {
 		return TYPE;
 	}
 
-	public static void handle(PerformDoubleJumpPacket message, IPayloadContext ctx) {
+	public static void handle(PerformDoubleJumpPacket message, PayloadContext ctx) {
 		ctx.enqueueWork(() -> {
 			if (!TravellersGearLogic.performDoubleJump(ctx.player()))
 				TravellersGearLogic.handleDoubleJumpAbuse(ctx.player());
