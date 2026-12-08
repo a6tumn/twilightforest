@@ -350,4 +350,8 @@ public final class TFSounds {
 	private static Holder<SoundEvent> createEvent(String sound) {
 		return registryUtil.registerSoundEvent(sound, SoundEvent.createVariableRangeEvent(TFCommon.prefix(sound)));
 	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering sound events...");
+	}
 }

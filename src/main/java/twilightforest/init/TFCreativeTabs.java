@@ -17,6 +17,7 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.TFRegistries;
 import twilightforest.block.AbstractSkullCandleBlock;
 import twilightforest.components.item.SkullCandles;
@@ -727,7 +728,7 @@ public class TFCreativeTabs {
 	private static final Comparator<Holder<MagicPaintingVariant>> MAGIC_COMPARATOR = Comparator.comparing(Holder::value, Comparator.<MagicPaintingVariant>comparingInt((variant) ->
 		variant.height() * variant.width()).thenComparing(MagicPaintingVariant::width));
 
-	public static void addToTabs() {
+	public static void register() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
 			output.insertAfter(Items.OAK_WOOD, TFItems.HOLLOW_OAK_LOG.value());
 			output.insertAfter(Items.SPRUCE_WOOD, TFItems.HOLLOW_SPRUCE_LOG.value());
@@ -775,5 +776,6 @@ public class TFCreativeTabs {
 				output.accept(itemstack);
 			})
 		);
+		TFCommon.LOGGER.info("Registering creative mode tabs...");
 	}
 }

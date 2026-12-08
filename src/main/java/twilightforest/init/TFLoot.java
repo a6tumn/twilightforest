@@ -42,4 +42,11 @@ public class TFLoot {
 		ResourceConditions.register(type);
 		return type;
 	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering int providers...");
+		TFCommon.LOGGER.info("Registering loot conditions...");
+		TFCommon.LOGGER.info("Registering loot functions...");
+		TFCommon.LOGGER.info("Registering resource conditions...");
+	}
 }

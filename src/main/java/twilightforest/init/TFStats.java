@@ -35,7 +35,8 @@ public class TFStats {
 		return registryUtil.registerCustomStat(key, identifier);
 	}
 
-	public static void init() {
+	public static void register() {
 		STAT_SETUP.forEach(Runnable::run);
+		TFCommon.LOGGER.info("Registering stats...");
 	}
 }

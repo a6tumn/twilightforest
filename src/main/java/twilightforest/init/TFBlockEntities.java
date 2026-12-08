@@ -3,6 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.block.entity.*;
 import twilightforest.block.entity.bookshelf.ChiseledCanopyShelfBlockEntity;
 import twilightforest.block.entity.spawner.*;
@@ -144,4 +145,8 @@ public class TFBlockEntities {
 			TFBlocks.OMINOUS_GREEN_CANDLE.value(),
 			TFBlocks.OMINOUS_RED_CANDLE.value(),
 			TFBlocks.OMINOUS_BLACK_CANDLE.value())));
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering block entity types...");
+	}
 }

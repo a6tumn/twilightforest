@@ -130,4 +130,8 @@ public class TFEntities {
 	private static ResourceKey<EntityType<?>> createIDFor(String name) {
 		return ResourceKey.create(Registries.ENTITY_TYPE, TFCommon.prefix(name));
 	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering entities...");
+	}
 }

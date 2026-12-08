@@ -5,6 +5,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.init.TFDamageTypes;
 import twilightforest.init.TFMobEffects;
@@ -45,8 +46,12 @@ public class Enforcements {
 	public static final Holder<Enforcement> ACID_RAIN = registryUtil.registerEnforcement("acid_rain", new Enforcement((player, level, restriction) -> {
 		if (player.tickCount % 5 == 0 && level.tickRateManager().runsNormally()) {
 			if (player.hurtServer(level, TFDamageTypes.getDamageSource(level, TFDamageTypes.ACID_RAIN), restriction.multiplier())) {
-				level.playSound(null, player.getX(), player.getY(), player.getZ(), TFSounds.ACID_RAIN_BURNS.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), TFSounds.ACID_RAIN_BURNS.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
 			}
 		}
 	}));
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering enforcements...");
+	}
 }

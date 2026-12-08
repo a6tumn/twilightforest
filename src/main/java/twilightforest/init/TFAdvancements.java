@@ -2,6 +2,7 @@ package twilightforest.init;
 
 import net.minecraft.core.Holder;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.advancements.*;
 import twilightforest.advancements.AddModifierTrigger;
 import twilightforest.fabric.util.RegistryUtil;
@@ -24,4 +25,8 @@ public class TFAdvancements {
 	public static final Holder<UncraftItemTrigger> UNCRAFT_ITEM = registryUtil.registerCriterionTrigger("uncraft_item", new UncraftItemTrigger());
 	public static final Holder<SimpleAdvancementTrigger> BROKE_GLASS_SWORD = registryUtil.registerCriterionTrigger("broke_glass_sword", new SimpleAdvancementTrigger());
 	public static final Holder<AddModifierTrigger> ADD_MODIFIER = registryUtil.registerCriterionTrigger("add_modifier", new AddModifierTrigger());
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering criterion triggers...");
+	}
 }

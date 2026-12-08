@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.feature.templates.GraveyardFeature;
 import twilightforest.world.components.processors.*;
@@ -40,4 +41,8 @@ public class TFStructureProcessors {
 
 	public static final Holder<MapCodec<? extends StructureProcessor>> VERTICAL_DECAY = registryUtil.registerStructureProcessor("vertical_decay", VerticalDecayProcessor.CODEC);
 	public static final Holder<MapCodec<? extends StructureProcessor>> PLANK_MULTISWIZZLE = registryUtil.registerStructureProcessor("wood_multiswizzle", WoodMultiPaletteSwizzle.CODEC);
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering structure processors...");
+	}
 }

@@ -3,6 +3,7 @@ package twilightforest.init.custom;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.TFRegistries;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.layer.*;
@@ -27,4 +28,8 @@ public class BiomeLayerTypes {
 	public static final Holder<BiomeLayerType> SMOOTH = registryUtil.registerBiomeLayerType("smooth", () -> SmoothLayer.Factory.CODEC);
 	public static final Holder<BiomeLayerType> FILTERED = registryUtil.registerBiomeLayerType("filtered", () -> FilteredBiomeLayer.Factory.CODEC);
 	public static final Holder<BiomeLayerType> MEDIAN = registryUtil.registerBiomeLayerType("median", () -> MedianLayer.Factory.CODEC);
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering biome layer types...");
+	}
 }

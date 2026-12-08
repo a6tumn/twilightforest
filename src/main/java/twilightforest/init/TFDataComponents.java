@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.components.item.*;
 import twilightforest.entity.MagicPaintingVariant;
 import twilightforest.fabric.util.RegistryUtil;
@@ -102,5 +103,9 @@ public class TFDataComponents {
 		} else {
 			return registryUtil.registerDataComponentType(name, DataComponentType.<T>builder().persistent(codec).networkSynchronized(streamCodec).build());
 		}
+	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering data component types...");
 	}
 }

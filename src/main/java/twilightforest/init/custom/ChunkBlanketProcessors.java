@@ -59,4 +59,8 @@ public final class ChunkBlanketProcessors {
 			modifierIterator.next().processChunk(worldGenRegion, worldGenRegion.getRandom().fork(), biomeGetter, chunkAccess);
 		}
 	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering chunk blanket types...");
+	}
 }

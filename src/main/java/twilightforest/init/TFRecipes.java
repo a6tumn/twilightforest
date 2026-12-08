@@ -4,6 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.item.recipe.*;
 import twilightforest.item.recipe.travellers.TravellersGearModifierShapedRecipe;
@@ -37,4 +38,9 @@ public class TFRecipes {
 			return "drying";
 		}
 	});
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering recipe serializers...");
+		TFCommon.LOGGER.info("Registering recipe types...");
+	}
 }

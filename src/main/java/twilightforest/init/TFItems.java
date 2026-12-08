@@ -396,4 +396,8 @@ public class TFItems {
 	public static <T extends Item> Holder<T> register(String name, Function<Item.Properties, T> item, Supplier<Item.Properties> properties) {
 		return registryUtil.registerItem(name, item.apply(properties.get().setId(ResourceKey.create(Registries.ITEM, TFCommon.prefix(name)))));
 	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering items...");
+	}
 }

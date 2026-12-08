@@ -26,4 +26,7 @@ public class TFCaveCarvers {
 		return ResourceKey.create(Registries.CARVER, TFCommon.prefix(name));
 	}
 
+	public static void register() {
+		TFCommon.LOGGER.info("Registering carver types...");
+	}
 }

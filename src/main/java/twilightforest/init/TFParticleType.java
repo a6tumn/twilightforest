@@ -10,6 +10,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 
 import java.util.function.Function;
@@ -61,5 +62,9 @@ public class TFParticleType {
 				return streamCodec.apply(this);
 			}
 		});
+	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering particle types...");
 	}
 }

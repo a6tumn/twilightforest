@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.enchantment.ApplyFrostedEffect;
 import twilightforest.enchantment.RechargeScepterEffect;
 import twilightforest.enchantment.SmashBlocksEffect;
@@ -17,4 +18,8 @@ public class TFEnchantmentEffects {
 	public static final Holder<MapCodec<? extends EnchantmentEntityEffect>> APPLY_FROSTED = registryUtil.registerEnchantmentEntityEffectType("apply_frosted", ApplyFrostedEffect.CODEC);
 	public static final Holder<MapCodec<? extends EnchantmentEntityEffect>> RECHARGE_SCEPTER = registryUtil.registerEnchantmentEntityEffectType("recharge_scepter", RechargeScepterEffect.CODEC);
 	public static final Holder<MapCodec<? extends EnchantmentEntityEffect>> SMASH_BLOCKS = registryUtil.registerEnchantmentEntityEffectType("smash_blocks", SmashBlocksEffect.CODEC);
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering enchantment entity effects...");
+	}
 }

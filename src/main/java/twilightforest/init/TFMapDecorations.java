@@ -30,4 +30,8 @@ public class TFMapDecorations {
 	private static Holder<MapDecorationType> register(String name) {
 		return registryUtil.registerMapDecorationType(name, new MapDecorationType(TFCommon.prefix(name), true, true));
 	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering map decoration types...");
+	}
 }

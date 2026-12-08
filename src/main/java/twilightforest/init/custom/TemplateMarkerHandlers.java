@@ -42,4 +42,7 @@ public class TemplateMarkerHandlers {
 	//    Lectern handler
 	//    Spawner handler
 
+	public static void register() {
+		TFCommon.LOGGER.info("Registering template marker handler types...");
+	}
 }

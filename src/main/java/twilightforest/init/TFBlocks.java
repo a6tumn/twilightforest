@@ -734,4 +734,8 @@ public class TFBlocks {
 	private static boolean noSpawning(BlockState pState, BlockGetter pLevel, BlockPos pPos, EntityType<?> pValue) {
 		return false;
 	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering blocks...");
+	}
 }

@@ -106,3 +106,5 @@ accessible method net/minecraft/world/level/storage/loot/LootTable shuffleAndSpl
 accessible field net/minecraft/world/entity/ai/goal/MeleeAttackGoal speedModifier D
 
 accessible method net/minecraft/server/level/ServerLevel findLightningTargetAround (Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/BlockPos;
+
+accessible method net/minecraft/world/level/block/FireBlock setFlammable (Lnet/minecraft/world/level/block/Block;II)V

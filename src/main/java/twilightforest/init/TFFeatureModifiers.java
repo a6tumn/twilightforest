@@ -7,6 +7,7 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorTy
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.feature.trees.treeplacers.*;
 import twilightforest.world.components.placements.AvoidLandmarkModifier;
@@ -31,4 +32,11 @@ public final class TFFeatureModifiers {
 	public static final Holder<MapCodec<? extends PlacementModifier>> NO_STRUCTURE = registryUtil.registerPlacementModifierType("no_structure", AvoidLandmarkModifier.CODEC);
 	public static final Holder<MapCodec<? extends PlacementModifier>> CHUNK_CENTERER = registryUtil.registerPlacementModifierType("chunk_centerer", ChunkCenterModifier.CODEC);
 	public static final Holder<MapCodec<? extends PlacementModifier>> CHUNK_BLANKETING = registryUtil.registerPlacementModifierType("chunk_blanketing", ChunkBlanketingModifier.CODEC);
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering trunk placer types...");
+		TFCommon.LOGGER.info("Registering foliage placer types...");
+		TFCommon.LOGGER.info("Registering tree decorator types...");
+		TFCommon.LOGGER.info("Registering placement modifier types...");
+	}
 }

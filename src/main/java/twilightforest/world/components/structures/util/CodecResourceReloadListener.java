@@ -4,13 +4,14 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import twilightforest.TFCommon;
 
 import java.util.ArrayList;
@@ -80,8 +81,8 @@ public abstract class CodecResourceReloadListener<T> extends SimpleJsonResourceR
 	/**
 	 * Intentionally not subscribed, it is on the subclasses to opt into subscription
 	 */
-	public final void registerListener(AddServerReloadListenersEvent event) {
-		event.addListener(TFCommon.prefix(this.getListenerName()), this);
+	public final void registerListener() {
+		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(TFCommon.prefix(this.getListenerName()), this);
 	}
 
 	public abstract String getListenerName();

@@ -3,6 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.structures.*;
 import twilightforest.world.components.structures.courtyard.*;
@@ -236,5 +237,9 @@ public class TFStructurePieceTypes {
 
 	private static Holder<StructurePieceType> registerPieceType(String name, StructurePieceType structurePieceType) {
 		return registryUtil.registerStructurePiece(name.toLowerCase(Locale.ROOT), structurePieceType);
+	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering structure piece types...");
 	}
 }

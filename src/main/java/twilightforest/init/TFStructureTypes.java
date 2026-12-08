@@ -3,6 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.structures.type.*;
 
@@ -31,4 +32,8 @@ public class TFStructureTypes {
 	public static final Holder<StructureType<?>> TROLL_CAVE = registryUtil.registerStructureType("troll_cave", () -> TrollCaveStructure.CODEC);
 	public static final Holder<StructureType<?>> GIANT_HOUSE = registryUtil.registerStructureType("giant_house", () -> GiantHouseStructure.CODEC);
 	public static final Holder<StructureType<?>> FINAL_CASTLE = registryUtil.registerStructureType("final_castle", () -> FinalCastleStructure.CODEC);
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering structure types...");
+	}
 }

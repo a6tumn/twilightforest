@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.*;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 
 public class TFGameRules {
@@ -24,5 +25,9 @@ public class TFGameRules {
 
 	public static Holder<GameRule<Integer>> registerInteger(String id, GameRuleCategory category, int defaultValue, int min) {
 		return registryUtil.registerGameRule(id, new GameRule<>(category, GameRuleType.INT, IntegerArgumentType.integer(min, Integer.MAX_VALUE), GameRuleTypeVisitor::visitInteger, Codec.INT, i -> i, defaultValue, FeatureFlagSet.of()));
+	}
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering game rules...");
 	}
 }

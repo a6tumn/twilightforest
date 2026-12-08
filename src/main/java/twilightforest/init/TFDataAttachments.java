@@ -52,4 +52,8 @@ public class TFDataAttachments {
 	public static final AttachmentType<BlockCapabilityDirectionalCache<Storage<ItemVariant>>> SORTING_CORE_CAPABILITY_CACHE = AttachmentRegistry.create(TFCommon.prefix("sorting_core_capability_cache"), b -> b.initializer(() -> new BlockCapabilityDirectionalCache<>(ItemStorage.SIDED)));
 	public static final AttachmentType<CompoundTag> FABRIC_CHARM_DATA = AttachmentRegistry.create(TFCommon.prefix("charm_data"), b -> b.initializer(CompoundTag::new).persistent(CompoundTag.CODEC));
 	public static final AttachmentType<Boolean> FABRIC_ENDER_ARROW = AttachmentRegistry.create(TFCommon.prefix("is_ender_arrow"), b -> b.initializer(() -> false).persistent(Codec.BOOL));
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering attachment types...");
+	}
 }

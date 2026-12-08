@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import tamaized.beanification.Autowired;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.feature.*;
 import twilightforest.world.components.feature.config.*;
@@ -57,4 +58,8 @@ public class TFFeatureTypes {
 	public static final Holder<MapCodec<? extends Feature>> SNOW_UNDER_TREES = registryUtil.registerFeatureType("snow_under_trees", SnowUnderTreeFeature.MAP_CODEC);
 	public static final Holder<MapCodec<? extends Feature>> ENCHANTED_FOREST_VINES = registryUtil.registerFeatureType("enchanted_forest_vines", EnchantedForestVinesFeature.MAP_CODEC);
 	public static final Holder<MapCodec<? extends Feature>> WEIGHTED_LIST_SELECTOR = registryUtil.registerFeatureType("weighted_list", WeightedListFeature.MAP_CODEC); // TODO: Perhaps we should use WeightedRandomSelectorFeature instead?
+
+	public static void register() {
+		TFCommon.LOGGER.info("Registering feature types...");
+	}
 }
