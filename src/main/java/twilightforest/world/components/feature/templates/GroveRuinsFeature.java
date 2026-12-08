@@ -8,13 +8,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.world.components.processors.StoneBricksVariants;
 
 public class GroveRuinsFeature extends TemplateFeature {
 
-	private static final Identifier PILLAR = TwilightForestMod.prefix("feature/ruins/grove_pillar");
-	private static final Identifier ARCH = TwilightForestMod.prefix("feature/ruins/grove_arch");
+	private static final Identifier PILLAR = TFCommon.prefix("feature/ruins/grove_pillar");
+	private static final Identifier ARCH = TFCommon.prefix("feature/ruins/grove_arch");
 
 	public static final MapCodec<GroveRuinsFeature> MAP_CODEC = MapCodec.unit(GroveRuinsFeature::new);
 

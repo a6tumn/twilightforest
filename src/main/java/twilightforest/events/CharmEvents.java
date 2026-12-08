@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
 import tamaized.beanification.PostConstruct;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.KeepsakeCasketBlock;
 import twilightforest.block.entity.SkullChestBlockEntity;
 import twilightforest.components.entity.CharmAttachment;
@@ -248,21 +248,21 @@ public class CharmEvents {
 			if (player.getRandom().nextFloat() <= 0.15F) {
 				if (damage >= 2) {
 					setState = TFBlocks.SKULL_CHEST.value().withPropertiesOf(setState);
-					TwilightForestMod.LOGGER.debug("{}'s Casket damage value was too high, placing Skull Chest instead", player.getName().getString());
+					TFCommon.LOGGER.debug("{}'s Casket damage value was too high, placing Skull Chest instead", player.getName().getString());
 				} else {
 					damage = damage + 1;
 					setState = TFBlocks.KEEPSAKE_CASKET.value().withPropertiesOf(setState).setValue(KeepsakeCasketBlock.BREAKAGE, damage);
-					TwilightForestMod.LOGGER.debug("{}'s Casket was randomly damaged, applying new damage", player.getName().getString());
+					TFCommon.LOGGER.debug("{}'s Casket was randomly damaged, applying new damage", player.getName().getString());
 				}
 			}
 
 			if (!level.setBlockAndUpdate(immutablePos, setState)) {
-				TwilightForestMod.LOGGER.error("Could not place Keepsake Casket at {}", pos);
+				TFCommon.LOGGER.error("Could not place Keepsake Casket at {}", pos);
 				return;
 			}
 
 			if (!(level.getBlockEntity(immutablePos) instanceof SkullChestBlockEntity casket)) {
-				TwilightForestMod.LOGGER.error("Failed to set Keepsake Casket data at {}", pos);
+				TFCommon.LOGGER.error("Failed to set Keepsake Casket data at {}", pos);
 				return;
 			}
 
@@ -317,7 +317,7 @@ public class CharmEvents {
 	 * Maybe we kept some stuff for the player!
 	 */
 	private static void returnStoredItems(Player player) {
-		TwilightForestMod.LOGGER.debug("Player {} ({}) respawned and received items held in storage", player.getName().getString(), player.getUUID());
+		TFCommon.LOGGER.debug("Player {} ({}) respawned and received items held in storage", player.getName().getString(), player.getUUID());
 
 		if (!player.level().isClientSide() && player.hasAttached(TFDataAttachments.CHARM_INVENTORY)) {
 			CharmAttachment attachment = player.getAttachedOrCreate(TFDataAttachments.CHARM_INVENTORY);
@@ -332,7 +332,7 @@ public class CharmEvents {
 			if (player instanceof ServerPlayer serverPlayer) {
 				ItemStack charm = ItemStack.CODEC
 					.parse(player.registryAccess().createSerializationContext(NbtOps.INSTANCE), playerData.get(CONSUMED_CHARM_TAG))
-					.resultOrPartial(TwilightForestMod.LOGGER::error)
+					.resultOrPartial(TFCommon.LOGGER::error)
 					.orElse(ItemStack.EMPTY);
 				if (!charm.isEmpty()) {
 					ServerPlayNetworking.send(serverPlayer, new SpawnCharmPacket(charm, TFSounds.CHARM_KEEP.unwrapKey().orElseThrow(), serverPlayer.level().getNextEntityId()));

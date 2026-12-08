@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.util.entities.EntityExcludedDamageSource;
 
 public class TFDamageTypes {
@@ -56,7 +56,7 @@ public class TFDamageTypes {
 	public static final ResourceKey<DamageType> STALE_SANDWICH = create("stale_sandwich"); //You're a stale sandwich
 
 	public static ResourceKey<DamageType> create(String name) {
-		return ResourceKey.create(Registries.DAMAGE_TYPE, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.DAMAGE_TYPE, TFCommon.prefix(name));
 	}
 
 	public static DamageSource getDamageSource(Level level, ResourceKey<DamageType> type, EntityType<?>... toIgnore) {

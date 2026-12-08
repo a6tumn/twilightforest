@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
 import twilightforest.tags.TFItemTags;
 import twilightforest.inventory.UncraftingMenu;
@@ -28,7 +28,7 @@ import twilightforest.network.UncraftingGuiPacket;
 import java.util.List;
 
 public class UncraftingScreen extends AbstractRecipeBookScreen<UncraftingMenu> {
-	private static final Identifier TEXTURE = TwilightForestMod.getGuiTexture("guigoblintinkering.png");
+	private static final Identifier TEXTURE = TFCommon.getGuiTexture("guigoblintinkering.png");
 
 	public UncraftingScreen(UncraftingMenu container, Inventory player, Component name) {
 		super(container, new CraftingRecipeBookComponent(container), player, name);

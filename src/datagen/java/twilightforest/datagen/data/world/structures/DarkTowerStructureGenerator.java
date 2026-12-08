@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.tags.TFBiomeTags;
@@ -49,7 +49,7 @@ public class DarkTowerStructureGenerator {
                 .add(new MobSpawnSettings.SpawnerData(EntityTypes.SQUID, new UniformInt(4, 4)), 10)
                 .build()
             ),
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_knights"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_knights"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("darktower", 3), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(0, false, true, true)),
             true, Optional.of(TFMapDecorations.DARK_TOWER),

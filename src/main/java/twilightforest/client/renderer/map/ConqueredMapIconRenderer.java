@@ -12,13 +12,13 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.neoforged.neoforge.client.gui.map.IMapDecorationRenderer;
 import net.neoforged.neoforge.client.renderstate.MapDecorationRenderStateModifier;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.item.MagicMapItem;
 import twilightforest.item.mapdata.TFMagicMapData;
 
 public class ConqueredMapIconRenderer implements IMapDecorationRenderer, MapDecorationRenderStateModifier {
 
-	public static final ContextKey<Boolean> CONQUERED_KEY = new ContextKey<>(TwilightForestMod.prefix("conquered"));
+	public static final ContextKey<Boolean> CONQUERED_KEY = new ContextKey<>(TFCommon.prefix("conquered"));
 
 	@Override
 	public void accept(MapItemSavedData mapData, MapRenderState mapRenderState, MapRenderState.MapDecorationRenderState decoration) {

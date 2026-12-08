@@ -4,7 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.placement.*;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public class TFPlacedFeatures {
 
@@ -130,7 +130,7 @@ public class TFPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> FLOWER_FOREST_FLOWERS = PlacementUtils.createKey("flower_forest_flowers");
 
 	public static ResourceKey<PlacedFeature> registerKey(String name) {
-		return ResourceKey.create(Registries.PLACED_FEATURE, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.PLACED_FEATURE, TFCommon.prefix(name));
 	}
 
 }

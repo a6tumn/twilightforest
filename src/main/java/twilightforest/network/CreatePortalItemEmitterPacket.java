@@ -9,12 +9,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.client.particle.emitter.PortalItemEmitter;
 
 public record CreatePortalItemEmitterPacket(int entityID, int lifetime) implements CustomPacketPayload {
 
-	public static final CustomPacketPayload.Type<CreatePortalItemEmitterPacket> TYPE = new CustomPacketPayload.Type<>(TwilightForestMod.prefix("create_portal_item_emitter_packet"));
+	public static final CustomPacketPayload.Type<CreatePortalItemEmitterPacket> TYPE = new CustomPacketPayload.Type<>(TFCommon.prefix("create_portal_item_emitter_packet"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, CreatePortalItemEmitterPacket> STREAM_CODEC = CustomPacketPayload.codec(CreatePortalItemEmitterPacket::write, CreatePortalItemEmitterPacket::new);
 
 	public CreatePortalItemEmitterPacket(FriendlyByteBuf buf) {

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.*;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 import java.util.Optional;
 
@@ -15,9 +15,9 @@ public class TFRenderPipelines {
 	private static final BlendFunction SHADOW = new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE_MINUS_SRC_ALPHA);
 
 	public static final RenderPipeline AURORA = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-		.withLocation(TwilightForestMod.prefix("pipeline/aurora"))
-		.withVertexShader(TwilightForestMod.prefix("core/aurora/aurora"))
-		.withFragmentShader(TwilightForestMod.prefix("core/aurora/aurora"))
+		.withLocation(TFCommon.prefix("pipeline/aurora"))
+		.withVertexShader(TFCommon.prefix("core/aurora/aurora"))
+		.withFragmentShader(TFCommon.prefix("core/aurora/aurora"))
 		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
 		.withPrimitiveTopology(PrimitiveTopology.QUADS)
@@ -26,7 +26,7 @@ public class TFRenderPipelines {
 		.build();
 
 	public static final RenderPipeline RED_THREAD = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-		.withLocation(TwilightForestMod.prefix("core/red_thread/red_thread"))
+		.withLocation(TFCommon.prefix("core/red_thread/red_thread"))
 		.withVertexShader("core/block")
 		.withFragmentShader("core/block")
 		.withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))

@@ -25,7 +25,7 @@ import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFDataComponents;
 
 import java.util.List;
@@ -36,7 +36,7 @@ import java.util.stream.Stream;
 public interface StructureHints {
 
 	String CODEC_NAME = "hint_creature";
-	String BOOK_AUTHOR = TwilightForestMod.ID + ".book.author";
+	String BOOK_AUTHOR = TFCommon.ID + ".book.author";
 
 	/**
 	 * Create a hint book for the specified feature.  Only features with block protection will need this.
@@ -52,7 +52,7 @@ public interface StructureHints {
 	static ItemStackTemplate addBookInformationStatic(Item book, @Nullable String name, int pageCount) {
 		String key = name == null ? "unknown" : name;
 
-		Function<Integer, Filterable<Component>> pageGenerationFunc = index -> Filterable.passThrough(Component.translatable(TwilightForestMod.ID + ".book." + key + "." + (index + 1)));
+		Function<Integer, Filterable<Component>> pageGenerationFunc = index -> Filterable.passThrough(Component.translatable(TFCommon.ID + ".book." + key + "." + (index + 1)));
 
 		List<Filterable<Component>> list = Stream.iterate(0, index -> index + 1)
 			.limit(pageCount)
@@ -60,7 +60,7 @@ public interface StructureHints {
 			.toList();
 
 		return new ItemStackTemplate(book, DataComponentPatch.builder()
-			.set(DataComponents.ITEM_NAME, Component.translatable(TwilightForestMod.ID + ".book." + key))
+			.set(DataComponents.ITEM_NAME, Component.translatable(TFCommon.ID + ".book." + key))
 			.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
 				Filterable.passThrough(""),
 				BOOK_AUTHOR,

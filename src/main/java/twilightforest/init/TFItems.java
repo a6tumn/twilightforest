@@ -26,7 +26,7 @@ import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import tamaized.beanification.Autowired;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.components.item.PotionFlaskComponent;
 import twilightforest.enums.extensions.TFRarityEnumExtension;
 import twilightforest.fabric.util.RegistryUtil;
@@ -390,10 +390,10 @@ public class TFItems {
 	public static final Holder<SpawnEggItem> YETI_SPAWN_EGG = registerSpawnEgg("yeti_spawn_egg", TFEntities.YETI);
 
 	private static <E extends LivingEntity> Holder<SpawnEggItem> registerSpawnEgg(String name, Holder<EntityType<E>> type) {
-		return Registry.registerForHolder(BuiltInRegistries.ITEM, TwilightForestMod.prefix(name), new SpawnEggItem(new Item.Properties().spawnEgg(type.value()).setId(ResourceKey.create(Registries.ITEM, TwilightForestMod.prefix(name)))));
+		return Registry.registerForHolder(BuiltInRegistries.ITEM, TFCommon.prefix(name), new SpawnEggItem(new Item.Properties().spawnEgg(type.value()).setId(ResourceKey.create(Registries.ITEM, TFCommon.prefix(name)))));
 	}
 
 	public static <T extends Item> Holder<T> register(String name, Function<Item.Properties, T> item, Supplier<Item.Properties> properties) {
-		return registryUtil.registerItem(name, item.apply(properties.get().setId(ResourceKey.create(Registries.ITEM, TwilightForestMod.prefix(name)))));
+		return registryUtil.registerItem(name, item.apply(properties.get().setId(ResourceKey.create(Registries.ITEM, TFCommon.prefix(name)))));
 	}
 }

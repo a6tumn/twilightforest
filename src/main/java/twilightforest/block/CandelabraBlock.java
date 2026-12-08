@@ -45,7 +45,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.entity.CandelabraBlockEntity;
 import twilightforest.components.item.CandelabraData;
 import twilightforest.inventory.InventoryUtil;
@@ -59,7 +59,7 @@ import java.util.List;
 @SuppressWarnings("deprecation")
 public class CandelabraBlock extends BaseEntityBlock implements LightableBlock, SimpleWaterloggedBlock {
 
-	public static final Identifier CANDLE_DYNAMIC_DROP_ID = TwilightForestMod.prefix("candles");
+	public static final Identifier CANDLE_DYNAMIC_DROP_ID = TFCommon.prefix("candles");
 	public static final BooleanProperty ON_WALL = BooleanProperty.create("on_wall");
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final List<BooleanProperty> CANDLES = List.of(BooleanProperty.create("has_candle_1"), BooleanProperty.create("has_candle_2"), BooleanProperty.create("has_candle_3"));

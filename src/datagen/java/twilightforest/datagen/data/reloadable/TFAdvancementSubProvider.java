@@ -35,7 +35,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.neoforged.neoforge.common.util.Lazy;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.advancements.*;
 import twilightforest.advancements.predicate.ItemColorPredicate;
 import tamaized.beanification.Autowired;
@@ -87,7 +87,7 @@ public class TFAdvancementSubProvider extends AdvancementSubProvider {
 				TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.asItem(),
 				Component.translatable("advancement.twilightforest.root"),
 				Component.translatable("advancement.twilightforest.root.desc"),
-				TwilightForestMod.prefix("block/mazestone_large_brick"),
+				TFCommon.prefix("block/mazestone_large_brick"),
 				AdvancementType.TASK,
 				true, false, false)
 			.requirements(AdvancementRequirements.Strategy.OR)
@@ -347,12 +347,12 @@ public class TFAdvancementSubProvider extends AdvancementSubProvider {
 				Component.translatable("advancement.twilightforest.craft_travellers_gear"),
 				Component.translatable("advancement.twilightforest.craft_travellers_gear.desc"),
 				AdvancementType.TASK, true, true, false)
-			.addCriterion("craft_goggles", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/travellers_goggles"))))
-			.addCriterion("craft_vest", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/travellers_vest"))))
-			.addCriterion("craft_wings", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/travellers_wings"))))
-			.addCriterion("craft_boots", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/travellers_boots"))))
-			.addCriterion("craft_belt", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/travellers_belt"))))
-			.addCriterion("craft_gloves", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/travellers_gloves"))))
+			.addCriterion("craft_goggles", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/travellers_goggles"))))
+			.addCriterion("craft_vest", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/travellers_vest"))))
+			.addCriterion("craft_wings", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/travellers_wings"))))
+			.addCriterion("craft_boots", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/travellers_boots"))))
+			.addCriterion("craft_belt", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/travellers_belt"))))
+			.addCriterion("craft_gloves", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/travellers_gloves"))))
 			.requirements(AdvancementRequirements.Strategy.OR)
 			.save(output, "twilightforest:craft_travellers_gear");
 
@@ -391,7 +391,7 @@ public class TFAdvancementSubProvider extends AdvancementSubProvider {
 				Component.translatable("advancement.twilightforest.maze_map.desc",
 					Component.translatable(TFItems.FILLED_MAZE_MAP.get().getDescriptionId())),
 				AdvancementType.GOAL, true, true, false)
-			.addCriterion("maze_map", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("maze_map"))))
+			.addCriterion("maze_map", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("maze_map"))))
 			.save(output, "twilightforest:maze_map");
 
 		Advancement.Builder.advancement().parent(maze_map).display(
@@ -400,7 +400,7 @@ public class TFAdvancementSubProvider extends AdvancementSubProvider {
 				Component.translatable("advancement.twilightforest.ore_map.desc",
 					Component.translatable(TFItems.FILLED_ORE_MAP.get().getDescriptionId())),
 				AdvancementType.CHALLENGE, true, true, true)
-			.addCriterion("ore_map", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("ore_map"))))
+			.addCriterion("ore_map", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("ore_map"))))
 			.save(output, "twilightforest:ore_map");
 
 		AdvancementHolder hill1 = Advancement.Builder.advancement().parent(root).display(
@@ -481,8 +481,8 @@ public class TFAdvancementSubProvider extends AdvancementSubProvider {
 					Component.translatable(TFItems.NAGA_CHESTPLATE.get().getDescriptionId()),
 					Component.translatable(TFItems.NAGA_LEGGINGS.get().getDescriptionId())),
 				AdvancementType.CHALLENGE, true, true, false)
-			.addCriterion("chestplate", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/naga_chestplate"))))
-			.addCriterion("leggings", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TwilightForestMod.prefix("equipment/naga_leggings"))))
+			.addCriterion("chestplate", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/naga_chestplate"))))
+			.addCriterion("leggings", RecipeCraftedTrigger.TriggerInstance.craftedItem(lookupRecipe(recipes, TFCommon.prefix("equipment/naga_leggings"))))
 			.rewards(AdvancementRewards.Builder.experience(25))
 			.save(output, "twilightforest:naga_armors");
 
@@ -634,6 +634,6 @@ public class TFAdvancementSubProvider extends AdvancementSubProvider {
 	}
 
 	private Criterion<PlayerTrigger.TriggerInstance> advancementTrigger(String name) {
-		return CriteriaTriggers.TICK.createCriterion(new PlayerTrigger.TriggerInstance(Optional.of(Holder.direct(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().player(PlayerPredicate.Builder.player().checkAdvancementDone(TwilightForestMod.prefix(name), true).build())).build()))));
+		return CriteriaTriggers.TICK.createCriterion(new PlayerTrigger.TriggerInstance(Optional.of(Holder.direct(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().player(PlayerPredicate.Builder.player().checkAdvancementDone(TFCommon.prefix(name), true).build())).build()))));
 	}
 }

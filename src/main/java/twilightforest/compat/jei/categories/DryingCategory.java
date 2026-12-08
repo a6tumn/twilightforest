@@ -18,7 +18,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix3x2f;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.client.renderer.gui.GuiBlockRenderState;
 import twilightforest.compat.RecipeViewerConstants;
 import twilightforest.init.TFBlocks;
@@ -26,7 +26,7 @@ import twilightforest.item.recipe.DryingRecipe;
 
 public class DryingCategory implements IRecipeCategory<DryingRecipe> {
 
-	public static final IRecipeType<DryingRecipe> DRYING = IRecipeType.create(TwilightForestMod.ID, "drying", DryingRecipe.class);
+	public static final IRecipeType<DryingRecipe> DRYING = IRecipeType.create(TFCommon.ID, "drying", DryingRecipe.class);
 	private final IDrawable icon;
 	private final IDrawable arrow;
 	private final Component localizedName;

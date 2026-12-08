@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.compat.RecipeViewerConstants;
 import twilightforest.compat.jei.JEICompat;
 import twilightforest.compat.jei.renderers.EntityRenderer;
@@ -21,7 +21,7 @@ import twilightforest.compat.jei.util.OminousFireRecipe;
 import twilightforest.init.TFItems;
 
 public class OminousFireCategory implements IRecipeCategory<OminousFireRecipe> {
-	public static final IRecipeType<OminousFireRecipe> OMINOUS_FIRE = IRecipeType.create(TwilightForestMod.ID, "ominous_fire", OminousFireRecipe.class);
+	public static final IRecipeType<OminousFireRecipe> OMINOUS_FIRE = IRecipeType.create(TFCommon.ID, "ominous_fire", OminousFireRecipe.class);
 	private final IDrawable icon;
 	private final IDrawable arrow;
 	private final IDrawable slot;
@@ -30,7 +30,7 @@ public class OminousFireCategory implements IRecipeCategory<OminousFireRecipe> {
 
 	public OminousFireCategory(IGuiHelper helper) {
 		this.arrow = helper.getRecipeArrow();
-		this.slot = helper.drawableBuilder(TwilightForestMod.getGuiTexture("big_slot.png"), 0, 0, 34, 34).setTextureSize(34, 34).build();
+		this.slot = helper.drawableBuilder(TFCommon.getGuiTexture("big_slot.png"), 0, 0, 34, 34).setTextureSize(34, 34).build();
 		this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(TFItems.EXANIMATE_ESSENCE.get()));
 		this.localizedName = Component.translatable("gui.twilightforest.ominous_fire_jei");
 	}

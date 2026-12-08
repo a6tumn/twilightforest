@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.tags.TFBiomeTags;
 import twilightforest.world.components.structures.type.GiantHouseStructure;
@@ -28,7 +28,7 @@ public class GiantHouseStructureGenerator {
 
     public static GiantHouseStructure buildGiantHouseConfig(BootstrapContext<Structure> context) {
         return new GiantHouseStructure(
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_merge"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_merge"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("trollcave", 3), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(1, true, true, false)),
             false, Optional.empty(),

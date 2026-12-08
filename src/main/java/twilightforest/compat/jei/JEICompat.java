@@ -18,7 +18,7 @@ import net.neoforged.fml.ModList;
 import tamaized.beanification.Autowired;
 import tamaized.beanification.connector.fml.RequiresDist;
 import tamaized.beanification.connector.fml.RequiresMods;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.client.UncraftingScreen;
 import twilightforest.compat.RecipeViewerConstants;
 import twilightforest.compat.RecipeViewerRecipes;
@@ -66,7 +66,7 @@ public class JEICompat implements IModPlugin {
 
 	@Override
 	public Identifier getPluginUid() {
-		return Identifier.fromNamespaceAndPath(TwilightForestMod.ID, "jei_plugin");
+		return Identifier.fromNamespaceAndPath(TFCommon.ID, "jei_plugin");
 	}
 
 	@Override

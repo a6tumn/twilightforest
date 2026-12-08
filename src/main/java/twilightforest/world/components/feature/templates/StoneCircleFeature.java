@@ -8,12 +8,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.world.components.processors.CobbleVariants;
 
 public class StoneCircleFeature extends TemplateFeature {
 
-	private static final Identifier STONE_CIRCLE = TwilightForestMod.prefix("feature/ruins/stone_circle");
+	private static final Identifier STONE_CIRCLE = TFCommon.prefix("feature/ruins/stone_circle");
 
 	public static final MapCodec<StoneCircleFeature> MAP_CODEC = MapCodec.unit(StoneCircleFeature::new);
 

@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.StringUtils;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 import java.util.*;
 
@@ -40,7 +40,7 @@ public class EntityRenderingUtil {
 			try {
 				renderTheEntity(graphics, x, y, size, scale, living);
 			} catch (Exception e) {
-				TwilightForestMod.LOGGER.error("Error drawing entity " + BuiltInRegistries.ENTITY_TYPE.getKey(type), e);
+				TFCommon.LOGGER.error("Error drawing entity " + BuiltInRegistries.ENTITY_TYPE.getKey(type), e);
 				EntityCache.addEntityToBlacklist(type);
 			}
 		}

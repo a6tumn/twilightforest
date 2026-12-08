@@ -3,7 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import tamaized.beanification.Autowired;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 
 public final class TFSounds {
@@ -348,6 +348,6 @@ public final class TFSounds {
 	public static final Holder<SoundEvent> MUSIC_DISC_MOTION = createEvent("music_disc.twilightforest.motion");
 
 	private static Holder<SoundEvent> createEvent(String sound) {
-		return registryUtil.registerSoundEvent(sound, SoundEvent.createVariableRangeEvent(TwilightForestMod.prefix(sound)));
+		return registryUtil.registerSoundEvent(sound, SoundEvent.createVariableRangeEvent(TFCommon.prefix(sound)));
 	}
 }

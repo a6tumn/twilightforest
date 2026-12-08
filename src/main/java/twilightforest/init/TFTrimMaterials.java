@@ -4,7 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public class TFTrimMaterials {
 
@@ -23,10 +23,10 @@ public class TFTrimMaterials {
 	public static final Identifier CARMINITE_PALETTE = createPaletteId("carminite");
 
 	private static ResourceKey<TrimMaterial> createKey(String name) {
-		return ResourceKey.create(Registries.TRIM_MATERIAL, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.TRIM_MATERIAL, TFCommon.prefix(name));
 	}
 
 	private static Identifier createPaletteId(String name) {
-		return TwilightForestMod.prefix("trim/" + name);
+		return TFCommon.prefix("trim/" + name);
 	}
 }

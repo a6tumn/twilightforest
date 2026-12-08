@@ -3,7 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public class TFStructureSets {
 
@@ -34,7 +34,7 @@ public class TFStructureSets {
 	public static final ResourceKey<StructureSet> WORLD_TREE = registerKey("world_tree");
 
 	private static ResourceKey<StructureSet> registerKey(String name) {
-		return ResourceKey.create(Registries.STRUCTURE_SET, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.STRUCTURE_SET, TFCommon.prefix(name));
 	}
 
 }

@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFStructureTypes;
 import twilightforest.util.WorldUtil;
 import twilightforest.util.jigsaw.JigsawPlaceContext;
@@ -46,7 +46,7 @@ public class LichTowerStructure extends ControlledSpawningStructure implements C
 		BlockPos placePos = new BlockPos(x, y, z).relative(direction, 24);
 		FrontAndTop oriented = FrontAndTop.fromFrontAndTop(Direction.UP, direction);
 
-		JigsawPlaceContext placeContext = JigsawPlaceContext.pickPlaceableJunction(placePos, BlockPos.ZERO, oriented, context.structureTemplateManager(), TwilightForestMod.prefix("lich_tower/tower_foyer"), "twilightforest:lich_tower/vestibule", random);
+		JigsawPlaceContext placeContext = JigsawPlaceContext.pickPlaceableJunction(placePos, BlockPos.ZERO, oriented, context.structureTemplateManager(), TFCommon.prefix("lich_tower/tower_foyer"), "twilightforest:lich_tower/vestibule", random);
 
 		// getFirstPiece() call is wrapped in an Optional#ofNullable
 		//noinspection DataFlowIssue

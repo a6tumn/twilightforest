@@ -10,15 +10,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import tamaized.beanification.Autowired;
 import tamaized.beanification.connector.fabric.RequiresEnv;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
 import twilightforest.entity.passive.QuestRam;
 import twilightforest.entity.passive.quest.ram.QuestingRamCurrentContext;
 
 public class QuestingRamIndicatorOverlay {
 
-	private static final Identifier QUESTING_RAM_CHECK_SPRITE = TwilightForestMod.prefix("questing_ram_check");
-	private static final Identifier QUESTING_RAM_X_SPRITE = TwilightForestMod.prefix("questing_ram_x");
+	private static final Identifier QUESTING_RAM_CHECK_SPRITE = TFCommon.prefix("questing_ram_check");
+	private static final Identifier QUESTING_RAM_X_SPRITE = TFCommon.prefix("questing_ram_x");
 
 	@Autowired
 	@RequiresEnv(EnvType.CLIENT)

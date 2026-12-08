@@ -24,7 +24,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ItemLike;
 import org.codehaus.plexus.util.StringUtils;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.KeepsakeCasketBlock;
 import twilightforest.events.CharmEvents;
 import twilightforest.init.TFDataComponents;
@@ -49,7 +49,7 @@ public class TFItemStackUtils {
 	public static boolean consumeInventoryItem(final ItemStack stack, final ItemLike item, CompoundTag persistentTag, boolean saveItemToTag, HolderLookup.Provider provider) {
 		if (stack.is(item.asItem())) {
 			if (saveItemToTag) {
-				Optional<Tag> tag = ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).resultOrPartial(TwilightForestMod.LOGGER::error);
+				Optional<Tag> tag = ItemStack.CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).resultOrPartial(TFCommon.LOGGER::error);
 				tag.ifPresent(value -> persistentTag.put(CharmEvents.CONSUMED_CHARM_TAG, value));
 			}
 			BlockItemStateProperties blockItemStateProperties = stack.get(DataComponents.BLOCK_STATE);

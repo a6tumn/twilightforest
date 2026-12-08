@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.tags.TFBiomeTags;
@@ -41,7 +41,7 @@ public class KnightStrongholdStructureGenerator {
                 .add(new MobSpawnSettings.SpawnerData(EntityTypes.SLIME, new UniformInt(4, 4)), 5)
                 .build()
             ),
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_trophy_pedestal"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_trophy_pedestal"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("tfstronghold", 4), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(0, true, false, false, false)),
             true, Optional.of(TFMapDecorations.KNIGHT_STRONGHOLD),

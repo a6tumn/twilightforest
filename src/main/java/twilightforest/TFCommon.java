@@ -23,8 +23,8 @@ import twilightforest.util.TFRemapper;
 import java.util.Locale;
 
 @Configurable
-@Mod(TwilightForestMod.ID)
-public final class TwilightForestMod {
+@Mod(TFCommon.ID)
+public final class TFCommon {
 
 	public static final String ID = "twilightforest";
 
@@ -39,7 +39,7 @@ public final class TwilightForestMod {
 	}
 
 
-	public TwilightForestMod(IEventBus bus, Dist dist) {
+	public TFCommon(IEventBus bus, Dist dist) {
 		Reflection.initialize(ConfigSetup.class);
 		ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> ConfigurationScreen::new);
 

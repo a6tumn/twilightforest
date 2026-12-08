@@ -14,7 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.compat.jei.FakeItemEntity;
 import twilightforest.client.EntityRenderingUtil;
 
@@ -50,7 +50,7 @@ public class FakeItemEntityRenderer implements IIngredientRenderer<FakeItemEntit
 				Matrix3x2fStack pose = graphics.pose();
 				EntityRenderingUtil.renderItemEntity(graphics, item.stack(), (int) pose.m20(), (int) pose.m21(), this.bobOffs);
 			} catch (Exception e) {
-				TwilightForestMod.LOGGER.error("Error drawing item in JEI!", e);
+				TFCommon.LOGGER.error("Error drawing item in JEI!", e);
 			}
 		}
 	}

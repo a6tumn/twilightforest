@@ -6,7 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.*;
 
 public class TFRemapper {
@@ -17,7 +17,7 @@ public class TFRemapper {
 		DeferredRegister<Item> itemReg = TFItems.ITEMS;
 		DeferredRegister<StructurePieceType> pieceTypeReg = TFStructurePieceTypes.STRUCTURE_PIECE_TYPES;
 
-		TFBlockEntities.BLOCK_ENTITIES.addAlias(TwilightForestMod.prefix("tf_chest"), Identifier.withDefaultNamespace("chest"));
+		TFBlockEntities.BLOCK_ENTITIES.addAlias(TFCommon.prefix("tf_chest"), Identifier.withDefaultNamespace("chest"));
 
 		remapEntryFromRegistries("yeti_trophy", "alpha_yeti_trophy", blockReg, itemReg);
 		remapEntryFromRegistries("yeti_wall_trophy", "alpha_yeti_wall_trophy", blockReg, itemReg);
@@ -165,7 +165,7 @@ public class TFRemapper {
 		remapEntry(itemReg, "alpha_fur", "alpha_yeti_fur");
 		remapEntry(itemReg, "questing_ram_banner_pattern", "quest_ram_banner_pattern");
 		remapEntry(itemReg, "travellers_chest", "travellers_vest");
-		itemReg.addAlias(TwilightForestMod.prefix("copper_nugget"), Identifier.withDefaultNamespace("copper_nugget")); //replace TF copper nuggets with vanilla's
+		itemReg.addAlias(TFCommon.prefix("copper_nugget"), Identifier.withDefaultNamespace("copper_nugget")); //replace TF copper nuggets with vanilla's
 
 		remapEntry(itemReg, "bunny_spawn_egg", "dwarf_rabbit_spawn_egg");
 		remapEntry(itemReg, "goblin_knight_lower_spawn_egg", "lower_goblin_knight_spawn_egg");
@@ -192,16 +192,16 @@ public class TFRemapper {
 		remapEntry(pieceTypeReg, "TFNCDu", "TFNCTe"); // Terrace Duct
 		remapEntry(pieceTypeReg, "TFNCSt", "TFNCTe"); // Terrace Statue
 
-		TFStructureProcessors.STRUCTURE_PROCESSORS.addAlias(TwilightForestMod.prefix("meta_block_processor"), Identifier.withDefaultNamespace("jigsaw_replacement"));
+		TFStructureProcessors.STRUCTURE_PROCESSORS.addAlias(TFCommon.prefix("meta_block_processor"), Identifier.withDefaultNamespace("jigsaw_replacement"));
 	}
 
 	private static void remapEntry(DeferredRegister<?> registry, String oldId, String newId) {
-		registry.addAlias(TwilightForestMod.prefix(oldId), TwilightForestMod.prefix(newId));
+		registry.addAlias(TFCommon.prefix(oldId), TFCommon.prefix(newId));
 	}
 
 	private static void remapEntryFromRegistries(String oldId, String newId, DeferredRegister<?>... registries) {
 		for (DeferredRegister<?> registry : registries) {
-			registry.addAlias(TwilightForestMod.prefix(oldId), TwilightForestMod.prefix(newId));
+			registry.addAlias(TFCommon.prefix(oldId), TFCommon.prefix(newId));
 		}
 	}
 }

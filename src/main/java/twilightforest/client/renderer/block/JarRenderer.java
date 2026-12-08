@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Autowired;
 import tamaized.beanification.Configurable;
 import tamaized.beanification.connector.fabric.RequiresEnv;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.entity.JarBlockEntity;
 import twilightforest.block.entity.MasonJarBlockEntity;
 import twilightforest.client.state.block.JarRenderState;
@@ -58,7 +58,7 @@ public class JarRenderer<T extends JarBlockEntity> implements BlockEntityRendere
 		}
 
 		public Identifier modelLocation() {
-			return TwilightForestMod.prefix("block/lid/" + (this.customPath() != null ? this.customPath() : this.identifier().getPath()));
+			return TFCommon.prefix("block/lid/" + (this.customPath() != null ? this.customPath() : this.identifier().getPath()));
 		}
 	}
 
@@ -105,7 +105,7 @@ public class JarRenderer<T extends JarBlockEntity> implements BlockEntityRendere
 		new LidResource(Items.STRIPPED_BAMBOO_BLOCK, "stripped_bamboo_block")
 	));
 
-	public static final Identifier JAR_MODEL_LOCATION = TwilightForestMod.prefix("block/mason_jar");
+	public static final Identifier JAR_MODEL_LOCATION = TFCommon.prefix("block/mason_jar");
 	public static final ExtraModelKey<BlockStateModelPart> JAR_MODEL = ExtraModelKey.create(JAR_MODEL_LOCATION::toDebugFileName);
 
 	public static final Lazy<Map<Item, ExtraModelKey<BlockStateModelPart>>> LIDS = Lazy.of(() -> {

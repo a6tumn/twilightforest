@@ -6,7 +6,7 @@ import net.minecraft.core.registries.codec.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
 import tamaized.beanification.Autowired;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.structures.markerhandler.*;
 import twilightforest.world.components.structures.util.TemplateMarkerHandlerList;
@@ -27,7 +27,7 @@ public class TemplateMarkerHandlers {
 	public static final Holder<TemplateMarkerHandlerType> PAINTING = registryUtil.registerTemplateMarkerHandlerType("painting", () -> PaintingMarkerHandler.CODEC);
 	public static final Holder<TemplateMarkerHandlerType> LOOT = registryUtil.registerTemplateMarkerHandlerType("loot", () -> LootMarkerHandler.CODEC);
 
-	public static final ResourceKey<TemplateMarkerHandlerList> CAMP_MARKER_HANDLERS = ResourceKey.create(TFRegistries.Keys.TEMPLATE_MARKER_HANDLER_LIST, TwilightForestMod.prefix("camp_marker_handlers"));
+	public static final ResourceKey<TemplateMarkerHandlerList> CAMP_MARKER_HANDLERS = ResourceKey.create(TFRegistries.Keys.TEMPLATE_MARKER_HANDLER_LIST, TFCommon.prefix("camp_marker_handlers"));
 
 	// TODO
 	//  Lich Tower:

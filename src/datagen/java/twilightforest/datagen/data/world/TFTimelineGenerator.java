@@ -10,11 +10,11 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.attribute.modifier.ColorModifier;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.timeline.Timeline;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public class TFTimelineGenerator {
 
-	public static final ResourceKey<Timeline> TWILIGHT = ResourceKey.create(Registries.TIMELINE, TwilightForestMod.prefix("twilight"));
+	public static final ResourceKey<Timeline> TWILIGHT = ResourceKey.create(Registries.TIMELINE, TFCommon.prefix("twilight"));
 
 	/*
 	 * Mostly gives us control to darken the sky and fog colour inherently in the dimension.

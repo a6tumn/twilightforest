@@ -29,7 +29,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.entity.SkullCandleBlockEntity;
 import twilightforest.components.item.SkullCandles;
 import twilightforest.inventory.InventoryUtil;
@@ -39,7 +39,7 @@ import java.util.*;
 
 public abstract class AbstractSkullCandleBlock extends BaseEntityBlock implements LightableBlock {
 
-	public static final Identifier CANDLE_DYNAMIC_DROP_ID = TwilightForestMod.prefix("candles");
+	public static final Identifier CANDLE_DYNAMIC_DROP_ID = TFCommon.prefix("candles");
 	public static final IntegerProperty CANDLES = BlockStateProperties.CANDLES;
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	private final SkullBlock.Type type;

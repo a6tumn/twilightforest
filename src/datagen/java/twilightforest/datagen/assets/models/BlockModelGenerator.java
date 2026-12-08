@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
 import org.joml.Vector3f;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.*;
 import twilightforest.client.model.block.connected.UnbakedConnectedTextureModel;
 import twilightforest.client.model.block.patch.UnbakedPlantPatchBlockStateModel;
@@ -65,22 +65,22 @@ public class BlockModelGenerator extends BlockModelBuilders {
 		this.wrapBlockItem(TFBlocks.WEATHERED_DEADROCK.get(), this::createTrivialCube);
 
 		this.createCrossBlock(TFBlocks.FIDDLEHEAD.get(), PlantType.TINTED);
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.POTTED_FIDDLEHEAD.get(), plainVariant(ModelTemplates.TINTED_FLOWER_POT_CROSS.create(TFBlocks.POTTED_FIDDLEHEAD.get(), TextureMapping.singleSlot(TextureSlot.PLANT, new Material(TwilightForestMod.prefix("block/potted_fiddlehead"))), this.modelOutput))));
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.POTTED_FIDDLEHEAD.get(), plainVariant(ModelTemplates.TINTED_FLOWER_POT_CROSS.create(TFBlocks.POTTED_FIDDLEHEAD.get(), TextureMapping.singleSlot(TextureSlot.PLANT, new Material(TFCommon.prefix("block/potted_fiddlehead"))), this.modelOutput))));
 		this.createItemWithGrassTint(TFBlocks.FIDDLEHEAD.get());
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.MAYAPPLE.get(), plainVariant(ModelLocationUtils.getModelLocation(TFBlocks.MAYAPPLE.get()))));
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.POTTED_MAYAPPLE.get(), plainVariant(ModelLocationUtils.getModelLocation(TFBlocks.POTTED_MAYAPPLE.get()))));
 		this.registerSimpleFlatItemModel(TFBlocks.MAYAPPLE.get());
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.CLOVER_PATCH.value(), MultiVariant.of(new CustomBlockStateModelBuilder.Simple(new UnbakedPlantPatchBlockStateModel(new Material(TwilightForestMod.prefix("block/cloverpatch")), false)))));
-        this.registerSimpleItemModel(TFBlocks.CLOVER_PATCH.asItem(), ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(TFBlocks.CLOVER_PATCH.asItem()), TextureMapping.layer0(new Material(TwilightForestMod.prefix("block/patch/clover"))), this.modelOutput));
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.MOSS_PATCH.value(), MultiVariant.of(new CustomBlockStateModelBuilder.Simple(new UnbakedPlantPatchBlockStateModel(new Material(TwilightForestMod.prefix("block/mosspatch")), true)))));
-		this.registerSimpleItemModel(TFBlocks.MOSS_PATCH.asItem(), ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(TFBlocks.MOSS_PATCH.asItem()), TextureMapping.layer0(new Material(TwilightForestMod.prefix("block/patch/moss"))), this.modelOutput));
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.CLOVER_PATCH.value(), MultiVariant.of(new CustomBlockStateModelBuilder.Simple(new UnbakedPlantPatchBlockStateModel(new Material(TFCommon.prefix("block/cloverpatch")), false)))));
+        this.registerSimpleItemModel(TFBlocks.CLOVER_PATCH.asItem(), ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(TFBlocks.CLOVER_PATCH.asItem()), TextureMapping.layer0(new Material(TFCommon.prefix("block/patch/clover"))), this.modelOutput));
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.MOSS_PATCH.value(), MultiVariant.of(new CustomBlockStateModelBuilder.Simple(new UnbakedPlantPatchBlockStateModel(new Material(TFCommon.prefix("block/mosspatch")), true)))));
+		this.registerSimpleItemModel(TFBlocks.MOSS_PATCH.asItem(), ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(TFBlocks.MOSS_PATCH.asItem()), TextureMapping.layer0(new Material(TFCommon.prefix("block/patch/moss"))), this.modelOutput));
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(TFBlocks.TORCHBERRY_PLANT.get()).with(createBooleanModelDispatch(TorchberryPlantBlock.HAS_BERRIES,
 			plainVariant(ModelTemplates.CROSS_EMISSIVE.createWithSuffix(TFBlocks.TORCHBERRY_PLANT.get(), "_berries", TextureMapping.crossEmissive(TFBlocks.TORCHBERRY_PLANT.get()), this.modelOutput)),
 			plainVariant(ModelTemplates.CROSS.create(TFBlocks.TORCHBERRY_PLANT.get(), TextureMapping.cross(TFBlocks.TORCHBERRY_PLANT.get()), this.modelOutput)))));
 		this.registerSimpleFlatItemModel(TFBlocks.TORCHBERRY_PLANT.get());
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.MUSHGLOOM.get(), plainVariant(ModelLocationUtils.getModelLocation(TFBlocks.MUSHGLOOM.get()))));
 		this.registerSimpleItemModel(TFBlocks.MUSHGLOOM.asItem(), this.createTwoLayeredItemModel(TFBlocks.MUSHGLOOM.asItem(), TextureMapping.getBlockTexture(TFBlocks.MUSHGLOOM.get()), TextureMapping.getBlockTexture(TFBlocks.MUSHGLOOM.get(), "_head")));
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.POTTED_MUSHGLOOM.get(),plainVariant( ModelTemplates.FLOWER_POT_CROSS.create(TFBlocks.POTTED_MUSHGLOOM.get(), TextureMapping.singleSlot(TextureSlot.PLANT, new Material(TwilightForestMod.prefix("block/potted_mushgloom"))), this.modelOutput))));
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.POTTED_MUSHGLOOM.get(),plainVariant( ModelTemplates.FLOWER_POT_CROSS.create(TFBlocks.POTTED_MUSHGLOOM.get(), TextureMapping.singleSlot(TextureSlot.PLANT, new Material(TFCommon.prefix("block/potted_mushgloom"))), this.modelOutput))));
 		this.wrapBlockItem(TFBlocks.HEDGE.get(), block -> this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, new MultiVariant(WeightedList.of(
 			new Weighted<>(plainModel(ModelTemplates.CUBE_ALL.create(block, TextureMapping.cube(block), this.modelOutput)), 10),
 			new Weighted<>(plainModel(ModelTemplates.CUBE_ALL.createWithSuffix(block, "_rose", TextureMapping.cube(TextureMapping.getBlockTexture(block, "_rose")), this.modelOutput)), 1))))));
@@ -96,8 +96,8 @@ public class BlockModelGenerator extends BlockModelBuilders {
 		this.nagaStone();
 
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(TFBlocks.SPIRAL_BRICKS.get()).with(PropertyDispatch.initial(SpiralBrickBlock.AXIS_FACING, SpiralBrickBlock.DIAGONAL).generate((axis, diagonals) ->
-			plainVariant(TwilightForestMod.prefix("block/spiral_bricks/" + axis.getName() + "_spiral_" + diagonals.getSerializedName())))));
-		this.itemModelOutput.accept(TFBlocks.SPIRAL_BRICKS.asItem(), ItemModelUtils.plainModel(TwilightForestMod.prefix("block/spiral_bricks/z_spiral_bottom_right")));
+			plainVariant(TFCommon.prefix("block/spiral_bricks/" + axis.getName() + "_spiral_" + diagonals.getSerializedName())))));
+		this.itemModelOutput.accept(TFBlocks.SPIRAL_BRICKS.asItem(), ItemModelUtils.plainModel(TFCommon.prefix("block/spiral_bricks/z_spiral_bottom_right")));
 
 		this.wrapBlockItem(TFBlocks.TWISTED_STONE.get(), block -> this.createRotatedPillarWithHorizontalVariant(block, TexturedModel.COLUMN_ALT, TexturedModel.COLUMN_HORIZONTAL_ALT));
 		this.wrapBlockItem(TFBlocks.BOLD_STONE_PILLAR.get(), block -> this.createRotatedPillarWithHorizontalVariant(block, TexturedModel.COLUMN_ALT, TexturedModel.COLUMN_HORIZONTAL_ALT));
@@ -138,8 +138,8 @@ public class BlockModelGenerator extends BlockModelBuilders {
 
 		this.generateHugeLilyPad();
 		this.createCrossBlockWithDefaultItem(TFBlocks.HUGE_WATER_LILY.get(), PlantType.NOT_TINTED);
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.RED_THREAD.get(), plainVariant(ModelTemplates.PARTICLE_ONLY.create(TFBlocks.RED_THREAD.get(), TextureMapping.particle(new Material(TwilightForestMod.prefix("block/blank"))), this.modelOutput))));
-		this.wrapBlockItem(TFBlocks.MAZE_SLIME_BLOCK.get(), block -> this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.create(TwilightForestMod.prefix("maze_slime_block").toString(), TextureSlot.TEXTURE, TextureSlot.PARTICLE).extend().parent(Identifier.withDefaultNamespace("block/slime_block")).build().create(block, TextureMapping.cube(block).put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block)), this.modelOutput)))));
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.RED_THREAD.get(), plainVariant(ModelTemplates.PARTICLE_ONLY.create(TFBlocks.RED_THREAD.get(), TextureMapping.particle(new Material(TFCommon.prefix("block/blank"))), this.modelOutput))));
+		this.wrapBlockItem(TFBlocks.MAZE_SLIME_BLOCK.get(), block -> this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.create(TFCommon.prefix("maze_slime_block").toString(), TextureSlot.TEXTURE, TextureSlot.PARTICLE).extend().parent(Identifier.withDefaultNamespace("block/slime_block")).build().create(block, TextureMapping.cube(block).put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block)), this.modelOutput)))));
 		this.wrapBlockItem(TFBlocks.MAZESTONE.get(), this::createTrivialCube);
 		this.wrapBlockItem(TFBlocks.MAZESTONE_BRICK.get(), this::createTrivialCube);
 		this.wrapBlockItem(TFBlocks.CRACKED_MAZESTONE.get(), this::createTrivialCube);
@@ -194,7 +194,7 @@ public class BlockModelGenerator extends BlockModelBuilders {
 				TFModelTemplates.FULLBRIGHT_BLOCK.createWithSuffix(TFBlocks.BUILT_BLOCK.get(), "_on", TextureMapping.cube(TextureMapping.getBlockTexture(TFBlocks.BUILT_BLOCK.get(), "_on")), this.modelOutput) :
 				TFModelTemplates.FULLBRIGHT_BLOCK.create(TFBlocks.BUILT_BLOCK.get(), TextureMapping.cube(TFBlocks.BUILT_BLOCK.get()), this.modelOutput)))));
 		this.wrapBlockItem(TFBlocks.CARMINITE_REACTOR.get(), block -> this.createTrivialBlock(block, TexturedModel.createDefault(_ -> TFTextureMapping.threeLayerBlock(block, ""), TFModelTemplates.THREE_LAYER_BLOCK)));
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.REACTOR_DEBRIS.get(), plainVariant(ModelTemplates.PARTICLE_ONLY.create(TFBlocks.REACTOR_DEBRIS.get(), TextureMapping.particle(new Material(TwilightForestMod.prefix("block/blank"))), this.modelOutput))));
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.REACTOR_DEBRIS.get(), plainVariant(ModelTemplates.PARTICLE_ONLY.create(TFBlocks.REACTOR_DEBRIS.get(), TextureMapping.particle(new Material(TFCommon.prefix("block/blank"))), this.modelOutput))));
 		this.wrapBlockItem(TFBlocks.LOCKED_VANISHING_BLOCK.get(), block -> this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
 			.with(PropertyDispatch.initial(LockedVanishingBlock.LOCKED).generate(active -> plainVariant(active ?
 					TFModelTemplates.THREE_LAYER_BLOCK.create(block, TFTextureMapping.threeLayerBlock(block, ""), this.modelOutput) :
@@ -220,7 +220,7 @@ public class BlockModelGenerator extends BlockModelBuilders {
 			String suffix = String.format("_%d_8", 8 - bites);
 			Identifier model;
 			if (regen) {
-				model = TFModelTemplates.create("twilightforest:experiment_115" + suffix, suffix + "_regenerating", TFTextureSlot.TOP_2).create(TFBlocks.EXPERIMENT_115.get(), new TextureMapping().put(TFTextureSlot.TOP_2, new Material(TwilightForestMod.prefix("block/experiment115/experiment115_sprinkle"))), this.modelOutput);
+				model = TFModelTemplates.create("twilightforest:experiment_115" + suffix, suffix + "_regenerating", TFTextureSlot.TOP_2).create(TFBlocks.EXPERIMENT_115.get(), new TextureMapping().put(TFTextureSlot.TOP_2, new Material(TFCommon.prefix("block/experiment115/experiment115_sprinkle"))), this.modelOutput);
 			} else {
 				model = ModelLocationUtils.getModelLocation(TFBlocks.EXPERIMENT_115.get(), suffix);
 			}
@@ -231,13 +231,13 @@ public class BlockModelGenerator extends BlockModelBuilders {
 		this.wrapBlockItem(TFBlocks.HUGE_STALK.get(), block -> this.createRotatedPillarWithHorizontalVariant(block, TexturedModel.COLUMN_ALT, TexturedModel.COLUMN_HORIZONTAL_ALT));
 		this.createParticleOnlyBlock(TFBlocks.BEANSTALK_GROWER.get(), TFBlocks.HUGE_STALK.get());
 		this.wrapBlockItem(TFBlocks.BEANSTALK_LEAVES.get(), block -> this.createTrivialBlock(block, TexturedModel.createDefault(_ -> TextureMapping.cube(Blocks.AZALEA_LEAVES), ModelTemplates.LEAVES)));
-		Identifier mushgloomInside = ModelTemplates.SINGLE_FACE.create(TwilightForestMod.prefix("huge_mushgloom_inside"), TextureMapping.cube(new Material(TwilightForestMod.prefix("block/huge_mushgloom_inside"))), this.modelOutput);
+		Identifier mushgloomInside = ModelTemplates.SINGLE_FACE.create(TFCommon.prefix("huge_mushgloom_inside"), TextureMapping.cube(new Material(TFCommon.prefix("block/huge_mushgloom_inside"))), this.modelOutput);
 		this.createMultifaceBlock(TFBlocks.HUGE_MUSHGLOOM.get(), mushgloomInside, false);
 		this.createMultifaceBlock(TFBlocks.HUGE_MUSHGLOOM_STEM.get(), mushgloomInside, false);
-		Identifier trollsteinnInside = ModelTemplates.SINGLE_FACE.create(TwilightForestMod.prefix("trollsteinn_inside"), TextureMapping.cube(new Material(TwilightForestMod.prefix("block/trollsteinn_light"))), this.modelOutput);
+		Identifier trollsteinnInside = ModelTemplates.SINGLE_FACE.create(TFCommon.prefix("trollsteinn_inside"), TextureMapping.cube(new Material(TFCommon.prefix("block/trollsteinn_light"))), this.modelOutput);
 		this.createMultifaceBlockWithoutItem(TFBlocks.TROLLSTEINN.get(), trollsteinnInside, true);
-		Identifier trollsteinn_light = ModelTemplates.CUBE_ALL.create(TwilightForestMod.prefix("item/trollsteinn_light"), TextureMapping.cube(new Material(TwilightForestMod.prefix("block/trollsteinn_light"))) , this.modelOutput);
-		Identifier trollsteinn = ModelTemplates.CUBE_ALL.create(TwilightForestMod.prefix("item/trollsteinn"), TextureMapping.cube(new Material(TwilightForestMod.prefix("block/trollsteinn"))) , this.modelOutput);
+		Identifier trollsteinn_light = ModelTemplates.CUBE_ALL.create(TFCommon.prefix("item/trollsteinn_light"), TextureMapping.cube(new Material(TFCommon.prefix("block/trollsteinn_light"))) , this.modelOutput);
+		Identifier trollsteinn = ModelTemplates.CUBE_ALL.create(TFCommon.prefix("item/trollsteinn"), TextureMapping.cube(new Material(TFCommon.prefix("block/trollsteinn"))) , this.modelOutput);
 		this.itemModelOutput.accept(
 				TFBlocks.TROLLSTEINN.asItem(),
 				new TrollsteinnItemModel.Unbaked(
@@ -292,20 +292,20 @@ public class BlockModelGenerator extends BlockModelBuilders {
 
 		this.skullCasketModels();
 
-		this.generateSpecialModel(TFBlocks.CICADA.get(), Blocks.SLIME_BLOCK, _ -> ItemModelUtils.specialModel(TwilightForestMod.prefix("item/cicada"), new CicadaSpecialRenderer.Unbaked()));
-		this.generateSpecialModel(TFBlocks.FIREFLY.get(), Blocks.SLIME_BLOCK, _ -> new AnimatedItemModel.Unbaked(ItemModelUtils.specialModel(TwilightForestMod.prefix("item/firefly"), new FireflySpecialRenderer.Unbaked())));
-		this.generateSpecialModel(TFBlocks.MOONWORM.get(), Blocks.SLIME_BLOCK, _ -> new AnimatedItemModel.Unbaked(ItemModelUtils.specialModel(TwilightForestMod.prefix("item/moonworm"), new MoonwormSpecialRenderer.Unbaked())));
+		this.generateSpecialModel(TFBlocks.CICADA.get(), Blocks.SLIME_BLOCK, _ -> ItemModelUtils.specialModel(TFCommon.prefix("item/cicada"), new CicadaSpecialRenderer.Unbaked()));
+		this.generateSpecialModel(TFBlocks.FIREFLY.get(), Blocks.SLIME_BLOCK, _ -> new AnimatedItemModel.Unbaked(ItemModelUtils.specialModel(TFCommon.prefix("item/firefly"), new FireflySpecialRenderer.Unbaked())));
+		this.generateSpecialModel(TFBlocks.MOONWORM.get(), Blocks.SLIME_BLOCK, _ -> new AnimatedItemModel.Unbaked(ItemModelUtils.specialModel(TFCommon.prefix("item/moonworm"), new MoonwormSpecialRenderer.Unbaked())));
 
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(TFBlocks.CANDELABRA.get())
 			.with(PropertyDispatch.initial(CandelabraBlock.ON_WALL)
-				.select(true, plainVariant(TwilightForestMod.prefix("block/wall_candelabra")))
-				.select(false, plainVariant(TwilightForestMod.prefix("block/candelabra"))))
+				.select(true, plainVariant(TFCommon.prefix("block/wall_candelabra")))
+				.select(false, plainVariant(TFCommon.prefix("block/candelabra"))))
 			.with(PropertyDispatch.modify(CandelabraBlock.FACING)
 				.select(Direction.NORTH, Y_ROT_180)
 				.select(Direction.EAST, Y_ROT_270)
 				.select(Direction.WEST, Y_ROT_90)
 				.select(Direction.SOUTH, NOP)));
-		this.itemModelOutput.accept(TFBlocks.CANDELABRA.asItem(), ItemModelUtils.composite(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(TFBlocks.CANDELABRA.get())), ItemModelUtils.specialModel(TwilightForestMod.prefix("block/candelabra"), new CandelabraSpecialRenderer.Unbaked())));
+		this.itemModelOutput.accept(TFBlocks.CANDELABRA.asItem(), ItemModelUtils.composite(ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(TFBlocks.CANDELABRA.get())), ItemModelUtils.specialModel(TFCommon.prefix("block/candelabra"), new CandelabraSpecialRenderer.Unbaked())));
 
 		this.generateSkullCandle(TFBlocks.ZOMBIE_SKULL_CANDLE.get(), TFBlocks.ZOMBIE_WALL_SKULL_CANDLE.get());
 		this.generateSkullCandle(TFBlocks.SKELETON_SKULL_CANDLE.get(), TFBlocks.SKELETON_WALL_SKULL_CANDLE.get());
@@ -314,9 +314,9 @@ public class BlockModelGenerator extends BlockModelBuilders {
 		this.generateSkullCandle(TFBlocks.PLAYER_SKULL_CANDLE.get(), TFBlocks.PLAYER_WALL_SKULL_CANDLE.get());
 		this.generateSkullCandle(TFBlocks.PIGLIN_SKULL_CANDLE.get(), TFBlocks.PIGLIN_WALL_SKULL_CANDLE.get());
 
-		ItemModel.Unbaked major = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(TwilightForestMod.prefix("item/major_boss_trophy"), TextureMapping.layer0(new Material(TwilightForestMod.prefix("item/trophy"))), this.modelOutput));
-		ItemModel.Unbaked minor = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(TwilightForestMod.prefix("item/minor_boss_trophy"), TextureMapping.layer0(new Material(TwilightForestMod.prefix("item/trophy_minor"))), this.modelOutput));
-		ItemModel.Unbaked quest = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(TwilightForestMod.prefix("item/quest_trophy"), TextureMapping.layer0(new Material(TwilightForestMod.prefix("item/trophy_quest"))), this.modelOutput));
+		ItemModel.Unbaked major = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(TFCommon.prefix("item/major_boss_trophy"), TextureMapping.layer0(new Material(TFCommon.prefix("item/trophy"))), this.modelOutput));
+		ItemModel.Unbaked minor = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(TFCommon.prefix("item/minor_boss_trophy"), TextureMapping.layer0(new Material(TFCommon.prefix("item/trophy_minor"))), this.modelOutput));
+		ItemModel.Unbaked quest = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(TFCommon.prefix("item/quest_trophy"), TextureMapping.layer0(new Material(TFCommon.prefix("item/trophy_quest"))), this.modelOutput));
 
 		this.generateTrophy(TFBlocks.NAGA_TROPHY.get(), TFBlocks.NAGA_WALL_TROPHY.get(), major);
 		this.generateTrophy(TFBlocks.LICH_TROPHY.get(), TFBlocks.LICH_WALL_TROPHY.get(), major);
@@ -362,21 +362,21 @@ public class BlockModelGenerator extends BlockModelBuilders {
 		this.generateBush(TFBlocks.GOLD_OREBERRY_BUSH.get(), false);
 		this.generateBush(TFBlocks.ESSENCE_OREBERRY_BUSH.get(), true);
 
-		this.generateSpecialModel(TFBlocks.BRAZIER.get(), TFBlocks.CANOPY_PLANKS.get(), _ -> ItemModelUtils.specialModel(TwilightForestMod.prefix("item/brazier"), new BrazierSpecialRenderer.Unbaked()));
+		this.generateSpecialModel(TFBlocks.BRAZIER.get(), TFBlocks.CANOPY_PLANKS.get(), _ -> ItemModelUtils.specialModel(TFCommon.prefix("item/brazier"), new BrazierSpecialRenderer.Unbaked()));
 		this.wrapBlockItem(TFBlocks.SLIDER.get(), block -> this.blockStateOutput.accept(createRotatedPillarWithHorizontalVariant(block, plainVariant(ModelLocationUtils.getModelLocation(block)), plainVariant(ModelLocationUtils.getModelLocation(block, "_horiz")))));
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.CINDER_FURNACE.get(), plainVariant(ModelLocationUtils.getModelLocation(Blocks.FURNACE))));
 		this.registerSimpleItemModel(TFBlocks.CINDER_FURNACE.get(), Identifier.withDefaultNamespace("block/furnace"));
 		this.woodProvider(TFBlocks.CINDER_LOG.get()).logWithHorizontal(TFBlocks.CINDER_LOG.get()).wood(TFBlocks.CINDER_WOOD.get());
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.get(), plainVariant(TwilightForestMod.prefix("block/miniature/portal"))));
-		this.generateMiniatureStructure(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.get(), TwilightForestMod.prefix("block/miniature/portal"), new GrassColorSource(), true);
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.NAGA_COURTYARD_MINIATURE_STRUCTURE.get(), plainVariant(TwilightForestMod.prefix("block/miniature/naga_courtyard"))));
-		this.generateMiniatureStructure(TFBlocks.NAGA_COURTYARD_MINIATURE_STRUCTURE.get(), TwilightForestMod.prefix("block/miniature/naga_courtyard"), new GrassColorSource(), true);
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.LICH_TOWER_MINIATURE_STRUCTURE.get(), plainVariant(TwilightForestMod.prefix("block/miniature/lich_tower"))));
-		this.generateMiniatureStructure(TFBlocks.LICH_TOWER_MINIATURE_STRUCTURE.get(), TwilightForestMod.prefix("block/miniature/lich_tower"), false);
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.MINOTAUR_LABYRINTH_MINIATURE_STRUCTURE.get(), plainVariant(TwilightForestMod.prefix("block/miniature/labyrinth"))));
-		this.generateMiniatureStructure(TFBlocks.MINOTAUR_LABYRINTH_MINIATURE_STRUCTURE.get(), TwilightForestMod.prefix("block/miniature/labyrinth"), true);
-		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.DARK_TOWER_MINIATURE_STRUCTURE.get(), plainVariant(TwilightForestMod.prefix("block/miniature/dark_tower"))));
-		this.generateMiniatureStructure(TFBlocks.DARK_TOWER_MINIATURE_STRUCTURE.get(), TwilightForestMod.prefix("block/miniature/dark_tower"), false);
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.get(), plainVariant(TFCommon.prefix("block/miniature/portal"))));
+		this.generateMiniatureStructure(TFBlocks.TWILIGHT_PORTAL_MINIATURE_STRUCTURE.get(), TFCommon.prefix("block/miniature/portal"), new GrassColorSource(), true);
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.NAGA_COURTYARD_MINIATURE_STRUCTURE.get(), plainVariant(TFCommon.prefix("block/miniature/naga_courtyard"))));
+		this.generateMiniatureStructure(TFBlocks.NAGA_COURTYARD_MINIATURE_STRUCTURE.get(), TFCommon.prefix("block/miniature/naga_courtyard"), new GrassColorSource(), true);
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.LICH_TOWER_MINIATURE_STRUCTURE.get(), plainVariant(TFCommon.prefix("block/miniature/lich_tower"))));
+		this.generateMiniatureStructure(TFBlocks.LICH_TOWER_MINIATURE_STRUCTURE.get(), TFCommon.prefix("block/miniature/lich_tower"), false);
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.MINOTAUR_LABYRINTH_MINIATURE_STRUCTURE.get(), plainVariant(TFCommon.prefix("block/miniature/labyrinth"))));
+		this.generateMiniatureStructure(TFBlocks.MINOTAUR_LABYRINTH_MINIATURE_STRUCTURE.get(), TFCommon.prefix("block/miniature/labyrinth"), true);
+		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.DARK_TOWER_MINIATURE_STRUCTURE.get(), plainVariant(TFCommon.prefix("block/miniature/dark_tower"))));
+		this.generateMiniatureStructure(TFBlocks.DARK_TOWER_MINIATURE_STRUCTURE.get(), TFCommon.prefix("block/miniature/dark_tower"), false);
 	}
 
 	private void generateWoodBlocks() {
@@ -557,23 +557,23 @@ public class BlockModelGenerator extends BlockModelBuilders {
 		this.createTintedLeaves(TFBlocks.RAINBOW_OAK_LEAVES.get(), TexturedModel.createDefault(_ -> TextureMapping.cube(Blocks.OAK_LEAVES), ModelTemplates.LEAVES), -12012264);
 		this.generateSapling(TFBlocks.RAINBOW_OAK_SAPLING.get(), TFBlocks.POTTED_RAINBOW_OAK_SAPLING.get(), PlantType.NOT_TINTED);
 
-		this.createTFChest(TFBlocks.TWILIGHT_OAK_CHEST.get(), TFBlocks.TWILIGHT_OAK_PLANKS.get(), TwilightForestMod.prefix("twilight_oak/normal"));
-		this.createTFChest(TFBlocks.CANOPY_CHEST.get(), TFBlocks.CANOPY_PLANKS.get(), TwilightForestMod.prefix("canopy/normal"));
-		this.createTFChest(TFBlocks.MANGROVE_CHEST.get(), TFBlocks.MANGROVE_PLANKS.get(), TwilightForestMod.prefix("mangrove/normal"));
-		this.createTFChest(TFBlocks.DARK_CHEST.get(), TFBlocks.DARK_PLANKS.get(), TwilightForestMod.prefix("darkwood/normal"));
-		this.createTFChest(TFBlocks.TIME_CHEST.get(), TFBlocks.TIME_PLANKS.get(), TwilightForestMod.prefix("time/normal"));
-		this.createTFChest(TFBlocks.TRANSFORMATION_CHEST.get(), TFBlocks.TRANSFORMATION_PLANKS.get(), TwilightForestMod.prefix("transformation/normal"));
-		this.createTFChest(TFBlocks.MINING_CHEST.get(), TFBlocks.MINING_PLANKS.get(), TwilightForestMod.prefix("mining/normal"));
-		this.createTFChest(TFBlocks.SORTING_CHEST.get(), TFBlocks.SORTING_PLANKS.get(), TwilightForestMod.prefix("sorting/normal"));
+		this.createTFChest(TFBlocks.TWILIGHT_OAK_CHEST.get(), TFBlocks.TWILIGHT_OAK_PLANKS.get(), TFCommon.prefix("twilight_oak/normal"));
+		this.createTFChest(TFBlocks.CANOPY_CHEST.get(), TFBlocks.CANOPY_PLANKS.get(), TFCommon.prefix("canopy/normal"));
+		this.createTFChest(TFBlocks.MANGROVE_CHEST.get(), TFBlocks.MANGROVE_PLANKS.get(), TFCommon.prefix("mangrove/normal"));
+		this.createTFChest(TFBlocks.DARK_CHEST.get(), TFBlocks.DARK_PLANKS.get(), TFCommon.prefix("darkwood/normal"));
+		this.createTFChest(TFBlocks.TIME_CHEST.get(), TFBlocks.TIME_PLANKS.get(), TFCommon.prefix("time/normal"));
+		this.createTFChest(TFBlocks.TRANSFORMATION_CHEST.get(), TFBlocks.TRANSFORMATION_PLANKS.get(), TFCommon.prefix("transformation/normal"));
+		this.createTFChest(TFBlocks.MINING_CHEST.get(), TFBlocks.MINING_PLANKS.get(), TFCommon.prefix("mining/normal"));
+		this.createTFChest(TFBlocks.SORTING_CHEST.get(), TFBlocks.SORTING_PLANKS.get(), TFCommon.prefix("sorting/normal"));
 
-		this.createTFChest(TFBlocks.TWILIGHT_OAK_TRAPPED_CHEST.get(), TFBlocks.TWILIGHT_OAK_PLANKS.get(), TwilightForestMod.prefix("twilight_oak/trapped"));
-		this.createTFChest(TFBlocks.CANOPY_TRAPPED_CHEST.get(), TFBlocks.CANOPY_PLANKS.get(), TwilightForestMod.prefix("canopy/trapped"));
-		this.createTFChest(TFBlocks.MANGROVE_TRAPPED_CHEST.get(), TFBlocks.MANGROVE_PLANKS.get(), TwilightForestMod.prefix("mangrove/trapped"));
-		this.createTFChest(TFBlocks.DARK_TRAPPED_CHEST.get(), TFBlocks.DARK_PLANKS.get(), TwilightForestMod.prefix("darkwood/trapped"));
-		this.createTFChest(TFBlocks.TIME_TRAPPED_CHEST.get(), TFBlocks.TIME_PLANKS.get(), TwilightForestMod.prefix("time/trapped"));
-		this.createTFChest(TFBlocks.TRANSFORMATION_TRAPPED_CHEST.get(), TFBlocks.TRANSFORMATION_PLANKS.get(), TwilightForestMod.prefix("transformation/trapped"));
-		this.createTFChest(TFBlocks.MINING_TRAPPED_CHEST.get(), TFBlocks.MINING_PLANKS.get(), TwilightForestMod.prefix("mining/trapped"));
-		this.createTFChest(TFBlocks.SORTING_TRAPPED_CHEST.get(), TFBlocks.SORTING_PLANKS.get(), TwilightForestMod.prefix("sorting/trapped"));
+		this.createTFChest(TFBlocks.TWILIGHT_OAK_TRAPPED_CHEST.get(), TFBlocks.TWILIGHT_OAK_PLANKS.get(), TFCommon.prefix("twilight_oak/trapped"));
+		this.createTFChest(TFBlocks.CANOPY_TRAPPED_CHEST.get(), TFBlocks.CANOPY_PLANKS.get(), TFCommon.prefix("canopy/trapped"));
+		this.createTFChest(TFBlocks.MANGROVE_TRAPPED_CHEST.get(), TFBlocks.MANGROVE_PLANKS.get(), TFCommon.prefix("mangrove/trapped"));
+		this.createTFChest(TFBlocks.DARK_TRAPPED_CHEST.get(), TFBlocks.DARK_PLANKS.get(), TFCommon.prefix("darkwood/trapped"));
+		this.createTFChest(TFBlocks.TIME_TRAPPED_CHEST.get(), TFBlocks.TIME_PLANKS.get(), TFCommon.prefix("time/trapped"));
+		this.createTFChest(TFBlocks.TRANSFORMATION_TRAPPED_CHEST.get(), TFBlocks.TRANSFORMATION_PLANKS.get(), TFCommon.prefix("transformation/trapped"));
+		this.createTFChest(TFBlocks.MINING_TRAPPED_CHEST.get(), TFBlocks.MINING_PLANKS.get(), TFCommon.prefix("mining/trapped"));
+		this.createTFChest(TFBlocks.SORTING_TRAPPED_CHEST.get(), TFBlocks.SORTING_PLANKS.get(), TFCommon.prefix("sorting/trapped"));
 
 		this.generateHollowLog(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG, TFBlocks.HOLLOW_OAK_LOG_HORIZONTAL.get(), TFBlocks.HOLLOW_OAK_LOG_VERTICAL.get(), TFBlocks.HOLLOW_OAK_LOG_CLIMBABLE.get());
 		this.generateBanister(TFBlocks.OAK_BANISTER.get(), TextureMapping.cube(Blocks.OAK_PLANKS));

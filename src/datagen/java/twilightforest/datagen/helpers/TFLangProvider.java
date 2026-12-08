@@ -25,7 +25,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import org.apache.commons.lang3.text.WordUtils;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
 import twilightforest.item.travellers_gear.modifiers.TravellersModifier;
 
@@ -46,7 +46,7 @@ public abstract class TFLangProvider extends LanguageProvider {
 	private final Map<String, String> data = new TreeMap<>();
 
 	public TFLangProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, TwilightForestMod.ID, "en_us");
+		super(output, TFCommon.ID, "en_us");
 		this.output = output;
 		this.registries = registries;
 	}
@@ -155,7 +155,7 @@ public abstract class TFLangProvider extends LanguageProvider {
 
 	public void addToastMusicName(String name, String description) {
 		// Referenced from NowPlayingToast#getCurrentSongName / MusicManager#getCurrentMusicTranslationKey
-		this.add("%s.music.%s".formatted(TwilightForestMod.ID, name), description);
+		this.add("%s.music.%s".formatted(TFCommon.ID, name), description);
 	}
 
 	public void addStructure(ResourceKey<Structure> biome, String name) {
@@ -253,7 +253,7 @@ public abstract class TFLangProvider extends LanguageProvider {
 		CompletableFuture<?> languageGen = this.registries.thenCompose(provider -> {
 			this.addTranslations(provider);
 			if (!this.data.isEmpty())
-				return this.save(cache, this.output.getOutputFolder(PackOutput.Target.RESOURCE_PACK).resolve(TwilightForestMod.ID).resolve("lang").resolve("en_us.json"));
+				return this.save(cache, this.output.getOutputFolder(PackOutput.Target.RESOURCE_PACK).resolve(TFCommon.ID).resolve("lang").resolve("en_us.json"));
 			return null;
 		});
 
@@ -263,7 +263,7 @@ public abstract class TFLangProvider extends LanguageProvider {
 		//generate en_ud file
 		JsonObject upsideDownFile = new JsonObject();
 		this.upsideDownEntries.forEach(upsideDownFile::addProperty);
-		futuresBuilder.add(DataProvider.saveStable(cache, upsideDownFile, this.output.getOutputFolder(PackOutput.Target.RESOURCE_PACK).resolve(TwilightForestMod.ID).resolve("lang").resolve("en_ud.json")));
+		futuresBuilder.add(DataProvider.saveStable(cache, upsideDownFile, this.output.getOutputFolder(PackOutput.Target.RESOURCE_PACK).resolve(TFCommon.ID).resolve("lang").resolve("en_ud.json")));
 
 		//generate tips
 		for (Map.Entry<String, String> entry : TF_TIPS.entrySet()) {

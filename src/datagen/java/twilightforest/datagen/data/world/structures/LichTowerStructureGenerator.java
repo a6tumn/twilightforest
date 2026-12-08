@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.tags.TFBiomeTags;
@@ -47,7 +47,7 @@ public class LichTowerStructureGenerator {
         );
         return new LichTowerStructure(
             monsters,
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_naga"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_naga"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("lichtower", 4), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(0, false, true, false, true)),
             true, Optional.of(TFMapDecorations.LICH_TOWER),

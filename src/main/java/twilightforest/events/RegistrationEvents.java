@@ -37,7 +37,7 @@ import tamaized.beanification.Autowired;
 import tamaized.beanification.Component;
 import tamaized.beanification.connector.fml.EventBusPostConstruct;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.ChiseledCanopyShelfBlock;
 import twilightforest.block.entity.JarBlockEntity;
 import twilightforest.block.entity.TFChestBlockEntity;
@@ -98,7 +98,7 @@ public class RegistrationEvents {
 		bus.addListener(ConfigSetup::reloadConfigs);
 
 		gameBus.addListener(this::registerCommands);
-		gameBus.addListener(AddServerReloadListenersEvent.class, event -> event.addListener(TwilightForestMod.prefix("quest"), new QuestReloadListener()));
+		gameBus.addListener(AddServerReloadListenersEvent.class, event -> event.addListener(TFCommon.prefix("quest"), new QuestReloadListener()));
 //		gameBus.addListener(AddServerReloadListenersEvent.class, event -> event.addListener(TwilightForestMod.prefix("travellers_cache"), TravellersModifiersManager.CacheInvalidationReloadListener.INSTANCE));
 		gameBus.addListener(StalactiteReloadListener.INSTANCE::registerListener);
 		gameBus.addListener(this.structureTemplateDefinitions::registerListener);
@@ -181,7 +181,7 @@ public class RegistrationEvents {
 
 	public void registerExtraStuff(RegisterEvent evt) {
 		if (evt.getRegistryKey().equals(Registries.BIOME_SOURCE)) {
-			Registry.register(BuiltInRegistries.BIOME_SOURCE, TwilightForestMod.prefix("twilight_biomes"), TFBiomeProvider.TF_CODEC);
+			Registry.register(BuiltInRegistries.BIOME_SOURCE, TFCommon.prefix("twilight_biomes"), TFBiomeProvider.TF_CODEC);
 		}
 	}
 
@@ -199,7 +199,7 @@ public class RegistrationEvents {
 	}
 
 	public void setupPackets(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar(TwilightForestMod.ID).versioned("1.0.0").optional();
+		PayloadRegistrar registrar = event.registrar(TFCommon.ID).versioned("1.0.0").optional();
 		registrar.playToClient(AreaProtectionPacket.TYPE, AreaProtectionPacket.STREAM_CODEC, AreaProtectionPacket::handle);
 		registrar.playToClient(CreateMovingCicadaSoundPacket.TYPE, CreateMovingCicadaSoundPacket.STREAM_CODEC, CreateMovingCicadaSoundPacket::handle);
 		registrar.playToClient(EnforceProgressionStatusPacket.TYPE, EnforceProgressionStatusPacket.STREAM_CODEC, EnforceProgressionStatusPacket::handle);

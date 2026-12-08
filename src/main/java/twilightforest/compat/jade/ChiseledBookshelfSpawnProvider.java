@@ -13,7 +13,7 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.theme.IThemeHelper;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.ChiseledCanopyShelfBlock;
 import twilightforest.block.entity.bookshelf.ChiseledCanopyShelfBlockEntity;
 import twilightforest.init.TFBlocks;
@@ -45,6 +45,6 @@ public enum ChiseledBookshelfSpawnProvider implements IBlockComponentProvider {
 
 	@Override
 	public Identifier getUid() {
-		return TwilightForestMod.prefix("chiseled_bookshelf_spawner");
+		return TFCommon.prefix("chiseled_bookshelf_spawner");
 	}
 }

@@ -59,7 +59,7 @@ import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
 import tamaized.beanification.Component;
 import tamaized.beanification.connector.fml.EventBusPostConstruct;
 import tamaized.beanification.connector.fml.RequiresDist;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.AbstractTrophyBlock;
 import twilightforest.client.*;
 import twilightforest.client.model.TFModelLayers;
@@ -149,32 +149,32 @@ public class ClientRegistrationEvents {
 	}
 
 	private void registerBlockStateModels(RegisterBlockStateModels event) {
-		event.registerModel(TwilightForestMod.prefix("connected_texture_block"), UnbakedConnectedTextureModel.MAP_CODEC);
-		event.registerModel(TwilightForestMod.prefix("force_field"), UnbakedForceFieldBlockStateModel.MAP_CODEC);
-		event.registerModel(TwilightForestMod.prefix("giant_block"), UnbakedGiantBlockStateModel.MAP_CODEC);
-		event.registerModel(TwilightForestMod.prefix("noise_varying"), UnbakedNoiseVaryingBlockStateModel.MAP_CODEC);
-		event.registerModel(TwilightForestMod.prefix("plant_patch"), UnbakedPlantPatchBlockStateModel.MAP_CODEC);
+		event.registerModel(TFCommon.prefix("connected_texture_block"), UnbakedConnectedTextureModel.MAP_CODEC);
+		event.registerModel(TFCommon.prefix("force_field"), UnbakedForceFieldBlockStateModel.MAP_CODEC);
+		event.registerModel(TFCommon.prefix("giant_block"), UnbakedGiantBlockStateModel.MAP_CODEC);
+		event.registerModel(TFCommon.prefix("noise_varying"), UnbakedNoiseVaryingBlockStateModel.MAP_CODEC);
+		event.registerModel(TFCommon.prefix("plant_patch"), UnbakedPlantPatchBlockStateModel.MAP_CODEC);
 	}
 
 	private void registerItemModels(RegisterItemModelsEvent event) {
-		event.register(TwilightForestMod.prefix("travellers_gear"), TravellersGearItemModel.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("trollsteinn"), TrollsteinnItemModel.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("animated_item_model"), AnimatedItemModel.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("travellers_gear"), TravellersGearItemModel.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("trollsteinn"), TrollsteinnItemModel.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("animated_item_model"), AnimatedItemModel.Unbaked.MAP_CODEC);
 	}
 
 	private void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
-		event.register(TwilightForestMod.prefix("moonworm_queen_pulse"), MoonwormQueenPulse.TYPE);
-		event.register(TwilightForestMod.prefix("ore_meter_flash"), OreMeterFlash.TYPE);
+		event.register(TFCommon.prefix("moonworm_queen_pulse"), MoonwormQueenPulse.TYPE);
+		event.register(TFCommon.prefix("ore_meter_flash"), OreMeterFlash.TYPE);
 	}
 
 	private void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-		event.register(TwilightForestMod.prefix("potion_flask_dosage"), PotionFlaskDosage.TYPE);
-		event.register(TwilightForestMod.prefix("potion_flask_damage"), PotionFlaskDamage.TYPE);
-		event.register(TwilightForestMod.prefix("moon_dial_phase"), MoonDialPhaseProperty.MAP_CODEC);
+		event.register(TFCommon.prefix("potion_flask_dosage"), PotionFlaskDosage.TYPE);
+		event.register(TFCommon.prefix("potion_flask_damage"), PotionFlaskDamage.TYPE);
+		event.register(TFCommon.prefix("moon_dial_phase"), MoonDialPhaseProperty.MAP_CODEC);
 	}
 
 	private void registerSelectProperties(RegisterSelectItemModelPropertyEvent event) {
-		event.register(TwilightForestMod.prefix("experiment_115_variant"), Experiment115Type.TYPE);
+		event.register(TFCommon.prefix("experiment_115_variant"), Experiment115Type.TYPE);
 	}
 
 	private void bakeCustomModels(ModelEvent.ModifyBakingResult event) {
@@ -183,18 +183,18 @@ public class ClientRegistrationEvents {
 	}
 
 	private void registerSpecialModelRenders(RegisterSpecialModelRendererEvent event) {
-		event.register(TwilightForestMod.prefix("candelabra"), CandelabraSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("cicada"), CicadaSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("firefly"), FireflySpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("keepsake_casket"), KeepsakeCasketSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("knightmetal_shield"), KnightmetalShieldSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("mason_jar"), MasonJarSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("moonworm"), MoonwormSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("mystic_crown"), MysticCrownSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("skull_candle"), SkullCandleSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("skull_chest"), SkullChestSpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("trophy"), TrophySpecialRenderer.Unbaked.MAP_CODEC);
-		event.register(TwilightForestMod.prefix("brazier"), BrazierSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("candelabra"), CandelabraSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("cicada"), CicadaSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("firefly"), FireflySpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("keepsake_casket"), KeepsakeCasketSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("knightmetal_shield"), KnightmetalShieldSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("mason_jar"), MasonJarSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("moonworm"), MoonwormSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("mystic_crown"), MysticCrownSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("skull_candle"), SkullCandleSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("skull_chest"), SkullChestSpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("trophy"), TrophySpecialRenderer.Unbaked.MAP_CODEC);
+		event.register(TFCommon.prefix("brazier"), BrazierSpecialRenderer.Unbaked.MAP_CODEC);
 	}
 
 	private void registerStandalone(ModelEvent.RegisterStandalone event) {
@@ -214,8 +214,8 @@ public class ClientRegistrationEvents {
 	}
 
 	private void registerClientReloadListeners(AddClientReloadListenersEvent event) {
-		event.addListener(TwilightForestMod.prefix("texture_generator"), TextureGeneratorReloadListener.INSTANCE);
-		event.addListener(TwilightForestMod.prefix("armor_cache"), new TFArmorRenderer.ResourceReloadListener());
+		event.addListener(TFCommon.prefix("texture_generator"), TextureGeneratorReloadListener.INSTANCE);
+		event.addListener(TFCommon.prefix("armor_cache"), new TFArmorRenderer.ResourceReloadListener());
 	}
 
 	private void registerScreens(RegisterMenuScreensEvent event) {
@@ -290,8 +290,8 @@ public class ClientRegistrationEvents {
 
 		// projectiles
 		event.registerEntityRenderer(TFEntities.NATURE_BOLT.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(TFEntities.LICH_BOLT.get(), c -> new CustomProjectileTextureRenderer(c, TwilightForestMod.prefix("textures/particle/twilight_orb.png"), 1.0F, true, false));
-		event.registerEntityRenderer(TFEntities.WAND_BOLT.get(), c -> new CustomProjectileTextureRenderer(c, TwilightForestMod.prefix("textures/particle/twilight_orb.png"), 1.0F, true, false));
+		event.registerEntityRenderer(TFEntities.LICH_BOLT.get(), c -> new CustomProjectileTextureRenderer(c, TFCommon.prefix("textures/particle/twilight_orb.png"), 1.0F, true, false));
+		event.registerEntityRenderer(TFEntities.WAND_BOLT.get(), c -> new CustomProjectileTextureRenderer(c, TFCommon.prefix("textures/particle/twilight_orb.png"), 1.0F, true, false));
 		event.registerEntityRenderer(TFEntities.LICH_BOMB.get(), c -> new CustomProjectileTextureRenderer(c, Identifier.withDefaultNamespace("textures/item/magma_cream.png"), 1.0F, true, true));
 		event.registerEntityRenderer(TFEntities.TOME_BOLT.get(), ThrownItemRenderer::new);
 		event.registerEntityRenderer(TFEntities.HYDRA_MORTAR.get(), HydraMortarRenderer::new);

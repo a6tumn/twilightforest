@@ -2,7 +2,7 @@ package twilightforest.init;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -23,6 +23,6 @@ public abstract class TFKeyBinds {
 	}
 
 	private static String addPrefix(String s) {
-		return "key." + TwilightForestMod.ID + "." + s;
+		return "key." + TFCommon.ID + "." + s;
 	}
 }

@@ -10,7 +10,7 @@ import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.JadeUI;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.entity.passive.QuestRam;
 import twilightforest.util.ColorUtil;
 
@@ -39,6 +39,6 @@ public enum QuestRamWoolProvider implements IEntityComponentProvider {
 
 	@Override
 	public Identifier getUid() {
-		return TwilightForestMod.prefix("quest_ram_wool");
+		return TFCommon.prefix("quest_ram_wool");
 	}
 }

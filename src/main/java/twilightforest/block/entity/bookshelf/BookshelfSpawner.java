@@ -26,7 +26,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.ChiseledCanopyShelfBlock;
 import twilightforest.fabric.interfaces.OwnedSpawner;
 
@@ -180,7 +180,7 @@ public abstract class BookshelfSpawner implements OwnedSpawner {
 		CompoundTag tag = data.entityToSpawn();
 		BlockState shelf = level.getBlockState(pos);
 		Direction facing = shelf.getValue(HorizontalDirectionalBlock.FACING);
-		try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this::toString, TwilightForestMod.LOGGER)) {
+		try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this::toString, TFCommon.LOGGER)) {
 			ValueInput input = TagValueInput.create(reporter, level.registryAccess(), data.getEntityToSpawn());
 			Optional<EntityType<?>> entityType = EntityType.by(input);
 			//if the assigned entity doesn't exist or the bookshelf is blocked off, fail early

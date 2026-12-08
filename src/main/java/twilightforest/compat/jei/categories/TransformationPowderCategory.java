@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.compat.RecipeViewerConstants;
 import twilightforest.compat.jei.JEICompat;
 import twilightforest.compat.jei.renderers.EntityRenderer;
@@ -21,7 +21,7 @@ import twilightforest.compat.jei.util.TransformationRecipe;
 import twilightforest.init.TFItems;
 
 public class TransformationPowderCategory implements IRecipeCategory<TransformationRecipe> {
-	public static final IRecipeType<TransformationRecipe> TRANSFORMATION = IRecipeType.create(TwilightForestMod.ID, "transformation_powder", TransformationRecipe.class);
+	public static final IRecipeType<TransformationRecipe> TRANSFORMATION = IRecipeType.create(TFCommon.ID, "transformation_powder", TransformationRecipe.class);
 	private final IDrawable icon;
 	private final IDrawable arrow;
 	private final IDrawable slot;
@@ -30,9 +30,9 @@ public class TransformationPowderCategory implements IRecipeCategory<Transformat
 	private final EntityRenderer entityRenderer = new EntityRenderer(32);
 
 	public TransformationPowderCategory(IGuiHelper helper) {
-		this.arrow = helper.drawableBuilder(TwilightForestMod.getGuiTexture("transformation_arrow.png"), 0, 0, 23, 30).setTextureSize(23, 30).build();
-		this.doubleArrow = helper.drawableBuilder(TwilightForestMod.getGuiTexture("transformation_double_arrow.png"), 0, 0, 23, 30).setTextureSize(23, 30).build();
-		this.slot = helper.drawableBuilder(TwilightForestMod.getGuiTexture("big_slot.png"), 0, 0, 34, 34).setTextureSize(34, 34).build();
+		this.arrow = helper.drawableBuilder(TFCommon.getGuiTexture("transformation_arrow.png"), 0, 0, 23, 30).setTextureSize(23, 30).build();
+		this.doubleArrow = helper.drawableBuilder(TFCommon.getGuiTexture("transformation_double_arrow.png"), 0, 0, 23, 30).setTextureSize(23, 30).build();
+		this.slot = helper.drawableBuilder(TFCommon.getGuiTexture("big_slot.png"), 0, 0, 34, 34).setTextureSize(34, 34).build();
 		this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, TFItems.TRANSFORMATION_POWDER.get().getDefaultInstance());
 		this.localizedName = Component.translatable("gui.twilightforest.transformation_jei");
 	}

@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.tags.TFBiomeTags;
@@ -51,7 +51,7 @@ public class FinalCastleStructureGenerator {
                 //.add(new MobSpawnSettings.SpawnerData(EntityType.BLAZE, 1, 1), 10)
                 .build()
             ), WeightedList.of(), WeightedList.of()),
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_troll"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_troll"))),
             // TODO: change this when we make a book for the castle
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.defaultBook(), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(4, false, true, false)),

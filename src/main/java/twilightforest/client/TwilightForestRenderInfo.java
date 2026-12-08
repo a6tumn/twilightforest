@@ -15,14 +15,14 @@ import net.neoforged.neoforge.client.CustomSkyboxRenderer;
 import net.neoforged.neoforge.client.CustomWeatherEffectRenderer;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.client.renderer.TFSkyRenderer;
 import twilightforest.client.renderer.TFWeatherRenderer;
 
 public class TwilightForestRenderInfo implements CustomSkyboxRenderer, CustomWeatherEffectRenderer {
 
-	public static final Identifier SKY_RENDERER = TwilightForestMod.prefix("renderer");
-	public static final Identifier WEATHER_RENDERER = TwilightForestMod.prefix("weather");
+	public static final Identifier SKY_RENDERER = TFCommon.prefix("renderer");
+	public static final Identifier WEATHER_RENDERER = TFCommon.prefix("weather");
 
 	private final TFWeatherRenderer weatherRenderer = new TFWeatherRenderer();
 	private @Nullable TFSkyRenderer skyRenderer;

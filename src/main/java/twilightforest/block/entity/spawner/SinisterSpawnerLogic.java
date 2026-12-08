@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.fabric.interfaces.OwnedSpawner;
 import twilightforest.init.TFBlocks;
 import twilightforest.util.BoundingBoxUtils;
@@ -121,7 +121,7 @@ public abstract class SinisterSpawnerLogic extends BaseSpawner implements OwnedS
 
 				for (BlockPos spawnAt : this.spawnBuffer) {
 					CompoundTag entityData = spawndata.getEntityToSpawn();
-					try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this::toString, TwilightForestMod.LOGGER)) {
+					try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this::toString, TFCommon.LOGGER)) {
 						ValueInput input = TagValueInput.create(reporter, serverLevel.registryAccess(), entityData);
 						Optional<EntityType<?>> entityType = EntityType.by(input);
 						if (entityType.isEmpty()) {

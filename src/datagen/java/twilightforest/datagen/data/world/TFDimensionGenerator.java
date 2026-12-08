@@ -25,7 +25,7 @@ import net.neoforged.neoforge.common.world.NeoForgeEnvironmentAttributes;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.client.TwilightForestRenderInfo;
 import twilightforest.init.TFDimension;
 import twilightforest.init.TFSounds;
@@ -40,8 +40,8 @@ import java.util.Optional;
 
 public class TFDimensionGenerator {
 
-    public static final ResourceKey<NoiseGeneratorSettings> TWILIGHT_NOISE_GEN = ResourceKey.create(Registries.NOISE_SETTINGS, TwilightForestMod.prefix("twilight_noise_gen"));
-    public static final ResourceKey<NoiseGeneratorSettings> SKYLIGHT_NOISE_GEN = ResourceKey.create(Registries.NOISE_SETTINGS, TwilightForestMod.prefix("skylight_noise_gen"));
+    public static final ResourceKey<NoiseGeneratorSettings> TWILIGHT_NOISE_GEN = ResourceKey.create(Registries.NOISE_SETTINGS, TFCommon.prefix("twilight_noise_gen"));
+    public static final ResourceKey<NoiseGeneratorSettings> SKYLIGHT_NOISE_GEN = ResourceKey.create(Registries.NOISE_SETTINGS, TFCommon.prefix("skylight_noise_gen"));
     public static final ResourceKey<LevelStem> TWILIGHT_LEVEL_STEM = ResourceKey.create(Registries.LEVEL_STEM, TFDimension.DIMENSION);
 
     public static void bootstrapType(BootstrapContext<DimensionType> context) {

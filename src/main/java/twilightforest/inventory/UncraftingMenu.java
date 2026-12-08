@@ -26,7 +26,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
 import twilightforest.tags.TFItemTags;
 import twilightforest.init.TFBlocks;
@@ -118,7 +118,7 @@ public class UncraftingMenu extends AbstractCraftingMenu {
 				joiner.add("[index " + slot.index + ": " + slot.getClass().getName() + " (container slot: " + slot.getContainerSlot() + ")]");
 			}
 
-			TwilightForestMod.LOGGER.info(joiner.toString());
+			TFCommon.LOGGER.info(joiner.toString());
 		}
 	}
 

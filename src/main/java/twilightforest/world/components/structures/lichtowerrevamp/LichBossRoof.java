@@ -6,7 +6,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFStructurePieceTypes;
 import twilightforest.util.jigsaw.JigsawPlaceContext;
 import twilightforest.util.jigsaw.JigsawRecord;
@@ -21,7 +21,7 @@ public final class LichBossRoof extends TwilightJigsawPiece implements PieceBear
 	}
 
 	public LichBossRoof(StructureTemplateManager structureManager, JigsawPlaceContext jigsawContext) {
-		super(TFStructurePieceTypes.LICH_BOSS_ROOF.get(), 1, structureManager, TwilightForestMod.prefix("lich_tower/tower_boss_roof"), jigsawContext);
+		super(TFStructurePieceTypes.LICH_BOSS_ROOF.get(), 1, structureManager, TFCommon.prefix("lich_tower/tower_boss_roof"), jigsawContext);
 
 		LichTowerUtil.addDefaultProcessors(this.placeSettings);
 	}

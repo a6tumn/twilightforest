@@ -3,7 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public class TFBiomes {
 
@@ -39,7 +39,7 @@ public class TFBiomes {
 	public static final ResourceKey<Biome> UNDERGROUND = makeKey("underground");
 
 	private static ResourceKey<Biome> makeKey(String name) {
-		return ResourceKey.create(Registries.BIOME, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.BIOME, TFCommon.prefix(name));
 	}
 
 }

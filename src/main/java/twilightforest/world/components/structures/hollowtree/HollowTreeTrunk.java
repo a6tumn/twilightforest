@@ -26,7 +26,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.storage.loot.LootTable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFStructurePieceTypes;
 import twilightforest.util.features.FeatureLogic;
 
@@ -107,15 +107,15 @@ public class HollowTreeTrunk extends HollowTreePiece {
 		tag.putInt("trunkHeight", this.height);
 		tag.putInt("trunkRadius", this.radius);
 
-		tag.put("log", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.log).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("wood", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.wood).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("root", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.root).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("leaves", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.leaves).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("vine", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.vine).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("bug", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.bug).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("dungeon_wood", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.dungeonWood).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("dungeon_air", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.dungeonAir).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
-		tag.put("dungeon_loot_block", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.dungeonLootBlock).resultOrPartial(TwilightForestMod.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("log", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.log).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("wood", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.wood).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("root", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.root).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("leaves", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.leaves).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("vine", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.vine).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("bug", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.bug).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("dungeon_wood", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.dungeonWood).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("dungeon_air", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.dungeonAir).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
+		tag.put("dungeon_loot_block", BlockStateProvider.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, this.dungeonLootBlock).resultOrPartial(TFCommon.LOGGER::error).orElseGet(CompoundTag::new));
 
 		tag.putString("dungeon_loot_table", this.dungeonLootTable.identifier().toString());
 

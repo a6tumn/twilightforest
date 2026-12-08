@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.init.custom.StructureSpeleothemConfigs;
@@ -44,7 +44,7 @@ public class TrollCaveStructureGenerator {
                 .build()
             ), WeightedList.of(), WeightedList.of()),
             context.lookup(TFRegistries.Keys.STRUCTURE_SPELEOTHEM_SETTINGS).getOrThrow(StructureSpeleothemConfigs.TROLL_CAVE),
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_merge"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_merge"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("trollcave", 3), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(4, true, true, false)),
             false, Optional.of(TFMapDecorations.TROLL_CAVES),

@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatFormatter;
 import net.minecraft.stats.Stats;
 import tamaized.beanification.Autowired;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ public class TFStats {
 	public static final Holder<Identifier> TF_SHIELDS_BROKEN = makeTFStat("tf_shields_broken");
 
 	private static Holder<Identifier> makeTFStat(String key) {
-		Identifier identifier = TwilightForestMod.prefix(key);
+		Identifier identifier = TFCommon.prefix(key);
 		STAT_SETUP.add(() -> Stats.CUSTOM.get(identifier, StatFormatter.DEFAULT));
 		return registryUtil.registerCustomStat(key, identifier);
 	}

@@ -14,15 +14,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.loot.TFLootTables;
 import twilightforest.world.components.feature.config.SwizzleConfig;
 import twilightforest.world.components.processors.SmartGrassProcessor;
 
 public class SimpleWellFeature extends TemplateFeature {
 
-	private static final Identifier WELL_TOP = TwilightForestMod.prefix("feature/well/simple_well_top");
-	private static final Identifier WELL_BOTTOM = TwilightForestMod.prefix("feature/well/simple_well_bottom");
+	private static final Identifier WELL_TOP = TFCommon.prefix("feature/well/simple_well_top");
+	private static final Identifier WELL_BOTTOM = TFCommon.prefix("feature/well/simple_well_bottom");
 
 	public static final MapCodec<SimpleWellFeature> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		SwizzleConfig.MAP_CODEC.forGetter(SimpleWellFeature::getConfig)

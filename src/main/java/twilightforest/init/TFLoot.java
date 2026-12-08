@@ -9,7 +9,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import tamaized.beanification.Autowired;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.item.recipe.UncraftingTableCondition;
 import twilightforest.loot.LootingEnchantNumberProvider;
@@ -38,7 +38,7 @@ public class TFLoot {
 	public static final ResourceConditionType<UncraftingTableCondition> UNCRAFTING_TABLE_CONDITION = registerResourceCondition("uncrafting_table_enabled", UncraftingTableCondition.CODEC);
 
 	private static <T extends ResourceCondition> ResourceConditionType<T> registerResourceCondition(String name, MapCodec<T> codec) {
-		ResourceConditionType<T> type = ResourceConditionType.create(TwilightForestMod.prefix(name), codec);
+		ResourceConditionType<T> type = ResourceConditionType.create(TFCommon.prefix(name), codec);
 		ResourceConditions.register(type);
 		return type;
 	}

@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.compat.RecipeViewerConstants;
 import twilightforest.compat.jei.FakeItemEntity;
 import twilightforest.compat.jei.JEICompat;
@@ -23,7 +23,7 @@ import twilightforest.init.TFItems;
 
 public class CrumbleHornCategory implements IRecipeCategory<CrumbleRecipe> {
 
-	public static final IRecipeType<CrumbleRecipe> CRUMBLE_HORN = IRecipeType.create(TwilightForestMod.ID, "crumble_horn", CrumbleRecipe.class);
+	public static final IRecipeType<CrumbleRecipe> CRUMBLE_HORN = IRecipeType.create(TFCommon.ID, "crumble_horn", CrumbleRecipe.class);
 	private final IDrawable arrow;
 	private final IDrawable icon;
 	private final Component localizedName;

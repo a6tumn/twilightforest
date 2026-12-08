@@ -6,7 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import tamaized.beanification.Autowired;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 import twilightforest.world.components.carver.HighlandCavesCarver;
 import twilightforest.world.components.carver.TFCavesCarver;
@@ -23,7 +23,7 @@ public class TFCaveCarvers {
 	public static final ResourceKey<WorldCarver> HIGHLANDCAVES_CONFIGURED = registerKey("highland_caves");
 
 	private static ResourceKey<WorldCarver> registerKey(String name) {
-		return ResourceKey.create(Registries.CARVER, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.CARVER, TFCommon.prefix(name));
 	}
 
 }

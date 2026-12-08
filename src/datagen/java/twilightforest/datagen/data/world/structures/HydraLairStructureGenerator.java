@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.init.custom.StructureSpeleothemConfigs;
@@ -29,7 +29,7 @@ public class HydraLairStructureGenerator {
 
     public static HydraLairStructure buildHydraLairConfig(BootstrapContext<Structure> context) {
         return new HydraLairStructure(
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_labyrinth"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_labyrinth"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("hydralair", 4), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(2, false, false, false)),
             true, Optional.of(TFMapDecorations.HYDRA_LAIR),

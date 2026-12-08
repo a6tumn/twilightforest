@@ -4,7 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.*;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.entity.DryingRackBlockEntity;
 
 public enum DryingRackDataProvider implements IServerDataProvider<BlockAccessor> {
@@ -21,6 +21,6 @@ public enum DryingRackDataProvider implements IServerDataProvider<BlockAccessor>
 
 	@Override
 	public Identifier getUid() {
-		return TwilightForestMod.prefix("drying_rack");
+		return TFCommon.prefix("drying_rack");
 	}
 }

@@ -10,14 +10,14 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.neoforged.neoforge.client.gui.map.IMapDecorationRenderer;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.item.mapdata.TFMagicMapData;
 
 import java.util.function.BiConsumer;
 
 public class MagicMapPlayerIconRenderer implements IMapDecorationRenderer, BiConsumer<MapItemSavedData, MapRenderState> {
 
-	public static final ContextKey<Boolean> IS_MAGIC_MAP_KEY = new ContextKey<>(TwilightForestMod.prefix("is_magic_map"));
+	public static final ContextKey<Boolean> IS_MAGIC_MAP_KEY = new ContextKey<>(TFCommon.prefix("is_magic_map"));
 
 	@Override
 	public void accept(MapItemSavedData mapData, MapRenderState mapRenderState) {

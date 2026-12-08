@@ -3,7 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public class TFBannerPatterns {
 	public static final ResourceKey<BannerPattern> NAGA = register("naga");
@@ -17,7 +17,7 @@ public class TFBannerPatterns {
 	public static final ResourceKey<BannerPattern> QUESTING_RAM = register("questing_ram");
 
 	private static ResourceKey<BannerPattern> register(String name) {
-		return ResourceKey.create(Registries.BANNER_PATTERN, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.BANNER_PATTERN, TFCommon.prefix(name));
 	}
 
 }

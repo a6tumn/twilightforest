@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.entity.boss.Lich;
 import twilightforest.init.TFDataAttachments;
 
@@ -25,10 +25,10 @@ import java.util.List;
 
 public class ShieldLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
 
-	public static final Identifier LOC = TwilightForestMod.prefix("item/shield");
+	public static final Identifier LOC = TFCommon.prefix("item/shield");
 	public static final StandaloneModelKey<QuadCollection> SHIELD_MODEL = new StandaloneModelKey<>(LOC::toDebugFileName);
 
-	public static ContextKey<Integer> SHIELD_COUNT_KEY = new ContextKey<>(TwilightForestMod.prefix("shield_count"));
+	public static ContextKey<Integer> SHIELD_COUNT_KEY = new ContextKey<>(TFCommon.prefix("shield_count"));
 
 	public ShieldLayer(RenderLayerParent<S, M> renderer) {
 		super(renderer);

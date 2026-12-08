@@ -16,7 +16,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.TranslatableEnum;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.util.PlayerHelper;
 
 import java.net.Proxy;
@@ -27,7 +27,7 @@ import java.util.*;
 
 public class TFConfig {
 
-	public static final String CONFIG_ID = "config." + TwilightForestMod.ID + ".";
+	public static final String CONFIG_ID = "config." + TFCommon.ID + ".";
 	private static @Nullable Identifier portalLockingAdvancement;
 	private static final List<Holder<Biome>> VALID_AURORA_BIOMES = new ArrayList<>();
 	public static final List<GameProfile> GAME_PROFILES = new ArrayList<>();
@@ -113,11 +113,11 @@ public class TFConfig {
 			Identifier lock = Identifier.tryParse(ConfigSetup.LOCAL_CONFIG.PORTAL.portalAdvancementLock.get());
 			if (lock == null || PlayerHelper.getAdvancement(player, lock) == null) {
 				//if the RL is not a valid advancement fail us
-				TwilightForestMod.LOGGER.error("The portal locking advancement is not a valid advancement! Setting to null!");
+				TFCommon.LOGGER.error("The portal locking advancement is not a valid advancement! Setting to null!");
 				ConfigSetup.LOCAL_CONFIG.PORTAL.portalAdvancementLock.set("");
 			} else {
 				portalLockingAdvancement = Identifier.tryParse(ConfigSetup.LOCAL_CONFIG.PORTAL.portalAdvancementLock.get());
-				TwilightForestMod.LOGGER.debug("Portal locking advancement reloaded. Current advancement to check for is: {}", portalLockingAdvancement);
+				TFCommon.LOGGER.debug("Portal locking advancement reloaded. Current advancement to check for is: {}", portalLockingAdvancement);
 			}
 		}
 		//always return the RL, even if its null. We can use this to run logic less often
@@ -130,7 +130,7 @@ public class TFConfig {
 			ConfigSetup.CLIENT_CONFIG.auroraBiomes.get().forEach(s -> {
 				Optional<Holder<Biome>> holder = Optional.ofNullable(Identifier.tryParse(s)).flatMap(key -> access.lookupOrThrow(Registries.BIOME).get(key));
 				if (holder.isEmpty()) {
-					TwilightForestMod.LOGGER.warn("Biome {} in Twilight Forest's validAuroraBiomes config option is not a valid biome. Skipping!", s);
+					TFCommon.LOGGER.warn("Biome {} in Twilight Forest's validAuroraBiomes config option is not a valid biome. Skipping!", s);
 				} else {
 					VALID_AURORA_BIOMES.add(holder.get());
 				}
@@ -231,7 +231,7 @@ public class TFConfig {
 								GAME_PROFILES.add(result.profile());
 							}
 						} catch (IllegalArgumentException e) {
-							TwilightForestMod.LOGGER.error("\"{}\" is not a valid UUID!", stringUUID);
+							TFCommon.LOGGER.error("\"{}\" is not a valid UUID!", stringUUID);
 						}
 					}
 					super.run();

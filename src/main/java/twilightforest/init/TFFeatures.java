@@ -3,7 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public final class TFFeatures {
 
@@ -162,7 +162,7 @@ public final class TFFeatures {
 	public static final ResourceKey<Feature> FLOWER_PLACER_ALT = registerKey("flower_placer_alt");
 
 	public static ResourceKey<Feature> registerKey(String name) {
-		return ResourceKey.create(Registries.FEATURE, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.FEATURE, TFCommon.prefix(name));
 	}
 
 }

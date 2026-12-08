@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.connector.fml.RequiresDist;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import tamaized.beanification.Autowired;
 import twilightforest.client.overlay.ItemDisplayOverlay;
 import twilightforest.client.overlay.PortalOverlay;
@@ -40,9 +40,9 @@ import java.text.DecimalFormat;
 import java.util.*;
 
 public class OverlayHandler {
-	private static final Identifier QUESTING_RAM_CHECK_SPRITE = TwilightForestMod.prefix("questing_ram_check");
-	private static final Identifier QUESTING_RAM_X_SPRITE = TwilightForestMod.prefix("questing_ram_x");
-	private static final Identifier FORTIFICATION_SHIELD_SPRITE = TwilightForestMod.prefix("fortification_shield");
+	private static final Identifier QUESTING_RAM_CHECK_SPRITE = TFCommon.prefix("questing_ram_check");
+	private static final Identifier QUESTING_RAM_X_SPRITE = TFCommon.prefix("questing_ram_x");
+	private static final Identifier FORTIFICATION_SHIELD_SPRITE = TFCommon.prefix("fortification_shield");
 	public static final Map<Long, OreMeterInfoCache> ORE_METER_STAT_CACHE = new HashMap<>();
 
 	@Autowired
@@ -50,7 +50,7 @@ public class OverlayHandler {
 	private static QuestingRamCurrentContext questingRamCurrentContext;
 
 	protected static void registerOverlays(RegisterGuiLayersEvent event) {
-		event.registerAbove(VanillaGuiLayers.CROSSHAIR, TwilightForestMod.prefix("quest_ram_indicator"), (graphics, _) -> {
+		event.registerAbove(VanillaGuiLayers.CROSSHAIR, TFCommon.prefix("quest_ram_indicator"), (graphics, _) -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			LocalPlayer player = minecraft.player;
 			Gui gui = minecraft.gui;
@@ -58,7 +58,7 @@ public class OverlayHandler {
 				renderIndicator(minecraft, graphics, gui, player, graphics.guiWidth(), graphics.guiHeight());
 			}
 		});
-		event.registerAbove(VanillaGuiLayers.VEHICLE_HEALTH, TwilightForestMod.prefix("hostile_mount_hunger_bar"), (graphics, _) -> {
+		event.registerAbove(VanillaGuiLayers.VEHICLE_HEALTH, TFCommon.prefix("hostile_mount_hunger_bar"), (graphics, _) -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			LocalPlayer player = minecraft.player;
 			Gui gui = minecraft.gui;
@@ -69,7 +69,7 @@ public class OverlayHandler {
 				gui.hud.rightHeight += 10;
 			}
 		});
-		event.registerAboveAll(TwilightForestMod.prefix("ore_meter_stats"), (graphics, _) -> {
+		event.registerAboveAll(TFCommon.prefix("ore_meter_stats"), (graphics, _) -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			LocalPlayer player = minecraft.player;
 			if (player != null && !minecraft.gui.hud.isHidden() && !minecraft.debugEntries.isOverlayVisible()) {
@@ -77,7 +77,7 @@ public class OverlayHandler {
 			}
 		});
 
-		event.registerAbove(VanillaGuiLayers.ARMOR_LEVEL, TwilightForestMod.prefix("fortification_shield_count"), (graphics, _) -> {
+		event.registerAbove(VanillaGuiLayers.ARMOR_LEVEL, TFCommon.prefix("fortification_shield_count"), (graphics, _) -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			LocalPlayer player = minecraft.player;
 			Gui gui = minecraft.gui;
@@ -86,12 +86,12 @@ public class OverlayHandler {
 			}
 		});
 
-		event.registerAboveAll(TwilightForestMod.prefix("portal_overlay"), (graphics, _) -> {
+		event.registerAboveAll(TFCommon.prefix("portal_overlay"), (graphics, _) -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			PortalOverlay.render(graphics, minecraft, minecraft.player);
 		});
 
-		event.registerAboveAll(TwilightForestMod.prefix("item_display_overlay"), (graphics, _) -> {
+		event.registerAboveAll(TFCommon.prefix("item_display_overlay"), (graphics, _) -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			Gui gui = minecraft.gui;
 			ItemDisplayOverlay.render(graphics, minecraft, minecraft.getWindow(), gui, getCameraPlayer());

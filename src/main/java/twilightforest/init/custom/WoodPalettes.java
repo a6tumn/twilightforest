@@ -6,7 +6,7 @@ import net.minecraft.core.registries.codec.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.util.woods.WoodPalette;
 
 import java.util.Locale;
@@ -34,7 +34,7 @@ public class WoodPalettes {
 	public static final ResourceKey<WoodPalette> SORTWOOD = makeKey("sortwood");
 
 	private static ResourceKey<WoodPalette> makeKey(String name) {
-		return makeKey(TwilightForestMod.prefix(name.toLowerCase(Locale.ROOT)));
+		return makeKey(TFCommon.prefix(name.toLowerCase(Locale.ROOT)));
 	}
 
 	private static ResourceKey<WoodPalette> makeKey(Identifier name) {

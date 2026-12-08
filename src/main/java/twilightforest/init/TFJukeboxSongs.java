@@ -3,7 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.JukeboxSong;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 public class TFJukeboxSongs {
 
@@ -18,7 +18,7 @@ public class TFJukeboxSongs {
 	public static final ResourceKey<JukeboxSong> MOTION = registerKey("motion");
 
 	private static ResourceKey<JukeboxSong> registerKey(String name) {
-		return ResourceKey.create(Registries.JUKEBOX_SONG, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.JUKEBOX_SONG, TFCommon.prefix(name));
 	}
 
 }

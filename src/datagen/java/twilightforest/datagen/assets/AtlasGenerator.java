@@ -9,7 +9,7 @@ import net.minecraft.data.AtlasIds;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.data.SpriteSourceProvider;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.client.MagicPaintingAtlasInfo;
 import twilightforest.entity.MagicPaintingVariant;
 import twilightforest.init.TFTrimMaterials;
@@ -23,12 +23,12 @@ import java.util.concurrent.CompletableFuture;
 public class AtlasGenerator extends SpriteSourceProvider {
 
 	public AtlasGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-		super(output, provider, TwilightForestMod.ID);
+		super(output, provider, TFCommon.ID);
 	}
 
 	@Override
 	protected void gather() {
-		atlas(AtlasIds.SHIELD_PATTERNS).addSource(new SingleFile(TwilightForestMod.prefix("entity/knightmetal_shield"), Optional.of(TwilightForestMod.prefix("entity/shield/knightmetal_shield"))));
+		atlas(AtlasIds.SHIELD_PATTERNS).addSource(new SingleFile(TFCommon.prefix("entity/knightmetal_shield"), Optional.of(TFCommon.prefix("entity/shield/knightmetal_shield"))));
 		atlas(MagicPaintingAtlasInfo.ATLAS_INFO_LOCATION).addSource(new SingleFile(MagicPaintingAtlasInfo.BACK_SPRITE_LOCATION, Optional.empty()));
 
 		MagicPaintingVariants.MAGIC_PAINTING_ATLAS_HELPER.forEach((location, parallaxVariant) -> {

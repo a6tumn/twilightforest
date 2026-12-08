@@ -3,7 +3,7 @@ package twilightforest.init;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import tamaized.beanification.Autowired;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.fabric.util.RegistryUtil;
 
 public class TFMapDecorations {
@@ -28,6 +28,6 @@ public class TFMapDecorations {
 	public static final Holder<MapDecorationType> FINAL_CASTLE = register("final_castle");
 
 	private static Holder<MapDecorationType> register(String name) {
-		return registryUtil.registerMapDecorationType(name, new MapDecorationType(TwilightForestMod.prefix(name), true, true));
+		return registryUtil.registerMapDecorationType(name, new MapDecorationType(TFCommon.prefix(name), true, true));
 	}
 }

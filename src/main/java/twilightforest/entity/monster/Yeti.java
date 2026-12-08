@@ -33,7 +33,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.entity.IHostileMount;
 import twilightforest.entity.ai.goal.ThrowRiderGoal;
 import twilightforest.init.TFBiomes;
@@ -44,7 +44,7 @@ import java.util.Optional;
 
 public class Yeti extends Monster implements IHostileMount, NeutralMob {
 
-	private static final AttributeModifier ANGRY_MODIFIER = new AttributeModifier(TwilightForestMod.prefix("anger_follow_boost"), 9.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	private static final AttributeModifier ANGRY_MODIFIER = new AttributeModifier(TFCommon.prefix("anger_follow_boost"), 9.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	private static final EntityDataAccessor<Long> DATA_ANGER_END_TIME = SynchedEntityData.defineId(Yeti.class, EntityDataSerializers.LONG);
 	private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
 	private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(40, 60);

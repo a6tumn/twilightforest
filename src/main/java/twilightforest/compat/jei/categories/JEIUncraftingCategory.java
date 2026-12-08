@@ -22,7 +22,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.compat.RecipeViewerConstants;
 import twilightforest.tags.TFItemTags;
 import twilightforest.init.TFBlocks;
@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JEIUncraftingCategory implements IRecipeCategory<RecipeHolder<CraftingRecipe>> {
-	public static final IRecipeHolderType<CraftingRecipe> UNCRAFTING = IRecipeHolderType.create(TwilightForestMod.prefix("uncrafting"));
+	public static final IRecipeHolderType<CraftingRecipe> UNCRAFTING = IRecipeHolderType.create(TFCommon.prefix("uncrafting"));
 	private final IDrawable arrow;
 	private final IDrawable icon;
 	private final Component localizedName;

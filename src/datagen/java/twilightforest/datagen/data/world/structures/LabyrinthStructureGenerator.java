@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.tags.TFBiomeTags;
@@ -41,7 +41,7 @@ public class LabyrinthStructureGenerator {
                 .add(new MobSpawnSettings.SpawnerData(TFEntities.PINCH_BEETLE.get(), new UniformInt(1, 1)), 10)
                 .build()
             ),
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_lich"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_lich"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("labyrinth", 5), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(3, true, false, false)),
             true, Optional.of(TFMapDecorations.LABYRINTH),

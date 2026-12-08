@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.TFTrappedChestBlock;
 import twilightforest.tags.TFItemTags;
 import twilightforest.init.TFBlocks;
@@ -39,7 +39,7 @@ import twilightforest.init.TFBlocks;
 import java.util.Collections;
 import java.util.Optional;
 
-import static twilightforest.TwilightForestMod.prefix;
+import static twilightforest.TFCommon.prefix;
 
 public abstract class CraftingDataHelper extends RecipeProvider {
 	public CraftingDataHelper(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
@@ -490,6 +490,6 @@ public abstract class CraftingDataHelper extends RecipeProvider {
 	}
 
 	protected ResourceKey<Recipe<?>> createKey(String name) {
-		return ResourceKey.create(Registries.RECIPE, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.RECIPE, TFCommon.prefix(name));
 	}
 }

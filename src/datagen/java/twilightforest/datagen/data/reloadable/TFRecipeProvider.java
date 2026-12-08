@@ -37,7 +37,7 @@ import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.datagen.data.custom.CartesianShapedRecipeBuilder;
 import twilightforest.datagen.data.custom.CartesianShapelessRecipeBuilder;
 import twilightforest.datagen.data.custom.DryingRecipeBuilder;
@@ -1304,7 +1304,7 @@ public class TFRecipeProvider extends CraftingDataHelper {
 					false
 				))
 			.set(DataComponents.ITEM_NAME, Component.translatable("item.twilightforest.stale_bread"))
-			.set(DataComponents.ITEM_MODEL, TwilightForestMod.prefix("stale_bread"))
+			.set(DataComponents.ITEM_MODEL, TFCommon.prefix("stale_bread"))
 			.remove(DataComponents.FOOD).remove(DataComponents.CONSUMABLE)
 			.build()
 		)).save(this.output, this.createKey("drying/stale_bread"));

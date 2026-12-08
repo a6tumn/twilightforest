@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFStructurePieceTypes;
 
 import java.util.List;
@@ -59,7 +59,7 @@ public class StrongholdEntranceComponent extends KnightStrongholdComponent {
 		}
 		this.addNewComponent(parent, old, random, Rotation.COUNTERCLOCKWISE_90, 18, 1, 4);
 		if (!this.listContainsBossRoom(list)) {
-			TwilightForestMod.LOGGER.error("Did not find boss room from exit 3 - EPIC FAIL"); //Sorry, no fatal here anymore
+			TFCommon.LOGGER.error("Did not find boss room from exit 3 - EPIC FAIL"); //Sorry, no fatal here anymore
 		}
 
 		// add the upper stronghold

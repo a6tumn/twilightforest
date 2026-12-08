@@ -6,7 +6,7 @@ import net.minecraft.resources.Identifier;
 import snownee.jade.api.*;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.JadeUI;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.compat.RecipeViewerConstants;
 
 public enum DryingRackComponentProvider implements IBlockComponentProvider {
@@ -23,6 +23,6 @@ public enum DryingRackComponentProvider implements IBlockComponentProvider {
 
 	@Override
 	public Identifier getUid() {
-		return TwilightForestMod.prefix("drying_rack");
+		return TFCommon.prefix("drying_rack");
 	}
 }

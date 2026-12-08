@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFStructurePieceTypes;
 import twilightforest.util.BoundingBoxUtils;
@@ -476,7 +476,7 @@ public class FinalCastleMazeTower13Component extends TowerWingComponent {
 
 	public BlockState getGlyphMeta() {
 		if (color == null) {
-			TwilightForestMod.LOGGER.warn("Final Castle tower has null for glyph color, this is a bug.");
+			TFCommon.LOGGER.warn("Final Castle tower has null for glyph color, this is a bug.");
 			return TFBlocks.BLUE_CASTLE_RUNE_BRICK.value().defaultBlockState();
 		} else {
 			return color;
@@ -571,7 +571,7 @@ public class FinalCastleMazeTower13Component extends TowerWingComponent {
 		if (color == TFBlocks.VIOLET_CASTLE_RUNE_BRICK.value().defaultBlockState()) {
 			return TFBlocks.VIOLET_CASTLE_DOOR.value().defaultBlockState();
 		}
-		TwilightForestMod.LOGGER.warn("Couldn't add door to tower, rune color couldn't be read");
+		TFCommon.LOGGER.warn("Couldn't add door to tower, rune color couldn't be read");
 		return Blocks.AIR.defaultBlockState();
 	}
 }

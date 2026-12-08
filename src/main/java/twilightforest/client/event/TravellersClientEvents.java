@@ -36,7 +36,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import tamaized.beanification.Component;
 import tamaized.beanification.connector.fml.EventBusPostConstruct;
 import tamaized.beanification.connector.fml.RequiresDist;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
 import twilightforest.init.*;
 import twilightforest.init.custom.TravellersModifiersManager;
@@ -291,7 +291,7 @@ public class TravellersClientEvents {
 		armPart.visible = true;
 		armPart.zRot = rightArm ? 0.1F : -0.1F;
 
-		Identifier gloveLocation = TwilightForestMod.prefix("textures/entity/equipment/humanoid/travellers.png");
+		Identifier gloveLocation = TFCommon.prefix("textures/entity/equipment/humanoid/travellers.png");
 		event.getSubmitNodeCollector().submitModelPart(armPart, event.getPoseStack(), RenderTypes.armorCutoutNoCull(gloveLocation), event.getLightCoords(),OverlayTexture.NO_OVERLAY, null);
 	}
 }

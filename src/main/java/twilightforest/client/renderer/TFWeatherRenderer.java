@@ -38,7 +38,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFDimension;
 import twilightforest.init.custom.Enforcements;
 import twilightforest.util.IntervalUtils;
@@ -59,7 +59,7 @@ public class TFWeatherRenderer implements AutoCloseable {
 	public static final Identifier RAIN_TEXTURES = Identifier.withDefaultNamespace("textures/environment/rain.png");
 	public static final Identifier SNOW_TEXTURES = Identifier.withDefaultNamespace("textures/environment/snow.png");
 
-	private static final Identifier SPARKLES_TEXTURE = TwilightForestMod.getEnvTexture("sparkles.png");
+	private static final Identifier SPARKLES_TEXTURE = TFCommon.getEnvTexture("sparkles.png");
 
 	public static final float[] rainxs = new float[1024];
 	public static final float[] rainzs = new float[1024];
@@ -403,7 +403,7 @@ public class TFWeatherRenderer implements AutoCloseable {
 		BIG_RAIN("bigrain.png");
 
 		WeatherRenderType(String textureName) {
-			this.textureLocation = TwilightForestMod.getEnvTexture(textureName);
+			this.textureLocation = TFCommon.getEnvTexture(textureName);
 		}
 
 		private final Identifier textureLocation;

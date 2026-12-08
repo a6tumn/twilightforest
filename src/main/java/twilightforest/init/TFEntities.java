@@ -7,7 +7,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.entity.vehicle.boat.ChestBoat;
 import tamaized.beanification.Autowired;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.entity.*;
 import twilightforest.entity.boss.*;
 import twilightforest.entity.monster.*;
@@ -128,6 +128,6 @@ public class TFEntities {
 	}
 
 	private static ResourceKey<EntityType<?>> createIDFor(String name) {
-		return ResourceKey.create(Registries.ENTITY_TYPE, TwilightForestMod.prefix(name));
+		return ResourceKey.create(Registries.ENTITY_TYPE, TFCommon.prefix(name));
 	}
 }

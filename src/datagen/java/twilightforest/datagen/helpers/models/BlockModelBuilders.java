@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.blockstate.CompositeBlockStateModelBuilder;
 import net.neoforged.neoforge.client.model.generators.blockstate.CustomBlockStateModelBuilder;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplate;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.block.*;
 import twilightforest.client.model.block.aurorablock.UnbakedNoiseVaryingBlockStateModel;
 import twilightforest.client.model.block.connected.UnbakedConnectedTextureModel;
@@ -95,11 +95,11 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 		MultiVariant template = plainVariant(ModelLocationUtils.decorateBlockModelLocation("skull"));
 		this.blockStateOutput.accept(createSimpleBlock(floor, template));
 		this.blockStateOutput.accept(createSimpleBlock(wall, template));
-		this.itemModelOutput.accept(floor.asItem(), ItemModelUtils.specialModel(TwilightForestMod.prefix("item/template_skull_candle"), new SkullCandleSpecialRenderer.Unbaked(floor.getType())));
+		this.itemModelOutput.accept(floor.asItem(), ItemModelUtils.specialModel(TFCommon.prefix("item/template_skull_candle"), new SkullCandleSpecialRenderer.Unbaked(floor.getType())));
 	}
 
 	public void spawner(Block block, String texture) {
-		TextureMapping texturemapping = TextureMapping.cube(new Material(TwilightForestMod.prefix(texture)));
+		TextureMapping texturemapping = TextureMapping.cube(new Material(TFCommon.prefix(texture)));
 		this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE_ALL_INNER_FACES.create(block, texturemapping, this.modelOutput))));
 		this.generateBlockItem(block);
 	}
@@ -116,15 +116,15 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 	}
 
 	public void castleDoor(Block block, int tint) {
-		Material runes = new Material(TwilightForestMod.prefix("block/castle_door_rune_corners"));
-		Material runesCtm = new Material(TwilightForestMod.prefix("block/castle_door_rune_ctm"));
+		Material runes = new Material(TFCommon.prefix("block/castle_door_rune_corners"));
+		Material runesCtm = new Material(TFCommon.prefix("block/castle_door_rune_ctm"));
 		Function<Boolean, MultiVariant> door = vanished -> ctmVariant(UnbakedConnectedTextureModel.builder(runes, runesCtm)
-			.base(new Material(TwilightForestMod.prefix("block/castle_door" + (vanished ? "_vanished" : ""))))
+			.base(new Material(TFCommon.prefix("block/castle_door" + (vanished ? "_vanished" : ""))))
 			.connectsTo(TFBlocks.BLUE_CASTLE_DOOR.get(), TFBlocks.PINK_CASTLE_DOOR.get(), TFBlocks.VIOLET_CASTLE_DOOR.get(), TFBlocks.YELLOW_CASTLE_DOOR.get())
 			.overlayEmissivity(15).overlayTintIndex(0)
 			.build());
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(CastleDoorBlock.VANISHED).select(true, door.apply(true)).select(false, door.apply(false))));
-		Identifier itemModel = TFModelTemplates.TWO_LAYER_BLOCK_TINTED_15.create(block, new TextureMapping().put(TextureSlot.ALL, new Material(TwilightForestMod.prefix("block/castle_door"))).put(TFTextureSlot.ALL_2, runes), this.modelOutput);
+		Identifier itemModel = TFModelTemplates.TWO_LAYER_BLOCK_TINTED_15.create(block, new TextureMapping().put(TextureSlot.ALL, new Material(TFCommon.prefix("block/castle_door"))).put(TFTextureSlot.ALL_2, runes), this.modelOutput);
 		this.registerSimpleTintedItemModel(block, itemModel, ItemModelUtils.constantTint(tint));
 	}
 
@@ -157,58 +157,58 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 
 	public void nagaStone() {
 		TextureMapping solidMapping = TextureMapping.cube(TFBlocks.NAGASTONE.get())
-			.put(TextureSlot.SIDE, new Material(TwilightForestMod.prefix("block/nagastone_long_side")))
-			.put(TextureSlot.BOTTOM, new Material(TwilightForestMod.prefix("block/nagastone_bottom_long")))
-			.put(TextureSlot.TOP, new Material(TwilightForestMod.prefix("block/nagastone_turn_top")));
+			.put(TextureSlot.SIDE, new Material(TFCommon.prefix("block/nagastone_long_side")))
+			.put(TextureSlot.BOTTOM, new Material(TFCommon.prefix("block/nagastone_bottom_long")))
+			.put(TextureSlot.TOP, new Material(TFCommon.prefix("block/nagastone_turn_top")));
 		Identifier solidModel = TFModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(TFBlocks.NAGASTONE.get(), "_solid", solidMapping, this.modelOutput);
 
 		TextureMapping downMapping = new TextureMapping()
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.NORTH, new Material(TwilightForestMod.prefix("block/nagastone_left_down")))
-			.put(TextureSlot.SOUTH, new Material(TwilightForestMod.prefix("block/nagastone_right_down")))
-			.put(TextureSlot.EAST, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.WEST, new Material(TwilightForestMod.prefix("block/nagastone_tip_up")))
-			.put(TextureSlot.UP, new Material(TwilightForestMod.prefix("block/nagastone_top_tip")))
-			.put(TextureSlot.DOWN, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")));
-		Identifier downModel = ModelTemplates.CUBE.create(TwilightForestMod.prefix("block/naga_segment/down"), downMapping, this.modelOutput);
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.NORTH, new Material(TFCommon.prefix("block/nagastone_left_down")))
+			.put(TextureSlot.SOUTH, new Material(TFCommon.prefix("block/nagastone_right_down")))
+			.put(TextureSlot.EAST, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.WEST, new Material(TFCommon.prefix("block/nagastone_tip_up")))
+			.put(TextureSlot.UP, new Material(TFCommon.prefix("block/nagastone_top_tip")))
+			.put(TextureSlot.DOWN, new Material(TFCommon.prefix("block/nagastone_cross_section")));
+		Identifier downModel = ModelTemplates.CUBE.create(TFCommon.prefix("block/naga_segment/down"), downMapping, this.modelOutput);
 
 		TextureMapping upMapping = new TextureMapping()
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.NORTH, new Material(TwilightForestMod.prefix("block/nagastone_left_up")))
-			.put(TextureSlot.SOUTH, new Material(TwilightForestMod.prefix("block/nagastone_right_up")))
-			.put(TextureSlot.EAST, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.WEST, new Material(TwilightForestMod.prefix("block/nagastone_tip_down")))
-			.put(TextureSlot.UP, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.DOWN, new Material(TwilightForestMod.prefix("block/nagastone_bottom_tip")));
-		Identifier upModel = ModelTemplates.CUBE.create(TwilightForestMod.prefix("block/naga_segment/up"), upMapping, this.modelOutput);
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.NORTH, new Material(TFCommon.prefix("block/nagastone_left_up")))
+			.put(TextureSlot.SOUTH, new Material(TFCommon.prefix("block/nagastone_right_up")))
+			.put(TextureSlot.EAST, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.WEST, new Material(TFCommon.prefix("block/nagastone_tip_down")))
+			.put(TextureSlot.UP, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.DOWN, new Material(TFCommon.prefix("block/nagastone_bottom_tip")));
+		Identifier upModel = ModelTemplates.CUBE.create(TFCommon.prefix("block/naga_segment/up"), upMapping, this.modelOutput);
 
 		TextureMapping horizontalMapping = new TextureMapping()
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.NORTH, new Material(TwilightForestMod.prefix("block/nagastone_long_side")))
-			.put(TextureSlot.SOUTH, new Material(TwilightForestMod.prefix("block/nagastone_long_side")))
-			.put(TextureSlot.EAST, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.WEST, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.UP, new Material(TwilightForestMod.prefix("block/nagastone_tip_long")))
-			.put(TextureSlot.DOWN, new Material(TwilightForestMod.prefix("block/nagastone_bottom_long")));
-		Identifier horizontalModel = ModelTemplates.CUBE.create(TwilightForestMod.prefix("block/naga_segment/horizontal"), horizontalMapping, this.modelOutput);
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.NORTH, new Material(TFCommon.prefix("block/nagastone_long_side")))
+			.put(TextureSlot.SOUTH, new Material(TFCommon.prefix("block/nagastone_long_side")))
+			.put(TextureSlot.EAST, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.WEST, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.UP, new Material(TFCommon.prefix("block/nagastone_tip_long")))
+			.put(TextureSlot.DOWN, new Material(TFCommon.prefix("block/nagastone_bottom_long")));
+		Identifier horizontalModel = ModelTemplates.CUBE.create(TFCommon.prefix("block/naga_segment/horizontal"), horizontalMapping, this.modelOutput);
 
 		TextureMapping verticalMapping = new TextureMapping()
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.END, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.SIDE, new Material(TwilightForestMod.prefix("block/nagastone_long_vertical")));
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.END, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.SIDE, new Material(TFCommon.prefix("block/nagastone_long_vertical")));
 		Identifier verticalModel = ModelTemplates.CUBE_COLUMN.extend()
 			.requiredTextureSlot(TextureSlot.PARTICLE)
 			.build()
-			.create(TwilightForestMod.prefix("block/naga_segment/vertical"), verticalMapping, this.modelOutput);
+			.create(TFCommon.prefix("block/naga_segment/vertical"), verticalMapping, this.modelOutput);
 
 		TextureMapping headMapping = TextureMapping.cube(TFBlocks.NAGASTONE_HEAD.get())
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/nagastone_face_front")))
-			.put(TextureSlot.NORTH, new Material(TwilightForestMod.prefix("block/nagastone_face_front")))
-			.put(TextureSlot.SOUTH, new Material(TwilightForestMod.prefix("block/nagastone_cross_section")))
-			.put(TextureSlot.EAST, new Material(TwilightForestMod.prefix("block/nagastone_face_right")))
-			.put(TextureSlot.WEST, new Material(TwilightForestMod.prefix("block/nagastone_face_left")))
-			.put(TextureSlot.UP, new Material(TwilightForestMod.prefix("block/nagastone_top_tip")))
-			.put(TextureSlot.DOWN, new Material(TwilightForestMod.prefix("block/nagastone_bottom_tip")));
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/nagastone_face_front")))
+			.put(TextureSlot.NORTH, new Material(TFCommon.prefix("block/nagastone_face_front")))
+			.put(TextureSlot.SOUTH, new Material(TFCommon.prefix("block/nagastone_cross_section")))
+			.put(TextureSlot.EAST, new Material(TFCommon.prefix("block/nagastone_face_right")))
+			.put(TextureSlot.WEST, new Material(TFCommon.prefix("block/nagastone_face_left")))
+			.put(TextureSlot.UP, new Material(TFCommon.prefix("block/nagastone_top_tip")))
+			.put(TextureSlot.DOWN, new Material(TFCommon.prefix("block/nagastone_bottom_tip")));
 		Identifier headModel = TFModelTemplates.CUBE.create(TFBlocks.NAGASTONE_HEAD.get(), headMapping, this.modelOutput);
 
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(TFBlocks.NAGASTONE_HEAD.get(), plainVariant(headModel)).with(ROTATION_HORIZONTAL_FACING));
@@ -240,23 +240,23 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 		etchedNagastone(TFBlocks.MOSSY_ETCHED_NAGASTONE.get(), "_mossy");
 		etchedNagastone(TFBlocks.CRACKED_ETCHED_NAGASTONE.get(), "_weathered");
 
-		bisectedStairsBlock(TFBlocks.NAGASTONE_STAIRS_LEFT.get(), TwilightForestMod.prefix("block/etched_nagastone_left"), TwilightForestMod.prefix("block/stone_tiles"), TwilightForestMod.prefix("block/nagastone_bare"));
-		bisectedStairsBlock(TFBlocks.NAGASTONE_STAIRS_RIGHT.get(), TwilightForestMod.prefix("block/etched_nagastone_right"), TwilightForestMod.prefix("block/stone_tiles"), TwilightForestMod.prefix("block/nagastone_bare"));
-		bisectedStairsBlock(TFBlocks.MOSSY_NAGASTONE_STAIRS_LEFT.get(), TwilightForestMod.prefix("block/etched_nagastone_left_mossy"), TwilightForestMod.prefix("block/stone_tiles_mossy"), TwilightForestMod.prefix("block/nagastone_bare_mossy"));
-		bisectedStairsBlock(TFBlocks.MOSSY_NAGASTONE_STAIRS_RIGHT.get(), TwilightForestMod.prefix("block/etched_nagastone_right_mossy"), TwilightForestMod.prefix("block/stone_tiles_mossy"), TwilightForestMod.prefix("block/nagastone_bare_mossy"));
-		bisectedStairsBlock(TFBlocks.CRACKED_NAGASTONE_STAIRS_LEFT.get(), TwilightForestMod.prefix("block/etched_nagastone_left_weathered"), TwilightForestMod.prefix("block/stone_tiles_weathered"), TwilightForestMod.prefix("block/nagastone_bare_weathered"));
-		bisectedStairsBlock(TFBlocks.CRACKED_NAGASTONE_STAIRS_RIGHT.get(), TwilightForestMod.prefix("block/etched_nagastone_right_weathered"), TwilightForestMod.prefix("block/stone_tiles_weathered"), TwilightForestMod.prefix("block/nagastone_bare_weathered"));
+		bisectedStairsBlock(TFBlocks.NAGASTONE_STAIRS_LEFT.get(), TFCommon.prefix("block/etched_nagastone_left"), TFCommon.prefix("block/stone_tiles"), TFCommon.prefix("block/nagastone_bare"));
+		bisectedStairsBlock(TFBlocks.NAGASTONE_STAIRS_RIGHT.get(), TFCommon.prefix("block/etched_nagastone_right"), TFCommon.prefix("block/stone_tiles"), TFCommon.prefix("block/nagastone_bare"));
+		bisectedStairsBlock(TFBlocks.MOSSY_NAGASTONE_STAIRS_LEFT.get(), TFCommon.prefix("block/etched_nagastone_left_mossy"), TFCommon.prefix("block/stone_tiles_mossy"), TFCommon.prefix("block/nagastone_bare_mossy"));
+		bisectedStairsBlock(TFBlocks.MOSSY_NAGASTONE_STAIRS_RIGHT.get(), TFCommon.prefix("block/etched_nagastone_right_mossy"), TFCommon.prefix("block/stone_tiles_mossy"), TFCommon.prefix("block/nagastone_bare_mossy"));
+		bisectedStairsBlock(TFBlocks.CRACKED_NAGASTONE_STAIRS_LEFT.get(), TFCommon.prefix("block/etched_nagastone_left_weathered"), TFCommon.prefix("block/stone_tiles_weathered"), TFCommon.prefix("block/nagastone_bare_weathered"));
+		bisectedStairsBlock(TFBlocks.CRACKED_NAGASTONE_STAIRS_RIGHT.get(), TFCommon.prefix("block/etched_nagastone_right_weathered"), TFCommon.prefix("block/stone_tiles_weathered"), TFCommon.prefix("block/nagastone_bare_weathered"));
 	}
 
 	private void nagastonePillar(Block block, String suffix) {
 		TextureMapping mapping = TextureMapping.cube(TFBlocks.NAGASTONE.get())
-			.put(TextureSlot.END, new Material(TwilightForestMod.prefix("block/nagastone_pillar_end" + suffix)))
-			.put(TextureSlot.SIDE, new Material(TwilightForestMod.prefix("block/nagastone_pillar_side" + suffix)));
+			.put(TextureSlot.END, new Material(TFCommon.prefix("block/nagastone_pillar_end" + suffix)))
+			.put(TextureSlot.SIDE, new Material(TFCommon.prefix("block/nagastone_pillar_side" + suffix)));
 		Identifier model = TFModelTemplates.CUBE_COLUMN.create(block, mapping, this.modelOutput);
 
 		TextureMapping altMapping = TextureMapping.cube(TFBlocks.NAGASTONE.get())
-			.put(TextureSlot.END, new Material(TwilightForestMod.prefix("block/nagastone_pillar_end" + suffix)))
-			.put(TextureSlot.SIDE, new Material(TwilightForestMod.prefix("block/nagastone_pillar_side" + suffix + "_alt")));
+			.put(TextureSlot.END, new Material(TFCommon.prefix("block/nagastone_pillar_end" + suffix)))
+			.put(TextureSlot.SIDE, new Material(TFCommon.prefix("block/nagastone_pillar_side" + suffix + "_alt")));
 		Identifier reversed = TFModelTemplates.CUBE_COLUMN.createWithSuffix(block, "_alt", altMapping, this.modelOutput);
 
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
@@ -274,9 +274,9 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 
 	private void etchedNagastone(Block block, String suffix) {
 		TextureMapping mapping = TextureMapping.cube(TFBlocks.NAGASTONE.get())
-			.put(TextureSlot.END, new Material(TwilightForestMod.prefix("block/stone_tiles" + suffix)))
-			.put(TextureSlot.SIDE, new Material(TwilightForestMod.prefix("block/etched_nagastone_up" + suffix)))
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/stone_tiles" + suffix)));
+			.put(TextureSlot.END, new Material(TFCommon.prefix("block/stone_tiles" + suffix)))
+			.put(TextureSlot.SIDE, new Material(TFCommon.prefix("block/etched_nagastone_up" + suffix)))
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/stone_tiles" + suffix)));
 		Identifier model = ModelTemplates.CUBE_COLUMN.create(block, mapping, this.modelOutput);
 
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
@@ -292,12 +292,12 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 	}
 
 	protected void skullCasketModels() {
-		Identifier obsidian = TFModelTemplates.CASKET_SOLID.create(TwilightForestMod.prefix("block/casket_obsidian"), new TextureMapping().put(TextureSlot.TOP, new Material(Identifier.withDefaultNamespace("block/obsidian"))).put(TextureSlot.SIDE, new Material(Identifier.withDefaultNamespace("block/obsidian"))), this.modelOutput);
-		Identifier stone = TFModelTemplates.CASKET_SOLID.create(TwilightForestMod.prefix("block/casket_stone"), new TextureMapping().put(TextureSlot.TOP, new Material(Identifier.withDefaultNamespace("block/stone"))).put(TextureSlot.SIDE, new Material(Identifier.withDefaultNamespace("block/stone"))), this.modelOutput);
-		Identifier basalt = TFModelTemplates.CASKET_SOLID.create(TwilightForestMod.prefix("block/casket_basalt"), new TextureMapping().put(TextureSlot.TOP, new Material(Identifier.withDefaultNamespace("block/basalt_top"))).put(TextureSlot.SIDE, new Material(Identifier.withDefaultNamespace("block/basalt_side"))), this.modelOutput);
+		Identifier obsidian = TFModelTemplates.CASKET_SOLID.create(TFCommon.prefix("block/casket_obsidian"), new TextureMapping().put(TextureSlot.TOP, new Material(Identifier.withDefaultNamespace("block/obsidian"))).put(TextureSlot.SIDE, new Material(Identifier.withDefaultNamespace("block/obsidian"))), this.modelOutput);
+		Identifier stone = TFModelTemplates.CASKET_SOLID.create(TFCommon.prefix("block/casket_stone"), new TextureMapping().put(TextureSlot.TOP, new Material(Identifier.withDefaultNamespace("block/stone"))).put(TextureSlot.SIDE, new Material(Identifier.withDefaultNamespace("block/stone"))), this.modelOutput);
+		Identifier basalt = TFModelTemplates.CASKET_SOLID.create(TFCommon.prefix("block/casket_basalt"), new TextureMapping().put(TextureSlot.TOP, new Material(Identifier.withDefaultNamespace("block/basalt_top"))).put(TextureSlot.SIDE, new Material(Identifier.withDefaultNamespace("block/basalt_side"))), this.modelOutput);
 
-		this.casketBlockAndItemModels(TFBlocks.KEEPSAKE_CASKET.get(), _ -> ItemModelUtils.specialModel(TwilightForestMod.prefix("item/keepsake_casket"), new KeepsakeCasketSpecialRenderer.Unbaked()), this.createParticleOnlyBlockModel(TFBlocks.KEEPSAKE_CASKET.get(), Blocks.NETHERITE_BLOCK), obsidian, stone, basalt);
-		this.casketBlockAndItemModels(TFBlocks.SKULL_CHEST.get(), _ -> ItemModelUtils.specialModel(TwilightForestMod.prefix("item/skull_chest"), new SkullChestSpecialRenderer.Unbaked()), this.createParticleOnlyBlockModel(TFBlocks.SKULL_CHEST.get(), Blocks.CONCRETE_POWDER.lightGray()), obsidian, stone, basalt);
+		this.casketBlockAndItemModels(TFBlocks.KEEPSAKE_CASKET.get(), _ -> ItemModelUtils.specialModel(TFCommon.prefix("item/keepsake_casket"), new KeepsakeCasketSpecialRenderer.Unbaked()), this.createParticleOnlyBlockModel(TFBlocks.KEEPSAKE_CASKET.get(), Blocks.NETHERITE_BLOCK), obsidian, stone, basalt);
+		this.casketBlockAndItemModels(TFBlocks.SKULL_CHEST.get(), _ -> ItemModelUtils.specialModel(TFCommon.prefix("item/skull_chest"), new SkullChestSpecialRenderer.Unbaked()), this.createParticleOnlyBlockModel(TFBlocks.SKULL_CHEST.get(), Blocks.CONCRETE_POWDER.lightGray()), obsidian, stone, basalt);
 	}
 
 	private <B extends Block> void casketBlockAndItemModels(B block, Function<B, ItemModel.Unbaked> itemModel, MultiVariant particleOnlyBlockModel, Identifier obsidian, Identifier stone, Identifier basalt) {
@@ -332,13 +332,13 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 	}
 
 	public void stonePillar() {
-		Identifier base = TwilightForestMod.prefix("block/pillar/pillar_base");
-		Identifier up = TwilightForestMod.prefix("block/pillar/pillar_up");
-		Identifier down = TwilightForestMod.prefix("block/pillar/pillar_down");
-		Identifier top = TwilightForestMod.prefix("block/pillar/pillar_top");
-		Identifier bottom = TwilightForestMod.prefix("block/pillar/pillar_bottom");
+		Identifier base = TFCommon.prefix("block/pillar/pillar_base");
+		Identifier up = TFCommon.prefix("block/pillar/pillar_up");
+		Identifier down = TFCommon.prefix("block/pillar/pillar_down");
+		Identifier top = TFCommon.prefix("block/pillar/pillar_top");
+		Identifier bottom = TFCommon.prefix("block/pillar/pillar_bottom");
 
-		this.itemModelOutput.accept(TFBlocks.TWISTED_STONE_PILLAR.asItem(), ItemModelUtils.plainModel(TwilightForestMod.prefix("block/pillar/pillar_inventory")));
+		this.itemModelOutput.accept(TFBlocks.TWISTED_STONE_PILLAR.asItem(), ItemModelUtils.plainModel(TFCommon.prefix("block/pillar/pillar_inventory")));
 
 		this.blockStateOutput.accept(
 			MultiPartGenerator.multiPart(TFBlocks.TWISTED_STONE_PILLAR.get())
@@ -476,15 +476,15 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 
 	private Identifier makeTerrorcottaCurvesModel(String type, int rotation) {
 		TextureMapping mapping = TextureMapping.cube(TFBlocks.TERRORCOTTA_CURVES.get())
-			.put(TextureSlot.UP, new Material(TwilightForestMod.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.UP))))
-			.put(TextureSlot.DOWN, new Material(TwilightForestMod.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.DOWN))))
-			.put(TextureSlot.SOUTH, new Material(TwilightForestMod.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.SOUTH))))
-			.put(TextureSlot.NORTH, new Material(TwilightForestMod.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.NORTH))))
-			.put(TextureSlot.WEST, new Material(TwilightForestMod.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.WEST))))
-			.put(TextureSlot.EAST, new Material(TwilightForestMod.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.EAST))))
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/" + type + "_a")));
+			.put(TextureSlot.UP, new Material(TFCommon.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.UP))))
+			.put(TextureSlot.DOWN, new Material(TFCommon.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.DOWN))))
+			.put(TextureSlot.SOUTH, new Material(TFCommon.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.SOUTH))))
+			.put(TextureSlot.NORTH, new Material(TFCommon.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.NORTH))))
+			.put(TextureSlot.WEST, new Material(TFCommon.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.WEST))))
+			.put(TextureSlot.EAST, new Material(TFCommon.prefix("block/" + type + curvesSuffixForFacing(rotation, Direction.EAST))))
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/" + type + "_a")));
 
-		return TFModelTemplates.CUBE.create(TwilightForestMod.prefix("block/" + type + "_" + (rotation * 90)), mapping, this.modelOutput);
+		return TFModelTemplates.CUBE.create(TFCommon.prefix("block/" + type + "_" + (rotation * 90)), mapping, this.modelOutput);
 	}
 
 	private static String curvesSuffixForFacing(int blockRotation, Direction blockFace) {
@@ -527,38 +527,38 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 
 	private Identifier makeTerrorcottaLinesModel(String type, boolean rotated) {
 		TextureMapping mapping = TextureMapping.cube(TFBlocks.TERRORCOTTA_CURVES.get())
-			.put(TextureSlot.UP, new Material(TwilightForestMod.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.UP))))
-			.put(TextureSlot.DOWN, new Material(TwilightForestMod.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.DOWN))))
-			.put(TextureSlot.SOUTH, new Material(TwilightForestMod.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.SOUTH))))
-			.put(TextureSlot.NORTH, new Material(TwilightForestMod.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.NORTH))))
-			.put(TextureSlot.WEST, new Material(TwilightForestMod.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.WEST))))
-			.put(TextureSlot.EAST, new Material(TwilightForestMod.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.EAST))))
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/" + type + "_a")));
+			.put(TextureSlot.UP, new Material(TFCommon.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.UP))))
+			.put(TextureSlot.DOWN, new Material(TFCommon.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.DOWN))))
+			.put(TextureSlot.SOUTH, new Material(TFCommon.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.SOUTH))))
+			.put(TextureSlot.NORTH, new Material(TFCommon.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.NORTH))))
+			.put(TextureSlot.WEST, new Material(TFCommon.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.WEST))))
+			.put(TextureSlot.EAST, new Material(TFCommon.prefix("block/" + type + linesSuffixForFacing(rotated, Direction.EAST))))
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/" + type + "_a")));
 
-		return TFModelTemplates.CUBE.create(TwilightForestMod.prefix("block/" + type + "_" + (rotated ? 90 : 0)), mapping, this.modelOutput);
+		return TFModelTemplates.CUBE.create(TFCommon.prefix("block/" + type + "_" + (rotated ? 90 : 0)), mapping, this.modelOutput);
 	}
 
 	public void makeJars() {
 		TextureMapping spawnerMapping = TextureMapping.cube(TFBlocks.MASON_JAR.get())
-			.put(TextureSlot.TOP, new Material(TwilightForestMod.prefix("block/jar_top")))
-			.put(TextureSlot.BOTTOM, new Material(TwilightForestMod.prefix("block/jar_bottom")))
-			.put(TextureSlot.SIDE, new Material(TwilightForestMod.prefix("block/jar_side")))
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/jar_side")))
+			.put(TextureSlot.TOP, new Material(TFCommon.prefix("block/jar_top")))
+			.put(TextureSlot.BOTTOM, new Material(TFCommon.prefix("block/jar_bottom")))
+			.put(TextureSlot.SIDE, new Material(TFCommon.prefix("block/jar_side")))
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/jar_side")))
 			.put(TFTextureSlot.SOIL, new Material(Identifier.withDefaultNamespace("block/composter_compost")))
 			.put(TFTextureSlot.PLANT, new Material(Identifier.withDefaultNamespace("block/poppy")));
 
-		Identifier spawnerLocation = TFExtendedModelTemplates.FIREFLY_PARTICLE_SPAWNER.create(TwilightForestMod.prefix("block/" + TFBlocks.FIREFLY_SPAWNER.getId().getPath()), spawnerMapping, this.modelOutput);
+		Identifier spawnerLocation = TFExtendedModelTemplates.FIREFLY_PARTICLE_SPAWNER.create(TFCommon.prefix("block/" + TFBlocks.FIREFLY_SPAWNER.getId().getPath()), spawnerMapping, this.modelOutput);
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.FIREFLY_SPAWNER.get(), plainVariant(spawnerLocation)));
 		this.itemModelOutput.accept(TFBlocks.FIREFLY_SPAWNER.get().asItem(), ItemModelUtils.plainModel(spawnerLocation));
 
 		TextureMapping mapping = TextureMapping.cube(TFBlocks.MASON_JAR.get())
-			.put(TextureSlot.TOP, new Material(TwilightForestMod.prefix("block/jar_top")))
-			.put(TextureSlot.BOTTOM, new Material(TwilightForestMod.prefix("block/jar_bottom")))
-			.put(TextureSlot.SIDE, new Material(TwilightForestMod.prefix("block/jar_side")))
-			.put(TextureSlot.PARTICLE, new Material(TwilightForestMod.prefix("block/jar_side")));
+			.put(TextureSlot.TOP, new Material(TFCommon.prefix("block/jar_top")))
+			.put(TextureSlot.BOTTOM, new Material(TFCommon.prefix("block/jar_bottom")))
+			.put(TextureSlot.SIDE, new Material(TFCommon.prefix("block/jar_side")))
+			.put(TextureSlot.PARTICLE, new Material(TFCommon.prefix("block/jar_side")));
 
-		Identifier jar = TFExtendedModelTemplates.MASON_JAR.create(TwilightForestMod.prefix("block/" + TFBlocks.MASON_JAR.getId().getPath()), mapping, this.modelOutput);
-		Identifier jarParticle = ModelTemplates.PARTICLE_ONLY.createWithSuffix(TFBlocks.MASON_JAR.get(), "_particle", TextureMapping.particle(new Material(TwilightForestMod.prefix("block/jar_side"))), this.modelOutput);
+		Identifier jar = TFExtendedModelTemplates.MASON_JAR.create(TFCommon.prefix("block/" + TFBlocks.MASON_JAR.getId().getPath()), mapping, this.modelOutput);
+		Identifier jarParticle = ModelTemplates.PARTICLE_ONLY.createWithSuffix(TFBlocks.MASON_JAR.get(), "_particle", TextureMapping.particle(new Material(TFCommon.prefix("block/jar_side"))), this.modelOutput);
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.MASON_JAR.get(), plainVariant(jarParticle)));
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.CICADA_JAR.get(), plainVariant(jarParticle)));
 		this.blockStateOutput.accept(createSimpleBlock(TFBlocks.FIREFLY_JAR.get(), plainVariant(jarParticle)));
@@ -743,7 +743,7 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 	}
 
 	public void forcefield(Block block, int tint) {
-		this.blockStateOutput.accept(createSimpleBlock(block, MultiVariant.of(new CustomBlockStateModelBuilder.Simple(new UnbakedForceFieldBlockStateModel(new Material(TwilightForestMod.prefix("block/forcefield_white")), false, ForceFieldModelBuilder.begin()
+		this.blockStateOutput.accept(createSimpleBlock(block, MultiVariant.of(new CustomBlockStateModelBuilder.Simple(new UnbakedForceFieldBlockStateModel(new Material(TFCommon.prefix("block/forcefield_white")), false, ForceFieldModelBuilder.begin()
 			.tintAll(0).brightnessOverride(15).shade(null)
 			//WEST
 			.forceFieldElement().ifState(ForceFieldModel.ExtraDirection.WEST, true).from(0, 7, 7).to(7, 9, 9).face(Direction.WEST).cullface(Direction.WEST).uvs(7, 7, 9, 9).end()
@@ -877,7 +877,7 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 				.ifElse().from(7, 7, 9).to(9, 9, 16).parents(ForceFieldModel.ExtraDirection.SOUTH).face(Direction.EAST).uvs(9, 7, 16, 9).end()
 				.ifSame().from(9, 7, 7).to(16, 9, 9).parents(ForceFieldModel.ExtraDirection.EAST).face(Direction.SOUTH).uvs(0, 7, 7, 9).end().end()
 			.build())))));
-		this.itemModelOutput.accept(block.asItem(), ItemModelUtils.tintedModel(TFExtendedModelTemplates.FULL_BRIGHT_FLAT_ITEM.create(ModelLocationUtils.getModelLocation(block.asItem()), TextureMapping.layer0(new Material(TwilightForestMod.prefix("block/forcefield_white"))), this.modelOutput), ItemModelUtils.constantTint(tint)));
+		this.itemModelOutput.accept(block.asItem(), ItemModelUtils.tintedModel(TFExtendedModelTemplates.FULL_BRIGHT_FLAT_ITEM.create(ModelLocationUtils.getModelLocation(block.asItem()), TextureMapping.layer0(new Material(TFCommon.prefix("block/forcefield_white"))), this.modelOutput), ItemModelUtils.constantTint(tint)));
 	}
 
 	public void generatePaneBlock(Block glassBlock, Block paneBlock) {
@@ -919,7 +919,7 @@ public abstract class BlockModelBuilders extends WoodBlockBuilders {
 	public void generateRuneBlock(Block runeBlock, int tint) {
 		Variant[] variants = new Variant[8];
 		for (int i = 0; i < 8; i++) {
-			variants[i] = plainModel(TFModelTemplates.CASTLE_RUNE_TEMPLATE.createWithSuffix(runeBlock, "_" + i, TextureMapping.cube(TFBlocks.CASTLE_BRICK.get()).put(TFTextureSlot.RUNE, new Material(TwilightForestMod.prefix("block/castleblock_magic_" + i))), this.modelOutput));
+			variants[i] = plainModel(TFModelTemplates.CASTLE_RUNE_TEMPLATE.createWithSuffix(runeBlock, "_" + i, TextureMapping.cube(TFBlocks.CASTLE_BRICK.get()).put(TFTextureSlot.RUNE, new Material(TFCommon.prefix("block/castleblock_magic_" + i))), this.modelOutput));
 		}
 		this.blockStateOutput.accept(MultiVariantGenerator.dispatch(runeBlock, variants(variants)));
 		this.itemModelOutput.accept(runeBlock.asItem(), ItemModelUtils.tintedModel(ModelLocationUtils.getModelLocation(runeBlock).withSuffix("_0"), ItemModelUtils.constantTint(tint)));

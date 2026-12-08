@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.loading.FMLEnvironment;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFBiomes;
 import twilightforest.init.TFDataMaps;
 import twilightforest.util.ColorUtil;
@@ -144,7 +144,7 @@ public class MapBiomesCommand {
 					img.writeToFile(path);
 				}
 			} catch (IOException e) {
-				TwilightForestMod.LOGGER.error("Exception", e);
+				TFCommon.LOGGER.error("Exception", e);
 				source.sendFailure(Component.translatable("commands.tffeature.biomepng.save_failed"));
 				return 0;
 			}

@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFEntities;
 import twilightforest.init.TFMapDecorations;
 import twilightforest.init.custom.StructureSpeleothemConfigs;
@@ -35,7 +35,7 @@ public class YetiCaveStructureGenerator {
                 .add(new MobSpawnSettings.SpawnerData(TFEntities.YETI.get(), new UniformInt(1, 2)), 5)
                 .build()
             ),
-            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TwilightForestMod.prefix("progress_lich"))),
+            new AdvancementLockedStructure.AdvancementLockConfig(List.of(TFCommon.prefix("progress_lich"))),
             Optional.of(new StructureHints.HintConfig(StructureHints.HintConfig.book("yeticave", 3), TFEntities.KOBOLD.get())),
             Optional.of(new DecorationClearance.DecorationConfig(2, true, false, false)),
             false, Optional.of(TFMapDecorations.YETI_LAIR),

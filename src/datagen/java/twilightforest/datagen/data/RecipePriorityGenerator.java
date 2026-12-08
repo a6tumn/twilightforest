@@ -3,14 +3,14 @@ package twilightforest.datagen.data;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.RecipePrioritiesProvider;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 
 import java.util.concurrent.CompletableFuture;
 
 public class RecipePriorityGenerator extends RecipePrioritiesProvider {
 
 	public RecipePriorityGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries, TwilightForestMod.ID);
+		super(output, registries, TFCommon.ID);
 	}
 
 	@Override

@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFStructurePieceTypes;
 import twilightforest.loot.TFLootTables;
@@ -43,7 +43,7 @@ public final class LichTowerFoyer extends TwilightJigsawPiece implements PieceBe
 	}
 
 	public LichTowerFoyer(StructureTemplateManager structureManager, JigsawPlaceContext placeContext, boolean putChest, boolean chestSide) {
-		super(TFStructurePieceTypes.LICH_TOWER_FOYER.get(), 0, structureManager, TwilightForestMod.prefix("lich_tower/tower_foyer"), placeContext);
+		super(TFStructurePieceTypes.LICH_TOWER_FOYER.get(), 0, structureManager, TFCommon.prefix("lich_tower/tower_foyer"), placeContext);
 
 		LichTowerUtil.addDefaultProcessors(this.placeSettings);
 
@@ -64,7 +64,7 @@ public final class LichTowerFoyer extends TwilightJigsawPiece implements PieceBe
 	@Override
 	protected void processJigsaw(TwilightJigsawPiece parent, StructurePiecesBuilder pieceAccessor, Structure.GenerationContext context, JigsawRecord connection, int jigsawIndex) {
 		if ("twilightforest:lich_tower/tower_base".equals(connection.target())) {
-			JigsawPlaceContext placeableJunction = JigsawPlaceContext.pickPlaceableJunction(this.templatePosition(), connection.pos(), connection.orientation(), this.structureManager, TwilightForestMod.prefix("lich_tower/tower_base"), "twilightforest:lich_tower/tower_base", context.random());
+			JigsawPlaceContext placeableJunction = JigsawPlaceContext.pickPlaceableJunction(this.templatePosition(), connection.pos(), connection.orientation(), this.structureManager, TFCommon.prefix("lich_tower/tower_base"), "twilightforest:lich_tower/tower_base", context.random());
 
 			if (placeableJunction == null)
 				return;
@@ -73,7 +73,7 @@ public final class LichTowerFoyer extends TwilightJigsawPiece implements PieceBe
 			pieceAccessor.addPiece(towerBase);
 			towerBase.addJigsaws(this, pieceAccessor, context);
 		} else if ("twilightforest:shelf".equals(connection.target()) && context.random().nextFloat() <= 0.5f) {
-			JigsawPlaceContext placeableJunction = JigsawPlaceContext.pickPlaceableJunction(this.templatePosition(), connection.pos(), connection.orientation(), this.structureManager, TwilightForestMod.prefix("lich_tower/foyer_decor"), "twilightforest:shelf", context.random());
+			JigsawPlaceContext placeableJunction = JigsawPlaceContext.pickPlaceableJunction(this.templatePosition(), connection.pos(), connection.orientation(), this.structureManager, TFCommon.prefix("lich_tower/foyer_decor"), "twilightforest:shelf", context.random());
 
 			// Don't want to place next to an existing shelf
 			if (placeableJunction == null || this.hasShelfNeighbor(connection.pos()))

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import tamaized.beanification.Component;
 import twilightforest.TFRegistries;
-import twilightforest.TwilightForestMod;
+import twilightforest.TFCommon;
 import twilightforest.datagen.data.*;
 import twilightforest.datagen.data.custom.*;
 import twilightforest.datagen.data.custom.stalactites.StalactiteGenerator;
@@ -116,7 +116,7 @@ public class DataGenerator {
 				WORLD_BUILDER,
 				Set.of(
 					"minecraft",
-					TwilightForestMod.ID
+					TFCommon.ID
 				)
 			)
 		);
@@ -130,7 +130,7 @@ public class DataGenerator {
 				worldProvider.getRegistryProvider(),
 				event.getReloadableLookupProvider(),
 				RELOADABLE_BUILDER,
-				Set.of(TwilightForestMod.ID)
+				Set.of(TFCommon.ID)
 			)
 		);
 
