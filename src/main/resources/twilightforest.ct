@@ -69,6 +69,7 @@ accessible field net/minecraft/client/multiplayer/ClientLevel rainSoundTime I
 accessible method net/minecraft/client/multiplayer/ClientLevel getSkyFlashTime ()I
 
 accessible field net/minecraft/world/entity/Entity dimensions Lnet/minecraft/world/entity/EntityDimensions;
+accessible field net/minecraft/world/entity/Entity stuckSpeedMultiplier Lnet/minecraft/world/phys/Vec3;
 
 accessible method net/minecraft/client/renderer/SkyRenderer renderSkyDisc (Lcom/mojang/renderpearl/api/commands/RenderPass;Lorg/joml/Vector3fc;)V
 accessible method net/minecraft/client/renderer/SkyRenderer renderDarkDisc (Lcom/mojang/renderpearl/api/commands/RenderPass;)V
