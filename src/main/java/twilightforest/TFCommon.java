@@ -5,6 +5,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -47,9 +49,11 @@ import twilightforest.entity.passive.*;
 import twilightforest.entity.passive.quest.QuestReloadListener;
 import twilightforest.events.LootEvents;
 import twilightforest.fabric.util.PartEntity;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.init.*;
 import twilightforest.init.custom.*;
 import twilightforest.item.travellers_gear.modifiers.TravellersModifier;
+import twilightforest.network.*;
 import twilightforest.util.HolidayEvent;
 import twilightforest.util.Restriction;
 import twilightforest.util.TFRemapper;
@@ -147,6 +151,49 @@ public final class TFCommon implements ModInitializer {
 		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(prefix("quest"), new QuestReloadListener());
 		StalactiteReloadListener.INSTANCE.registerListener();
 		structureTemplateDefinitions.registerListener();
+
+		PayloadTypeRegistry.clientboundPlay().register(AreaProtectionPacket.TYPE, AreaProtectionPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CreateMovingCicadaSoundPacket.TYPE, CreateMovingCicadaSoundPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(EnforceProgressionStatusPacket.TYPE, EnforceProgressionStatusPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MagicMapPacket.TYPE, MagicMapPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MazeMapPacket.TYPE, MazeMapPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MissingAdvancementToastPacket.TYPE, MissingAdvancementToastPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MovePlayerPacket.TYPE, MovePlayerPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ParticlePacket.TYPE, ParticlePacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SpawnCharmPacket.TYPE, SpawnCharmPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SpawnFallenLeafFromPacket.TYPE, SpawnFallenLeafFromPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(StructureProtectionPacket.TYPE, StructureProtectionPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(UpdateTFMultipartPacket.TYPE, UpdateTFMultipartPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(UpdateThrownPacket.TYPE, UpdateThrownPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LifedrainParticlePacket.TYPE, LifedrainParticlePacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(UpdateDeathTimePacket.TYPE, UpdateDeathTimePacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TFBossBarPacket.AddTFBossBarPacket.TYPE, TFBossBarPacket.AddTFBossBarPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TFBossBarPacket.UpdateTFBossBarStylePacket.TYPE, TFBossBarPacket.UpdateTFBossBarStylePacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SetMasonJarItemPacket.TYPE, SetMasonJarItemPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SyncQuestsPacket.TYPE, SyncQuestsPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TravellersWingsStatePacket.TYPE, TravellersWingsStatePacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CreatePortalItemEmitterPacket.TYPE, CreatePortalItemEmitterPacket.STREAM_CODEC);
+
+		PayloadTypeRegistry.serverboundPlay().register(PerformDoubleJumpPacket.TYPE, PerformDoubleJumpPacket.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SwapHotbarPacket.TYPE, SwapHotbarPacket.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(PerformSidestepPacket.TYPE, PerformSidestepPacket.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CycleMapSlotPacket.TYPE, CycleMapSlotPacket.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(UncraftingGuiPacket.TYPE, UncraftingGuiPacket.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(WipeOreMeterPacket.TYPE, WipeOreMeterPacket.STREAM_CODEC);
+
+		PayloadTypeRegistry.clientboundPlay().register(GogglesZoomPacket.TYPE, GogglesZoomPacket.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(GogglesZoomPacket.TYPE, GogglesZoomPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(GradualGlidePacket.TYPE, GradualGlidePacket.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(GradualGlidePacket.TYPE, GradualGlidePacket.STREAM_CODEC);
+
+		ServerPlayNetworking.registerGlobalReceiver(PerformDoubleJumpPacket.TYPE, (payload, context) -> PerformDoubleJumpPacket.handle(payload, PayloadContext.ofServer(context)));
+		ServerPlayNetworking.registerGlobalReceiver(SwapHotbarPacket.TYPE, (payload, context) -> SwapHotbarPacket.handle(payload, PayloadContext.ofServer(context)));
+		ServerPlayNetworking.registerGlobalReceiver(PerformSidestepPacket.TYPE, (payload, context) -> PerformSidestepPacket.handle(payload, PayloadContext.ofServer(context)));
+		ServerPlayNetworking.registerGlobalReceiver(CycleMapSlotPacket.TYPE, (payload, context) -> CycleMapSlotPacket.handle(payload, PayloadContext.ofServer(context)));
+		ServerPlayNetworking.registerGlobalReceiver(UncraftingGuiPacket.TYPE, (payload, context) -> UncraftingGuiPacket.handle(payload, PayloadContext.ofServer(context)));
+		ServerPlayNetworking.registerGlobalReceiver(WipeOreMeterPacket.TYPE, (payload, context) -> WipeOreMeterPacket.handle(payload, PayloadContext.ofServer(context)));
+		ServerPlayNetworking.registerGlobalReceiver(GogglesZoomPacket.TYPE, (payload, context) -> GogglesZoomPacket.handle(payload, PayloadContext.ofServer(context)));
+		ServerPlayNetworking.registerGlobalReceiver(GradualGlidePacket.TYPE, (payload, context) -> GradualGlidePacket.handle(payload, PayloadContext.ofServer(context)));
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, _) -> tfCommand.register(dispatcher, buildContext));
 

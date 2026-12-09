@@ -1,6 +1,7 @@
 package twilightforest.init;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import twilightforest.TFCommon;
 
@@ -24,5 +25,10 @@ public abstract class TFKeyBinds {
 
 	private static String addPrefix(String s) {
 		return "key." + TFCommon.ID + "." + s;
+	}
+
+	public static void register() {
+		KEY_MAPPINGS.forEach(KeyMappingHelper::registerKeyMapping);
+		TFCommon.LOGGER.info("Registering key mappings...");
 	}
 }

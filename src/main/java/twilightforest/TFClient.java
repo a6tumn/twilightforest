@@ -4,6 +4,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.*;
@@ -24,6 +28,8 @@ import net.minecraft.client.model.monster.zombie.BabyZombieModel;
 import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.item.ItemModels;
@@ -31,6 +37,7 @@ import net.minecraft.client.renderer.item.properties.conditional.ConditionalItem
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
@@ -54,6 +61,8 @@ import twilightforest.client.particle.*;
 import twilightforest.client.properties.*;
 import twilightforest.client.renderer.TFRenderPipelines;
 import twilightforest.client.renderer.armor.TFArmorRenderer;
+import twilightforest.client.renderer.armor.TFSimpleArmorRenderer;
+import twilightforest.client.renderer.armor.TravellersArmorRenderer;
 import twilightforest.client.renderer.block.*;
 import twilightforest.client.renderer.entity.*;
 import twilightforest.client.renderer.entity.layers.IceLayer;
@@ -64,10 +73,12 @@ import twilightforest.client.renderer.special.*;
 import twilightforest.client.renderer.tooltip.ItemDisplayTooltipComponent;
 import twilightforest.client.renderer.tooltip.PotionFlaskTooltipComponent;
 import twilightforest.client.renderer.tooltip.TravellersBeltTooltipComponent;
+import twilightforest.fabric.util.PayloadContext;
 import twilightforest.init.*;
 import twilightforest.item.PotionFlaskItem;
 import twilightforest.item.travellers_gear.TravellersArmorBeltItem;
 import twilightforest.item.travellers_gear.TravellersGogglesItem;
+import twilightforest.network.*;
 
 @Environment(EnvType.CLIENT)
 public final class TFClient implements ClientModInitializer {
@@ -77,6 +88,32 @@ public final class TFClient implements ClientModInitializer {
 	@Override
 	@SuppressWarnings("unchecked, rawtypes")
 	public void onInitializeClient() {
+		TFKeyBinds.register();
+
+		ClientPlayNetworking.registerGlobalReceiver(AreaProtectionPacket.TYPE, (payload, context) -> AreaProtectionPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(CreateMovingCicadaSoundPacket.TYPE, (payload, context) -> CreateMovingCicadaSoundPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(EnforceProgressionStatusPacket.TYPE, (payload, context) -> EnforceProgressionStatusPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(MagicMapPacket.TYPE, (payload, context) -> MagicMapPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(MazeMapPacket.TYPE, (payload, context) -> MazeMapPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(MissingAdvancementToastPacket.TYPE, (payload, context) -> MissingAdvancementToastPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(MovePlayerPacket.TYPE, (payload, context) -> MovePlayerPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(ParticlePacket.TYPE, (payload, context) -> ParticlePacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(SpawnCharmPacket.TYPE, (payload, context) -> SpawnCharmPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(SpawnFallenLeafFromPacket.TYPE, (payload, context) -> SpawnFallenLeafFromPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(StructureProtectionPacket.TYPE, (payload, context) -> StructureProtectionPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(UpdateTFMultipartPacket.TYPE, (payload, context) -> UpdateTFMultipartPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(UpdateThrownPacket.TYPE, (payload, context) -> UpdateThrownPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(LifedrainParticlePacket.TYPE, (payload, context) -> LifedrainParticlePacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(UpdateDeathTimePacket.TYPE, (payload, context) -> UpdateDeathTimePacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(TFBossBarPacket.AddTFBossBarPacket.TYPE, (payload, context) -> TFBossBarPacket.AddTFBossBarPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(TFBossBarPacket.UpdateTFBossBarStylePacket.TYPE, (payload, context) -> TFBossBarPacket.UpdateTFBossBarStylePacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(SetMasonJarItemPacket.TYPE, (payload, context) -> SetMasonJarItemPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(SyncQuestsPacket.TYPE, (payload, context) -> SyncQuestsPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(TravellersWingsStatePacket.TYPE, (payload, context) -> TravellersWingsStatePacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(CreatePortalItemEmitterPacket.TYPE, (payload, context) -> CreatePortalItemEmitterPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(GogglesZoomPacket.TYPE, (payload, context) -> GogglesZoomPacket.handle(payload, PayloadContext.ofClient(context)));
+		ClientPlayNetworking.registerGlobalReceiver(GradualGlidePacket.TYPE, (payload, context) -> GradualGlidePacket.handle(payload, PayloadContext.ofClient(context)));
+
 		CustomUnbakedBlockStateModel.register(TFCommon.prefix("connected_texture_block"), UnbakedConnectedTextureModel.MAP_CODEC);
 		CustomUnbakedBlockStateModel.register(TFCommon.prefix("force_field"), UnbakedForceFieldBlockStateModel.MAP_CODEC);
 		CustomUnbakedBlockStateModel.register(TFCommon.prefix("giant_block"), UnbakedGiantBlockStateModel.MAP_CODEC);
@@ -414,6 +451,62 @@ public final class TFClient implements ClientModInitializer {
 			case TravellersArmorBeltItem.Tooltip tooltip -> new TravellersBeltTooltipComponent(tooltip);
 			case TravellersGogglesItem.Tooltip tooltip -> new ItemDisplayTooltipComponent(tooltip);
 			default -> null;
+		});
+
+		ArmorRenderer.register(
+			context -> new TFSimpleArmorRenderer(context, FieryArmorModel::new, TFModelLayers.ARCTIC_ARMOR_INNER, TFModelLayers.ARCTIC_ARMOR_OUTER),
+			TFItems.ARCTIC_HELMET.value(), TFItems.ARCTIC_CHESTPLATE.value(), TFItems.ARCTIC_LEGGINGS.value(), TFItems.ARCTIC_BOOTS.value()
+		);
+		ArmorRenderer.register(
+			context -> new TFSimpleArmorRenderer(context, FieryArmorModel::new, TFModelLayers.FIERY_ARMOR_INNER, TFModelLayers.FIERY_ARMOR_OUTER),
+			TFItems.FIERY_HELMET.value(), TFItems.FIERY_CHESTPLATE.value(), TFItems.FIERY_LEGGINGS.value(), TFItems.FIERY_BOOTS.value()
+		);
+		ArmorRenderer.register(
+			TravellersArmorRenderer::new,
+			TFItems.TRAVELLERS_GOGGLES.value(), TFItems.TRAVELLERS_VEST.value(), TFItems.TRAVELLERS_GLOVES.value(), TFItems.TRAVELLERS_WINGS.value(), TFItems.TRAVELLERS_BELT.value(), TFItems.TRAVELLERS_BOOTS.value()
+		);
+		ArmorRenderer.register(
+			context -> new TFSimpleArmorRenderer(context, TFArmorModel::new, TFModelLayers.KNIGHTMETAL_ARMOR_INNER, TFModelLayers.KNIGHTMETAL_ARMOR_OUTER),
+			TFItems.KNIGHTMETAL_HELMET.value(), TFItems.KNIGHTMETAL_CHESTPLATE.value(), TFItems.KNIGHTMETAL_LEGGINGS.value(), TFItems.KNIGHTMETAL_BOOTS.value()
+		);
+		ArmorRenderer.register(
+			context -> new TFSimpleArmorRenderer(context, TFArmorModel::new, TFModelLayers.PHANTOM_ARMOR_INNER, TFModelLayers.PHANTOM_ARMOR_OUTER),
+			TFItems.PHANTOM_HELMET.value(), TFItems.PHANTOM_CHESTPLATE.value()
+		);
+		ArmorRenderer.register(
+			context -> new TFSimpleArmorRenderer(context, YetiArmorModel::new, TFModelLayers.YETI_ARMOR_INNER, TFModelLayers.YETI_ARMOR_OUTER),
+			TFItems.YETI_HELMET.value(), TFItems.YETI_CHESTPLATE.value(), TFItems.YETI_LEGGINGS.value(), TFItems.YETI_BOOTS.value()
+		);
+
+		ModelLoadingPlugin.register(pluginContext -> {
+			pluginContext.addModel(
+				ShieldLayer.SHIELD_MODEL,
+				new SimpleUnbakedExtraModel<>(
+					ShieldLayer.LOC,
+					(resolvedModel, modelBaker) -> resolvedModel.bakeTopGeometry(resolvedModel.getTopTextureSlots(), modelBaker, BlockModelRotation.IDENTITY)
+				)
+			);
+
+			pluginContext.addModel(
+				JarRenderer.JAR_MODEL,
+				new SimpleUnbakedExtraModel<>(
+					JarRenderer.JAR_MODEL_LOCATION,
+					(_, modelBaker) -> SimpleModelWrapper.bake(modelBaker, JarRenderer.JAR_MODEL_LOCATION, BlockModelRotation.IDENTITY)
+				)
+			);
+
+			for (JarRenderer.LidResource lid : JarRenderer.LID_LOCATION_LIST.get()) {
+				ExtraModelKey<BlockStateModelPart> key = JarRenderer.LIDS.get().get(lid.lid());
+				if (key != null) {
+					pluginContext.addModel(
+						key,
+						new SimpleUnbakedExtraModel<>(
+							lid.modelLocation(),
+							(_, modelBaker) -> SimpleModelWrapper.bake(modelBaker, lid.modelLocation(), BlockModelRotation.IDENTITY)
+						)
+					);
+				}
+			}
 		});
 	}
 }
