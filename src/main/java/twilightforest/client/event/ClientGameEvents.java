@@ -3,9 +3,14 @@ package twilightforest.client.event;
 import com.ibm.icu.text.RuleBasedNumberFormat;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.SplashRenderer;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -26,13 +31,11 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
-import tamaized.beanification.connector.fml.RequiresDist;
+import tamaized.beanification.PostConstruct;
+import tamaized.beanification.connector.fabric.RequiresEnv;
 import twilightforest.TFCommon;
 import tamaized.beanification.Autowired;
 import twilightforest.block.GiantBlock;
@@ -59,7 +62,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-@RequiresDist(Dist.CLIENT)
+@RequiresEnv(EnvType.CLIENT)
 @tamaized.beanification.Component
 public class ClientGameEvents {
 	private final VoxelShape GIANT_BLOCK = Shapes.box(0.0D, 0.0D, 0.0D, 4.0D, 4.0D, 4.0D);
@@ -74,16 +77,16 @@ public class ClientGameEvents {
 	private final AuroraRenderer auroraRenderer = new AuroraRenderer();
 
 	@Autowired
-	@RequiresDist(Dist.CLIENT)
+	@RequiresEnv(EnvType.CLIENT)
 	private HolderMatcher holderMatcher;
 
 	@SuppressWarnings("DuplicatedCode")
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(this::addCustomTooltips);
-		bus.addListener(this::clientTick);
-		bus.addListener(this::customizeSplashes);
-		bus.addListener(this::clearEntityRenderUtilMap);
+	@PostConstruct
+	private void setup() {
+		ItemTooltipCallback.EVENT.register(this::addCustomTooltips);
+		ClientTickEvents.END_CLIENT_TICK.register(this::clientTick);
+		ScreenEvents.AFTER_INIT.register(this::customizeSplashes);
+		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> ScreenEvents.remove(screen).register(this::clearEntityRenderUtilMap));
 		bus.addListener(this::endAuroraFrame);
 		bus.addListener(this::killVignette);
 		bus.addListener(this::removeHostileMountHealth);
@@ -104,8 +107,8 @@ public class ClientGameEvents {
 		bus.addListener(MapDataManager::clearCache);
 	}
 
-	private void customizeSplashes(ScreenEvent.Init.Post event) {
-		if (event.getScreen() instanceof TitleScreen title) {
+	private void customizeSplashes(Minecraft client, Screen screen, int scaledWidth, int scaledHeight) {
+		if (screen instanceof TitleScreen title) {
 			SplashRenderer renderer = title.splash;
 			if (renderer != null) {
 				LocalDate date = LocalDate.now();
@@ -117,7 +120,7 @@ public class ClientGameEvents {
 		}
 	}
 
-	private void clearEntityRenderUtilMap(ScreenEvent.Closing event) {
+	private void clearEntityRenderUtilMap(Screen screen) {
 		EntityCache.clearCache();
 	}
 
@@ -179,16 +182,14 @@ public class ClientGameEvents {
 		}
 	}
 
-	private void clientTick(ClientTickEvent.Post event) {
-		Minecraft mc = Minecraft.getInstance();
-
-		if (!mc.isPaused()) {
+	private void clientTick(Minecraft client) {
+		if (!client.isPaused()) {
 			time++;
 
 			lastAurora = aurora;
-			if (mc.level != null && mc.getCameraEntity() != null && !TFConfig.getValidAuroraBiomes(mc.level.registryAccess()).isEmpty()) {
-				RegistryAccess access = mc.level.registryAccess();
-				Holder<Biome> biome = mc.level.getBiome(mc.getCameraEntity().blockPosition());
+			if (client.level != null && client.getCameraEntity() != null && !TFConfig.getValidAuroraBiomes(client.level.registryAccess()).isEmpty()) {
+				RegistryAccess access = client.level.registryAccess();
+				Holder<Biome> biome = client.level.getBiome(client.getCameraEntity().blockPosition());
 				if (TFConfig.getValidAuroraBiomes(access).stream().anyMatch(c -> holderMatcher.match(c, biome)))
 					aurora++;
 				else
@@ -200,27 +201,27 @@ public class ClientGameEvents {
 
 			BugModelAnimationHelper.animate();
 
-			if (mc.level != null) {
-				if (mc.level.getSkyFlashTime() > 0) {
-					MagicPaintingRenderer.lastLightning = mc.level.getGameTime();
+			if (client.level != null) {
+				if (client.level.getSkyFlashTime() > 0) {
+					MagicPaintingRenderer.lastLightning = client.level.getGameTime();
 				}
 
-				if (TFConfig.firstPersonEffects && mc.player != null) {
+				if (TFConfig.firstPersonEffects && client.player != null) {
 					HashSet<ChunkPos> chunksInRange = new HashSet<>();
 					for (int x = -16; x <= 16; x += 16) {
 						for (int z = -16; z <= 16; z += 16) {
-							chunksInRange.add(new ChunkPos((int) (mc.player.getX() + x) >> 4, (int) (mc.player.getZ() + z) >> 4));
+							chunksInRange.add(new ChunkPos((int) (client.player.getX() + x) >> 4, (int) (client.player.getZ() + z) >> 4));
 						}
 					}
 					for (ChunkPos pos : chunksInRange) {
-						if (mc.level.getChunk(pos.x(), pos.z(), ChunkStatus.FULL, false) != null) {
-							List<BlockEntity> beanstalksInChunk = mc.level.getChunk(pos.x(), pos.z()).getBlockEntities().values().stream()
+						if (client.level.getChunk(pos.x(), pos.z(), ChunkStatus.FULL, false) != null) {
+							List<BlockEntity> beanstalksInChunk = client.level.getChunk(pos.x(), pos.z()).getBlockEntities().values().stream()
 								.filter(blockEntity -> blockEntity instanceof GrowingBeanstalkBlockEntity beanstalkBlock && beanstalkBlock.isBeanstalkRumbling())
 								.toList();
 							if (!beanstalksInChunk.isEmpty()) {
 								BlockEntity beanstalk = beanstalksInChunk.getFirst();
-								Player player = mc.player;
-								shakeIntensity = (float) (1.0F - mc.player.distanceToSqr(Vec3.atCenterOf(beanstalk.getBlockPos())) / Math.pow(16, 2));
+								Player player = client.player;
+								shakeIntensity = (float) (1.0F - client.player.distanceToSqr(Vec3.atCenterOf(beanstalk.getBlockPos())) / Math.pow(16, 2));
 								if (shakeIntensity > 0) {
 									player.snapTo(player.getX(), player.getY(), player.getZ(),
 										player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * shakeIntensity,
@@ -245,15 +246,13 @@ public class ClientGameEvents {
 		}
 	}
 
-	private void addCustomTooltips(ItemTooltipEvent event) {
-		ItemStack item = event.getItemStack();
-
-		if (item.has(TFDataComponents.EMPERORS_CLOTH)) {
-			event.getToolTip().add(1, EMPERORS_CLOTH_TOOLTIP);
+	private void addCustomTooltips(ItemStack stack, Item.TooltipContext tooltipContext, TooltipFlag tooltipFlag, List<Component> lines) {
+		if (stack.has(TFDataComponents.EMPERORS_CLOTH.value())) {
+			lines.add(1, EMPERORS_CLOTH_TOOLTIP);
 		}
 
-		if (item.is(TFItemTags.WIP)) {
-			event.getToolTip().add(WIP_TEXT);
+		if (stack.is(TFItemTags.WIP)) {
+			lines.add(WIP_TEXT);
 		}
 	}
 
