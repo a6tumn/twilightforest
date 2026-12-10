@@ -9,9 +9,9 @@ import net.minecraft.commands.arguments.LootTableArgument;
 import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -20,13 +20,13 @@ import twilightforest.block.entity.spawner.SinisterSpawnerBlockEntity;
 
 @tamaized.beanification.Component
 public class SinisterSpawnerCommand {
-	public static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLE = (context, builder) -> {
-		RegistryAccess.Frozen registryAccess = context.getSource().getServer().registryAccess();
-
-		var lootTables = registryAccess.lookupOrThrow(Registries.LOOT_TABLE).listElements().map(holder -> holder.key().identifier());
-
-		return SuggestionContext.suggestResource(lootTables, builder);
-	};
+	public static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLE = SuggestionProviders.serverOnly((server, _, builder) -> {
+			var lootTables = server.registryAccess()
+				.lookupOrThrow(Registries.LOOT_TABLE)
+				.listElements()
+				.map(holder -> holder.key().identifier());
+			return SuggestionContext.suggestResource(lootTables, builder);
+	});
 
 	public LiteralArgumentBuilder<CommandSourceStack> register() {
 		return Commands.literal("sinister_spawner")
