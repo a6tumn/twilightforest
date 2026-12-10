@@ -154,7 +154,7 @@ public class ClientGameEvents {
 					event.getRenderPass(),
 					buffer.buildOrThrow(),
 					alpha,
-					Mth.abs((int) mc.level.getBiomeManager().biomeZoomSeed),
+					1, // FIXME 26.4
 					(float) pos.x(),
 					(float) pos.y(),
 					(float) pos.z()

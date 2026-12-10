@@ -14,6 +14,7 @@ import net.minecraft.world.phys.HitResult;
 import twilightforest.init.TFDamageTypes;
 import twilightforest.init.TFEntities;
 
+// FIXME 26.4
 public class IceSnowball extends TFThrowable implements ItemSupplier {
 
 	private static final int DAMAGE = 2;
@@ -29,7 +30,7 @@ public class IceSnowball extends TFThrowable implements ItemSupplier {
 	@Override
 	public void tick() {
 		super.tick();
-		this.makeTrail(ParticleTypes.ITEM_SNOWBALL, 2);
+		//this.makeTrail(ParticleTypes.ITEM_SNOWBALL, 2);
 	}
 
 	@Override
@@ -48,7 +49,7 @@ public class IceSnowball extends TFThrowable implements ItemSupplier {
 	public void handleEntityEvent(byte id) {
 		if (id == EntityEvent.DEATH) {
 			for (int j = 0; j < 8; ++j) {
-				this.level().addParticle(ParticleTypes.ITEM_SNOWBALL, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+				//this.level().addParticle(ParticleTypes.ITEM_SNOWBALL, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
 			}
 		} else {
 			super.handleEntityEvent(id);

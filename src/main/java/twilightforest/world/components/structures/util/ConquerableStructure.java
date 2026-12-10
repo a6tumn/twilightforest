@@ -21,15 +21,16 @@ import twilightforest.world.components.structures.start.TFStructureStart;
 import java.util.Optional;
 import java.util.function.Predicate;
 
+// FIXME 26.4
 public abstract class ConquerableStructure extends LandmarkStructure implements CustomStructureData {
 	public ConquerableStructure(Optional<DecorationConfig> decorationConfig, boolean centerInChunk, Optional<Holder<MapDecorationType>> structureIcon, StructureSettings structureSettings) {
 		super(decorationConfig, centerInChunk, structureIcon, structureSettings);
 	}
 
-	@Override
+	/*@Override
 	public StructureStart generate(Holder<Structure> selected, ResourceKey<Level> dimension, RegistryAccess registryAccess, ChunkGenerator chunkGen, BiomeSource biomeSource, Climate.Sampler climateSampler, RandomState randomState, StructureTemplateManager templateManager, long seed, ChunkPos chunkPos, int references, LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> isValidBiome) {
 		return this.generateCustom(registryAccess, chunkGen, biomeSource, climateSampler, randomState, templateManager, seed, chunkPos, references, heightAccessor, isValidBiome);
-	}
+	}*/
 
 	// [VANILLA COPY] Structure.generate
 	//  StructureStart construction swapped for TFStructureStart construction

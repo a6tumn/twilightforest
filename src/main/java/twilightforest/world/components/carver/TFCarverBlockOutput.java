@@ -19,7 +19,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+//import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
 import org.apache.commons.lang3.mutable.MutableBoolean;
@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+// FIXME 26.4
 public class TFCarverBlockOutput implements CarverOutput, BlockCarver {
 
 	private final BlockAwareCarver carver;
@@ -37,7 +38,7 @@ public class TFCarverBlockOutput implements CarverOutput, BlockCarver {
 
 	private final ChunkAccess chunk;
 
-	private final WorldGenerationContext context;
+	//private final WorldGenerationContext context;
 
 	@Nullable
 	private final Filter filter;
@@ -53,7 +54,7 @@ public class TFCarverBlockOutput implements CarverOutput, BlockCarver {
 
 	private final PositionalRandomFactory oreRandom;
 
-	private final Supplier<Function<BlockPos, Holder<Biome>>> biomeGetter;
+	//private final Supplier<Function<BlockPos, Holder<Biome>>> biomeGetter;
 
 	public TFCarverBlockOutput(BlockAwareCarver carver, CarverOutput mask, ChunkGenerator generator, ChunkAccess chunk, Blender blender, NoiseChunk noiseChunk, RandomState randomState, BiomeManager biomeManager, @Nullable WorldGenRegion level, MaterialRule materialRule) {
 		this.carver = carver;
@@ -63,10 +64,10 @@ public class TFCarverBlockOutput implements CarverOutput, BlockCarver {
 		this.randomState = randomState;
 		this.level = level;
 		this.materialRule = materialRule;
-		context = new WorldGenerationContext(generator, chunk.getHeightAccessorForGeneration());
+		//context = new WorldGenerationContext(generator, chunk.getHeightAccessorForGeneration());
 		filter = blender.getCarvingFilter();
 		oreRandom = randomState.getOrCreateRandomFactory(Identifier.withDefaultNamespace("ore"));
-		biomeGetter = Suppliers.memoize(() -> biomeManager.withDifferentSource(generator.getBiomeSource().createUncachedResolver(randomState))::getBiome);
+		//biomeGetter = Suppliers.memoize(() -> biomeManager.withDifferentSource(generator.getBiomeSource().createUncachedResolver(randomState))::getBiome);
 	}
 
 	@Override
@@ -121,7 +122,7 @@ public class TFCarverBlockOutput implements CarverOutput, BlockCarver {
 		if (isSurface.isTrue()) {
 			BlockPos posDown = pos.relative(Direction.DOWN);
 			if (chunk.getBlockState(posDown).is(Blocks.DIRT)) {
-				@SuppressWarnings("deprecation") Optional<BlockState> topMaterial = randomState.surfaceSystem().topMaterial(
+				/*@SuppressWarnings("deprecation") Optional<BlockState> topMaterial = randomState.surfaceSystem().topMaterial(
 					materialRule,
 					randomState,
 					context,
@@ -136,7 +137,7 @@ public class TFCarverBlockOutput implements CarverOutput, BlockCarver {
 					if (!state.getFluidState().isEmpty()) {
 						chunk.markPosForPostProcessing(posDown);
 					}
-				});
+				});*/
 			}
 		}
 

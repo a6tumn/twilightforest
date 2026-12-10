@@ -55,7 +55,7 @@ public class TFRenderPipelines {
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
 		.build();
 
-	public static final RenderPipeline SHADOW_CLONE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+	public static final RenderPipeline SHADOW_CLONE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET) // FIXME 26.4
 		.withLocation("pipeline/entity_translucent_cull")
 		.withShaderDefine("ALPHA_CUTOUT", 0.1F)
 		.withCull(false)
