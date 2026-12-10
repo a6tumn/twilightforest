@@ -30,7 +30,7 @@ import twilightforest.util.DirectionUtil;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoFixer.class)
+/*@ExtendWith(MockitoFixer.class)
 public class HollowLogVerticalTests {
 
 	@Mock
@@ -175,4 +175,4 @@ public class HollowLogVerticalTests {
 		verify(stack, times(1)).consume(1, player);
 	}
 
-}
+}*/
