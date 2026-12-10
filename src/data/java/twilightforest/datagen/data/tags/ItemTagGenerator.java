@@ -265,6 +265,17 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		this.tag(Tags.Items.TOOLS_SHIELD).add(TFItems.KNIGHTMETAL_SHIELD.key());
 		this.tag(Tags.Items.TOOLS_BOW).add(TFItems.TRIPLE_BOW.key(), TFItems.SEEKER_BOW.key(), TFItems.ICE_BOW.key(), TFItems.ENDER_BOW.key());
 
+		this.tag(TFItemTags.REPAIRS_IRONWOOD_ARMOR).add(TFItems.IRONWOOD_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_STEELEAF_ARMOR).add(TFItems.STEELEAF_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_NAGA_ARMOR).add(TFItems.NAGA_SCALE.key());
+		this.tag(TFItemTags.REPAIRS_FIERY_ARMOR).add(TFItems.FIERY_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_KNIGHTMETAL_ARMOR).add(TFItems.KNIGHTMETAL_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_PHANTOM_ARMOR).add(TFItems.KNIGHTMETAL_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_ARCTIC_ARMOR).add(TFItems.ARCTIC_FUR.key());
+		this.tag(TFItemTags.REPAIRS_YETI_ARMOR).add(TFItems.ALPHA_YETI_FUR.key());
+		this.tag(TFItemTags.REPAIRS_TRAVELLERS_GEAR).add(TFItems.TANNED_LEATHER.key());
+		this.tag(TFItemTags.REPAIRS_GLASS_TOOLS).add(BlockItemIds.GLASS.item());
+
 		this.tag(TFItemTags.PAPER).add(ItemIds.PAPER);
 		this.tag(TFItemTags.FIERY_VIAL).add(TFItems.FIERY_BLOOD.key(), TFItems.FIERY_TEARS.key());
 		this.tag(TFItemTags.ARCTIC_FUR).add(TFItems.ARCTIC_FUR.key());
