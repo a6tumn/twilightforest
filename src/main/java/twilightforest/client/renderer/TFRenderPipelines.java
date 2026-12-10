@@ -56,10 +56,18 @@ public class TFRenderPipelines {
 		.build();
 
 	public static final RenderPipeline SHADOW_CLONE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET) // FIXME 26.4
+		.withVertexShader("core/entity")
+		.withFragmentShader("core/entity")
 		.withLocation("pipeline/entity_translucent_cull")
 		.withShaderDefine("ALPHA_CUTOUT", 0.1F)
-		.withCull(false)
 		.withColorTargetState(new ColorTargetState(SHADOW))
+		.withCull(false)
+		.withVertexBinding(0, DefaultVertexFormat.ENTITY)
+		.withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.withDepthStencilState(DepthStencilState.DEFAULT)
+		.withBindGroupLayout(BindGroupLayouts.LIGHTING)
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER2)
 		.build();
 }
