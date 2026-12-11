@@ -9,10 +9,10 @@ import twilightforest.init.TFStructurePieceTypes;
 
 public class NagaCourtyardHedgePadderComponent extends NagaCourtyardHedgeAbstractComponent {
 	public NagaCourtyardHedgePadderComponent(StructurePieceSerializationContext ctx, CompoundTag nbt) {
-		super(ctx, TFStructurePieceTypes.TFNCPd.get(), nbt, TFCommon.prefix("courtyard/hedge_between"), TFCommon.prefix("courtyard/hedge_between_big"));
+		super(ctx, TFStructurePieceTypes.TFNCPd.value(), nbt, TFCommon.prefix("courtyard/hedge_between"), TFCommon.prefix("courtyard/hedge_between_big"));
 	}
 
 	public NagaCourtyardHedgePadderComponent(StructureTemplateManager manager, int i, int x, int y, int z, Rotation rotation) {
-		super(manager, TFStructurePieceTypes.TFNCPd.get(), i, x, y, z, rotation, TFCommon.prefix("courtyard/hedge_between"), TFCommon.prefix("courtyard/hedge_between_big"));
+		super(manager, TFStructurePieceTypes.TFNCPd.value(), i, x, y, z, rotation, TFCommon.prefix("courtyard/hedge_between"), TFCommon.prefix("courtyard/hedge_between_big"));
 	}
 }

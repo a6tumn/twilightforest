@@ -13,11 +13,11 @@ public class IceTowerDecorator extends TFStructureDecorator {
 	private static IceTowerRandomBlockSelectorFactory iceTower;
 
 	public IceTowerDecorator() {
-		this.blockState = TFBlocks.AURORA_BLOCK.get().defaultBlockState();
+		this.blockState = TFBlocks.AURORA_BLOCK.value().defaultBlockState();
 		this.accentState = Blocks.BIRCH_PLANKS.defaultBlockState();
 		this.fenceState = Blocks.OAK_FENCE.defaultBlockState();
 		this.stairState = Blocks.BIRCH_STAIRS.defaultBlockState();
-		this.pillarState = TFBlocks.AURORA_PILLAR.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+		this.pillarState = TFBlocks.AURORA_PILLAR.value().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
 		this.platformState = Blocks.BIRCH_SLAB.defaultBlockState();
 		this.floorState = Blocks.BIRCH_PLANKS.defaultBlockState();
 		this.randomBlocks = iceTower.make();

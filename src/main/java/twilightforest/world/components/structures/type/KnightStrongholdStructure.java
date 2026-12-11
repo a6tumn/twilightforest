@@ -34,7 +34,7 @@ public class KnightStrongholdStructure extends ControlledSpawningStructure {
 
 	@Override
 	public StructureType<?> type() {
-		return TFStructureTypes.KNIGHT_STRONGHOLD.get();
+		return TFStructureTypes.KNIGHT_STRONGHOLD.value();
 	}
 
 	@Override

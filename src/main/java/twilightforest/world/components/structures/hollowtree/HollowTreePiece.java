@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import twilightforest.block.CritterBlock;
+import twilightforest.entity.monster.SwarmSpider;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFEntities;
 import twilightforest.loot.TFLootTables;
@@ -47,7 +48,7 @@ public abstract class HollowTreePiece extends StructurePiece {
 	public static final BlockStateProvider DEFAULT_DUNGEON_LOOT_BLOCK = BlockStateProvider.of(Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
 
 	public static final ResourceKey<LootTable> DEFAULT_DUNGEON_LOOT_TABLE = TFLootTables.TREE_CACHE;
-	public static final Holder<EntityType<?>> DEFAULT_DUNGEON_MONSTER = TFEntities.SWARM_SPIDER;
+	public static final Holder<EntityType<SwarmSpider>> DEFAULT_DUNGEON_MONSTER = TFEntities.SWARM_SPIDER;
 
 	protected HollowTreePiece(StructurePieceType type, int genDepth, BoundingBox boundingBox) {
 		super(type, genDepth, boundingBox);

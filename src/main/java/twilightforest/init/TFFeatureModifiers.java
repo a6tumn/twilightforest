@@ -22,7 +22,7 @@ public final class TFFeatureModifiers {
 	public static final Holder<TrunkPlacerType<BranchingTrunkPlacer>> TRUNK_BRANCHING = registryUtil.registerTrunkPlacerType("branching_trunk_placer", new TrunkPlacerType<>(BranchingTrunkPlacer.CODEC));
 	public static final Holder<TrunkPlacerType<TrunkRiser>> TRUNK_RISER = registryUtil.registerTrunkPlacerType("trunk_mover_upper", new TrunkPlacerType<>(TrunkRiser.CODEC));
 
-	public static final Holder<FoliagePlacerType<?>> FOLIAGE_SPHEROID = registryUtil.registerFoliagePlacerType("spheroid_foliage_placer", new FoliagePlacerType<>(LeafSpheroidFoliagePlacer.CODEC));
+	public static final Holder<FoliagePlacerType<LeafSpheroidFoliagePlacer>> FOLIAGE_SPHEROID = registryUtil.registerFoliagePlacerType("spheroid_foliage_placer", new FoliagePlacerType<>(LeafSpheroidFoliagePlacer.CODEC));
 
 	public static final Holder<TreeDecoratorType<TreeCorePlacer>> CORE_PLACER = registryUtil.registerTreeDecoratorType("core_placer", new TreeDecoratorType<>(TreeCorePlacer.CODEC));
 	public static final Holder<TreeDecoratorType<TrunkSideDecorator>> TRUNKSIDE_DECORATOR = registryUtil.registerTreeDecoratorType("trunkside_decorator", new TreeDecoratorType<>(TrunkSideDecorator.CODEC));

@@ -31,6 +31,7 @@ import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
@@ -196,7 +197,7 @@ public class RegistryUtil {
 		);
 	}
 
-	public Holder<FoliagePlacerType<?>> registerFoliagePlacerType(String name, FoliagePlacerType<?> value) {
+	public <T extends FoliagePlacer> Holder<FoliagePlacerType<T>> registerFoliagePlacerType(String name, FoliagePlacerType<T> value) {
 		return Registry.registerForHolder(
 			BuiltInRegistries.FOLIAGE_PLACER_TYPE,
 			TFCommon.prefix(name),

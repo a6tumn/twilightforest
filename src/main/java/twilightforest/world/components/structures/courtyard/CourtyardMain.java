@@ -42,12 +42,12 @@ public class CourtyardMain extends StructureMazeGenerator {
 	private static StructureTemplateDefinitions structureTemplateDefinitions;
 
 	public CourtyardMain(StructurePieceSerializationContext ctx, CompoundTag nbt) {
-		super(ctx.structureTemplateManager(), TFStructurePieceTypes.TFNCMn.get(), nbt);
+		super(ctx.structureTemplateManager(), TFStructurePieceTypes.TFNCMn.value(), nbt);
 	}
 
 	@SuppressWarnings("this-escape")
 	public CourtyardMain(RandomSource rand, int i, int x, int y, int z, StructureTemplateManager structureManager) {
-		super(TFStructurePieceTypes.TFNCMn.get(), rand, i, ROW_OF_CELLS, ROW_OF_CELLS, x, y, z, structureManager);
+		super(TFStructurePieceTypes.TFNCMn.value(), rand, i, ROW_OF_CELLS, ROW_OF_CELLS, x, y, z, structureManager);
 
 		this.setOrientation(Direction.NORTH);
 

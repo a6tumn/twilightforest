@@ -30,7 +30,7 @@ public class AuroraPalaceStructure extends ControlledSpawningStructure {
 
 	@Override
 	public StructureType<?> type() {
-		return TFStructureTypes.AURORA_PALACE.get();
+		return TFStructureTypes.AURORA_PALACE.value();
 	}
 
 }

@@ -59,6 +59,6 @@ public final class CourtyardTerraceTemplateProcessor implements StructureProcess
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.COURTYARD_TERRACE.get();
+		return TFStructureProcessors.COURTYARD_TERRACE.value();
 	}
 }

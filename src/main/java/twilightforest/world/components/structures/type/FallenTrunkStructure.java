@@ -114,7 +114,7 @@ public class FallenTrunkStructure extends Structure implements CustomDensitySour
 
 	@Override
 	public StructureType<?> type() {
-		return TFStructureTypes.FALLEN_TRUNK.get();
+		return TFStructureTypes.FALLEN_TRUNK.value();
 	}
 
 	@Override

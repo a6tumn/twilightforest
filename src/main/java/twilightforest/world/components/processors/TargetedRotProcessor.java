@@ -43,6 +43,6 @@ public final class TargetedRotProcessor implements StructureProcessor {
 
 	@Override
 	public MapCodec<? extends StructureProcessor> codec() {
-		return TFStructureProcessors.TARGETED_ROT.get();
+		return TFStructureProcessors.TARGETED_ROT.value();
 	}
 }

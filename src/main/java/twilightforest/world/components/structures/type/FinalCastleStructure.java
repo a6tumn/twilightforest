@@ -30,7 +30,7 @@ public class FinalCastleStructure extends ControlledSpawningStructure {
 
 	@Override
 	public StructureType<?> type() {
-		return TFStructureTypes.FINAL_CASTLE.get();
+		return TFStructureTypes.FINAL_CASTLE.value();
 	}
 
 }

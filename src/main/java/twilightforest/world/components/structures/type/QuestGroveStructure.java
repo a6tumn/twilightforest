@@ -29,7 +29,7 @@ public class QuestGroveStructure extends ConquerableStructure {
 
 	@Override
 	public StructureType<?> type() {
-		return TFStructureTypes.QUEST_GROVE.get();
+		return TFStructureTypes.QUEST_GROVE.value();
 	}
 
 }

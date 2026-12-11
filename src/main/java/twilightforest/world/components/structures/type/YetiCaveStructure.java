@@ -45,7 +45,7 @@ public class YetiCaveStructure extends ControlledSpawningStructure implements Cu
 
 	@Override
 	public StructureType<?> type() {
-		return TFStructureTypes.YETI_CAVE.get();
+		return TFStructureTypes.YETI_CAVE.value();
 	}
 
 	@SuppressWarnings("UnnecessaryLocalVariable")
