@@ -28,8 +28,8 @@ public class CapabilityEvents {
 
 	@PostConstruct
 	private void setup() {
-		TFCommonEvents.ENTITY_TICK.register(this::updateShields);
-		TFCommonEvents.PLAYER_TICK.register(this::updatePlayerCaps);
+		TFCommonEvents.ENTITY_TICK_POST.register(this::updateShields);
+		TFCommonEvents.PLAYER_TICK_POST.register(this::updatePlayerCaps);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::absorbShieldHits);
 		ServerPlayerEvents.AFTER_RESPAWN.register(this::spawnInTFIfNecessary);
 		ServerPlayerEvents.JOIN.register(this::playerLogsIn);

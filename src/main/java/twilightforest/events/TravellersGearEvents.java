@@ -41,9 +41,6 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
@@ -75,10 +72,10 @@ public class TravellersGearEvents {
 		TFCommonEvents.PROJECTILE_IMPACT.register(this::magnetizeArrows);
 		TFCommonEvents.PROJECTILE_IMPACT.register(this::performPerfectDodge);
 		bus.addListener(this::reduceSlimySolesFallDamage);
-		bus.addListener(this::tickMovementModifiers);
-		bus.addListener(this::performStealth);
-		bus.addListener(this::disableHighStepWhileSneaking);
-		bus.addListener(this::updateOtherModifiers);
+		TFCommonEvents.PLAYER_TICK_PRE.register(this::tickMovementModifiers);
+		TFCommonEvents.PLAYER_TICK_POST.register(this::performStealth);
+		TFCommonEvents.PLAYER_TICK_PRE.register(this::disableHighStepWhileSneaking);
+		TFCommonEvents.ENTITY_TICK_POST.register(this::updateOtherModifiers);
 		bus.addListener(this::cancelSlimySolesJump);
 		bus.addListener(this::activateAndDeactivateTravellersModifiers);
 		bus.addListener(this::cancelCombiningTravellersGear);
@@ -179,8 +176,7 @@ public class TravellersGearEvents {
 		livingEntity.setAttached(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
 	}
 
-	private void tickMovementModifiers(PlayerTickEvent.Pre event) {
-		Player player = event.getEntity();
+	private void tickMovementModifiers(Player player) {
 		Boolean hasDoubleJump = null;
 		if (!TravellersModifiersManager.isModifierActive(player, TravellersModifiersManager.DOUBLE_JUMP_MODIFIER))
 			hasDoubleJump = false;
@@ -199,12 +195,16 @@ public class TravellersGearEvents {
 			boolean modifierActive = TravellersModifiersManager.isModifierActive(player, TravellersModifiersManager.GRADUAL_GLIDE_MODIFIER);
 			if (!modifierActive && player.getAttachedOrCreate(TFDataAttachments.IS_GRADUALLY_GLIDING)) {
 				player.setAttached(TFDataAttachments.IS_GRADUALLY_GLIDING, false);
-				PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new GradualGlidePacket(false, player.getUUID()));
+				GradualGlidePacket packet = new GradualGlidePacket(false, player.getUUID());
+				for (ServerPlayer serverPlayer : PlayerLookup.tracking(player))
+					ServerPlayNetworking.send(serverPlayer, packet);
+				if (player instanceof ServerPlayer serverPlayer)
+					ServerPlayNetworking.send(serverPlayer, packet);
 			}
 		}
 
 		//reset double jump wing anim if on the ground
-		if (event.getEntity().level().isClientSide()) {
+		if (player.level().isClientSide()) {
 			if (player.getAttachedOrCreate(TFDataAttachments.TRAVELLERS_WINGS_ANIM).doubleJump && player.onGround()) {
 				player.getAttachedOrCreate(TFDataAttachments.TRAVELLERS_WINGS_ANIM).doubleJump = false;
 			}
@@ -213,14 +213,13 @@ public class TravellersGearEvents {
 		TravellersGearLogic.travellersWingsSidestepCooldownSound(player);
 	}
 
-	private void performStealth(PlayerTickEvent.Post event) {
-		if (!event.getEntity().level().isClientSide()) {
-			TravellersGearLogic.travellersStealth(event.getEntity(), player1 -> player1.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 2, 0, false, false, false)));
+	private void performStealth(Player player) {
+		if (!player.level().isClientSide()) {
+			TravellersGearLogic.travellersStealth(player, player1 -> player1.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 2, 0, false, false, false)));
 		}
 	}
 
-	private void disableHighStepWhileSneaking(PlayerTickEvent.Pre event) {
-		Player player = event.getEntity();
+	private void disableHighStepWhileSneaking(Player player) {
 		if (!TravellersModifiersManager.isModifierActive(player, TravellersModifiersManager.STEP_UP_ABILITY))
 			return;
 		AttributeInstance attribute = player.getAttributes().getInstance(Attributes.STEP_HEIGHT);
@@ -235,8 +234,8 @@ public class TravellersGearEvents {
 			attribute.addPermanentModifier(TFAttributeModifiers.TRAVELLERS_HIGH_STEP);
 	}
 
-	private void updateOtherModifiers(EntityTickEvent.Post event) {
-		if (!(event.getEntity() instanceof LivingEntity livingEntity))
+	private void updateOtherModifiers(Entity entity) {
+		if (!(entity instanceof LivingEntity livingEntity))
 			return;
 		TravellersGearLogic.travellersWingsGradualGlide(livingEntity);
 		TravellersGearLogic.travellersBootsUnrestrained(livingEntity);

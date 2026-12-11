@@ -1,25 +1,28 @@
 package twilightforest.fabric.mixin.events;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import twilightforest.fabric.TFCommonEvents;
 
 @Mixin(Entity.class)
 abstract class EntityMixin {
 
-	@Inject(
+	@WrapOperation(
 		method = "rideTick()V",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/world/entity/Entity;tick()V",
-			shift = At.Shift.AFTER
+			target = "Lnet/minecraft/world/entity/Entity;tick()V"
 		),
 		allow = 1
 	)
-	private void tf$rideTick(CallbackInfo ci) {
-		TFCommonEvents.ENTITY_TICK.invoker().entityTick((Entity) (Object) this);
+	private void tf$rideTick(
+		Entity instance,
+		Operation<Void> original
+	) {
+		original.call(instance);
+		TFCommonEvents.ENTITY_TICK_POST.invoker().entityTickPost(instance);
 	}
 }

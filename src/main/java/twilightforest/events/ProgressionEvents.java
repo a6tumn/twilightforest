@@ -37,12 +37,12 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.block.TFPortalBlock;
 import twilightforest.config.TFConfig;
+import twilightforest.fabric.TFCommonEvents;
 import twilightforest.init.TFAdvancements;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFDimension;
@@ -77,7 +77,7 @@ public class ProgressionEvents {
 		BlockEvents.USE_ITEM_ON.register(this::preventLockedAreaBlockPlacing);
 		BlockEvents.USE_ITEM_ON.register(this::preventLockedAreaBlockInteracting);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::preventLockedAreaEntityDamage);
-		bus.addListener(this::performProtectionAndPortalChecks);
+		TFCommonEvents.PLAYER_TICK_POST.register(this::performProtectionAndPortalChecks);
 		ServerPlayerEvents.JOIN.register(this::syncProgressionGameRuleStatus);
 	}
 
@@ -165,34 +165,33 @@ public class ProgressionEvents {
 			|| !isAreaProtected(serverLevel, (Player) source.getEntity(), entity.blockPosition());
 	}
 
-	private void performProtectionAndPortalChecks(PlayerTickEvent.Post event) {
-		Player eventPlayer = event.getEntity();
-
-		if (!(eventPlayer instanceof ServerPlayer player))
+	private void performProtectionAndPortalChecks(Player player) {
+		if (!(player instanceof ServerPlayer serverPlayer))
 			return;
-		ServerLevel level = player.level();
+
+		ServerLevel level = serverPlayer.level();
 
 		// check for portal creation, at least if it's not disabled
 		int portalCheckInterval = !TFConfig.checkPortalPlacement ? 100 : 20;
-		if (!TFConfig.disablePortalCreation && player.tickCount % portalCheckInterval == 0) {
+		if (!TFConfig.disablePortalCreation && serverPlayer.tickCount % portalCheckInterval == 0) {
 			// skip non admin players when the option is on
-			if (level.getServer().getProfilePermissions(player.nameAndId()).level().isEqualOrHigherThan(TFConfig.portalCreationPermission)) {
+			if (level.getServer().getProfilePermissions(serverPlayer.nameAndId()).level().isEqualOrHigherThan(TFConfig.portalCreationPermission)) {
 				// reduce range to 4.0 if config is set to admins/owners only
-				checkForPortalCreation(player, level, TFConfig.portalCreationPermission.isEqualOrHigherThan(PermissionLevel.ADMINS)  ? 4.0F : 32.0F, portalCheckInterval);
+				checkForPortalCreation(serverPlayer, level, TFConfig.portalCreationPermission.isEqualOrHigherThan(PermissionLevel.ADMINS)  ? 4.0F : 32.0F, portalCheckInterval);
 			}
 		}
 
 		// check the player for being in a forbidden progression area, only every 20 ticks
-		if (player.tickCount % 20 == 0 && LandmarkUtil.isProgressionEnforced(level) && !player.isCreative() && !player.isSpectator()) {
-			Enforcement.enforceBiomeProgression(player, level);
+		if (serverPlayer.tickCount % 20 == 0 && LandmarkUtil.isProgressionEnforced(level) && !serverPlayer.isCreative() && !serverPlayer.isSpectator()) {
+			Enforcement.enforceBiomeProgression(serverPlayer, level);
 		}
 
 		// check and send nearby forbidden structures, every 100 ticks or so
-		if (player.tickCount % 100 == 0 && LandmarkUtil.isProgressionEnforced(level)) {
-			if (player.isCreative() || player.isSpectator()) {
-				sendAllClearPacket(player);
+		if (serverPlayer.tickCount % 100 == 0 && LandmarkUtil.isProgressionEnforced(level)) {
+			if (serverPlayer.isCreative() || serverPlayer.isSpectator()) {
+				sendAllClearPacket(serverPlayer);
 			} else {
-				checkForLockedStructuresSendPacket(player, level);
+				checkForLockedStructuresSendPacket(serverPlayer, level);
 			}
 		}
 	}

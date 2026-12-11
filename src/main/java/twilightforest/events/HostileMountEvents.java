@@ -10,10 +10,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.entity.IHostileMount;
+import twilightforest.fabric.TFCommonEvents;
 import twilightforest.init.TFDamageTypes;
 import twilightforest.init.TFDataAttachments;
 
@@ -27,7 +27,7 @@ public class HostileMountEvents {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::handleMountDamage);
 		bus.addListener(this::preventTeleportingOffHostileMounts);
 		bus.addListener(this::preventMountDismount);
-		bus.addListener(this::preventHostilMountCrouching);
+		TFCommonEvents.ENTITY_TICK_POST.register(this::preventHostilMountCrouching);
 		ServerPlayerEvents.LEAVE.register(this::playerLogOut);
 	}
 
@@ -70,9 +70,9 @@ public class HostileMountEvents {
 			event.setCanceled(true);
 	}
 
-	private void preventHostilMountCrouching(EntityTickEvent.Post event) {
-		if (event.getEntity() instanceof IHostileMount)
-			event.getEntity().getPassengers().forEach(e -> e.setShiftKeyDown(false));
+	private void preventHostilMountCrouching(Entity entity) {
+		if (entity instanceof IHostileMount)
+			entity.getPassengers().forEach(e -> e.setShiftKeyDown(false));
 	}
 
 	public static boolean isRidingUnfriendly(LivingEntity entity) {

@@ -1,21 +1,22 @@
 package twilightforest.fabric.mixin.events;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import twilightforest.fabric.TFCommonEvents;
 
 @Mixin(Player.class)
 abstract class PlayerMixin {
 
-	@Inject(
+	@WrapMethod(
 		method = "tick()V",
-		at = @At("TAIL"),
 		allow = 1
 	)
-	private void tf$tick(CallbackInfo ci) {
-		TFCommonEvents.PLAYER_TICK.invoker().playerTick((Player) (Object) this);
+	private void tf$tick(Operation<Void> original) {
+		Player self = (Player) (Object) this;
+		TFCommonEvents.PLAYER_TICK_PRE.invoker().playerTickPre(self);
+		original.call();
+		TFCommonEvents.PLAYER_TICK_POST.invoker().playerTickPost(self);
 	}
 }
