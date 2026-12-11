@@ -123,7 +123,7 @@ public class Lich extends BaseTFBoss {
 	public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnGroupData) {
 		SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
 		if (!this.isShadowClone()) {
-			this.setItemInHand(InteractionHand.MAIN_HAND, TFItems.FORTIFICATION_SCEPTER.toStack());
+			this.setItemInHand(InteractionHand.MAIN_HAND, TFItems.FORTIFICATION_SCEPTER.value().getDefaultInstance());
 			this.playSound(TFSounds.SHIELD_ADD.value(), 1.5F, this.getVoicePitch());
 			this.swingForAttack(InteractionHand.MAIN_HAND);
 		}
@@ -586,7 +586,7 @@ public class Lich extends BaseTFBoss {
 		if (this.getRestrictionPoint() != null) {
 			BlockPos pos = this.getRestrictionPoint().pos();
 			if (this.level().getBlockState(pos.below(2)).isAir())
-				this.level().setBlockAndUpdate(pos.below(2), TFBlocks.BOLD_STONE_PILLAR.get().defaultBlockState()); // Ensure there's something to stand on, so we don't teleport infinitely
+				this.level().setBlockAndUpdate(pos.below(2), TFBlocks.BOLD_STONE_PILLAR.value().defaultBlockState()); // Ensure there's something to stand on, so we don't teleport infinitely
 			if (this.level().getBlockState(pos.below()).isAir())
 				pos = pos.below();
 			this.teleportToNoChecks(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
@@ -708,7 +708,7 @@ public class Lich extends BaseTFBoss {
 			if (appear) {
 				for(int j = 0; j < 64; ++j) {
 					Vec3 pos = this.position().add(0.0D, this.getBbHeight() * 0.5D, 0.0D);
-					ParticleOptions options = this.isShadowClone() ? ParticleTypes.SMOKE : TFParticleType.OMINOUS_FLAME.get();
+					ParticleOptions options = this.isShadowClone() ? ParticleTypes.SMOKE : TFParticleType.OMINOUS_FLAME.value();
 					double x = this.getX(this.random.nextDouble() * this.random.nextDouble() * (this.random.nextBoolean() ? 1.0D : -1.0D));
 					double y =  this.getY(this.random.nextDouble());
 					double z = this.getZ(this.random.nextDouble() * this.random.nextDouble() * (this.random.nextBoolean() ? 1.0D : -1.0D));

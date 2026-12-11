@@ -1,6 +1,7 @@
 package twilightforest.entity.passive;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -34,7 +35,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Autowired;
 import twilightforest.entity.EnforcedHomePoint;
@@ -136,7 +136,7 @@ public class QuestRam extends Animal implements EnforcedHomePoint {
 		rewards.forEach(stack -> this.spawnAtLocation(server, stack, 1.0F));
 
 		for (ServerPlayer player : this.level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(16.0D, 16.0D, 16.0D))) {
-			TFAdvancements.QUEST_RAM_COMPLETED.get().trigger(player);
+			TFAdvancements.QUEST_RAM_COMPLETED.value().trigger(player);
 		}
 
 		LandmarkUtil.markStructureConquered(this.level(), this, TFStructures.QUEST_GROVE, true);
@@ -226,7 +226,7 @@ public class QuestRam extends Animal implements EnforcedHomePoint {
 							0.0F, 0.0F, 0.0F);
 					}
 
-					PacketDistributor.sendToPlayer(serverplayer, packet);
+					ServerPlayNetworking.send(serverplayer, packet);
 				}
 			}
 		}
@@ -258,22 +258,22 @@ public class QuestRam extends Animal implements EnforcedHomePoint {
 
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return TFSounds.QUEST_RAM_AMBIENT.get();
+		return TFSounds.QUEST_RAM_AMBIENT.value();
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return TFSounds.QUEST_RAM_HURT.get();
+		return TFSounds.QUEST_RAM_HURT.value();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return TFSounds.QUEST_RAM_DEATH.get();
+		return TFSounds.QUEST_RAM_DEATH.value();
 	}
 
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		this.playSound(TFSounds.QUEST_RAM_STEP.get(), 0.15F, 1.0F);
+		this.playSound(TFSounds.QUEST_RAM_STEP.value(), 0.15F, 1.0F);
 	}
 
 	@Override

@@ -77,7 +77,7 @@ public class UncraftingRecipe extends ShapedRecipe {
 	@Override
 	public RecipeType<CraftingRecipe> getType() {
 		@SuppressWarnings("unchecked")
-		RecipeType<CraftingRecipe> type = (RecipeType<CraftingRecipe>) (RecipeType<?>) TFRecipes.UNCRAFTING_RECIPE.get();
+		RecipeType<CraftingRecipe> type = (RecipeType<CraftingRecipe>) (RecipeType<?>) TFRecipes.UNCRAFTING_RECIPE.value();
 		return type;
 	}
 

@@ -42,7 +42,7 @@ public class ThrownWep extends TFThrowable {
 
 	@Override
 	protected Item getDefaultItem() {
-		return TFItems.KNIGHTMETAL_SWORD.asItem();
+		return TFItems.KNIGHTMETAL_SWORD.value();
 	}
 
 	public ThrownWep setVelocity(float velocity) {
@@ -69,7 +69,7 @@ public class ThrownWep extends TFThrowable {
 		}
 
 		if (!this.level().isClientSide()) {
-			result.getEntity().hurt(TFDamageTypes.getDamageSource(this.level(), this.getItem().getItem() == TFItems.KNIGHTMETAL_PICKAXE.get() ? TFDamageTypes.THROWN_PICKAXE : TFDamageTypes.THROWN_AXE), this.projectileDamage);
+			result.getEntity().hurt(TFDamageTypes.getDamageSource(this.level(), this.getItem().getItem() == TFItems.KNIGHTMETAL_PICKAXE.value() ? TFDamageTypes.THROWN_PICKAXE : TFDamageTypes.THROWN_AXE), this.projectileDamage);
 		}
 	}
 

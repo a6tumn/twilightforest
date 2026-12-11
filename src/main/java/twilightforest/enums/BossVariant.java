@@ -11,16 +11,16 @@ import java.util.function.Supplier;
 
 public enum BossVariant implements StringRepresentable {
 
-	NAGA(TrophyType.GOLD, TFBlockEntities.NAGA_SPAWNER::get),
-	LICH(TrophyType.GOLD, TFBlockEntities.LICH_SPAWNER::get),
-	HYDRA(TrophyType.GOLD, TFBlockEntities.HYDRA_SPAWNER::get),
-	UR_GHAST(TrophyType.GOLD, TFBlockEntities.UR_GHAST_SPAWNER::get),
-	KNIGHT_PHANTOM(TrophyType.IRON, TFBlockEntities.KNIGHT_PHANTOM_SPAWNER::get),
-	SNOW_QUEEN(TrophyType.GOLD, TFBlockEntities.SNOW_QUEEN_SPAWNER::get),
-	MINOSHROOM(TrophyType.IRON, TFBlockEntities.MINOSHROOM_SPAWNER::get),
-	ALPHA_YETI(TrophyType.IRON, TFBlockEntities.ALPHA_YETI_SPAWNER::get),
+	NAGA(TrophyType.GOLD, TFBlockEntities.NAGA_SPAWNER::value),
+	LICH(TrophyType.GOLD, TFBlockEntities.LICH_SPAWNER::value),
+	HYDRA(TrophyType.GOLD, TFBlockEntities.HYDRA_SPAWNER::value),
+	UR_GHAST(TrophyType.GOLD, TFBlockEntities.UR_GHAST_SPAWNER::value),
+	KNIGHT_PHANTOM(TrophyType.IRON, TFBlockEntities.KNIGHT_PHANTOM_SPAWNER::value),
+	SNOW_QUEEN(TrophyType.GOLD, TFBlockEntities.SNOW_QUEEN_SPAWNER::value),
+	MINOSHROOM(TrophyType.IRON, TFBlockEntities.MINOSHROOM_SPAWNER::value),
+	ALPHA_YETI(TrophyType.IRON, TFBlockEntities.ALPHA_YETI_SPAWNER::value),
 	QUEST_RAM(TrophyType.IRONWOOD, null),
-	FINAL_BOSS(TrophyType.GOLD, TFBlockEntities.FINAL_BOSS_SPAWNER::get);
+	FINAL_BOSS(TrophyType.GOLD, TFBlockEntities.FINAL_BOSS_SPAWNER::value);
 
 	public static final EnumCodec<BossVariant> CODEC = StringRepresentable.fromEnum(BossVariant::values);
 	private final TrophyType trophyType;

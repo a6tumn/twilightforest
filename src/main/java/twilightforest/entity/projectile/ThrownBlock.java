@@ -34,7 +34,7 @@ public class ThrownBlock extends TFThrowable {
 	}
 
 	public ThrownBlock(Level world, @Nullable BlockState state) {
-		super(TFEntities.THROWN_BLOCK.get(), world);
+		super(TFEntities.THROWN_BLOCK.value(), world);
 		if (state != null) {
 			this.setBlockState(state);
 		}

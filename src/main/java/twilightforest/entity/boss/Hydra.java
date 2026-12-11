@@ -61,7 +61,7 @@ public class Hydra extends BaseTFBoss {
 	private static final int SECONDARY_FLAME_CHANCE = 10;
 	private static final int SECONDARY_MORTAR_CHANCE = 16;
 
-	private static final EntityDataAccessor<List<String>> HEAD_NAMES = SynchedEntityData.defineId(Hydra.class, TFDataSerializers.STRING_LIST.get());
+	private static final EntityDataAccessor<List<String>> HEAD_NAMES = SynchedEntityData.defineId(Hydra.class, TFDataSerializers.STRING_LIST);
 	public final HydraHeadContainer[] hc = new HydraHeadContainer[MAX_HEADS];
 
 	private final HydraPart[] partArray;
@@ -585,8 +585,8 @@ public class Hydra extends BaseTFBoss {
 
 		if (source.getEntity() == this || source.getDirectEntity() == this)
 			return false;
-		if (this.getParts() != null)
-			for (PartEntity<?> partEntity : this.getParts())
+		if (this.twilightforest$getParts() != null)
+			for (PartEntity<?> partEntity : this.twilightforest$getParts())
 				if (partEntity == source.getEntity() || partEntity == source.getDirectEntity())
 					return false;
 

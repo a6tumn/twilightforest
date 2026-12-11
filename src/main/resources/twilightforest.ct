@@ -129,3 +129,45 @@ accessible field net/minecraft/client/gui/screens/TitleScreen splash Lnet/minecr
 
 accessible field net/minecraft/client/gui/components/SplashRenderer splash Lnet/minecraft/network/chat/Component;
 mutable field net/minecraft/client/gui/components/SplashRenderer splash Lnet/minecraft/network/chat/Component;
+
+accessible method net/minecraft/world/level/levelgen/structure/Structure findGenerationPoint (Lnet/minecraft/world/level/levelgen/structure/Structure$GenerationContext;)Ljava/util/Optional;
+
+accessible field net/minecraft/world/level/levelgen/structure/StructureStart cachedBoundingBox Lnet/minecraft/world/level/levelgen/structure/BoundingBox;
+
+accessible method net/minecraft/world/level/levelgen/Beardifier getBuryContribution (FFF)F
+
+accessible field net/minecraft/util/Interval NEGATIVE_ONE_TO_ONE Lnet/minecraft/util/Interval;
+
+accessible field net/minecraft/world/level/biome/Biome TEMPERATURE_NOISE Lnet/minecraft/world/level/levelgen/synth/Noise;
+
+accessible field net/minecraft/world/entity/ai/control/MoveControl operation Lnet/minecraft/world/entity/ai/control/MoveControl$Operation;
+
+accessible class net/minecraft/world/entity/ai/control/MoveControl$Operation
+
+accessible field net/minecraft/client/gui/components/BossHealthOverlay OVERLAY_BACKGROUND_SPRITES [Lnet/minecraft/resources/Identifier;
+accessible field net/minecraft/client/gui/components/BossHealthOverlay OVERLAY_PROGRESS_SPRITES [Lnet/minecraft/resources/Identifier;
+
+accessible method net/minecraft/commands/arguments/ResourceKeyArgument resolveKey (Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;Lnet/minecraft/resources/ResourceKey;Lcom/mojang/brigadier/exceptions/DynamicCommandExceptionType;)Lnet/minecraft/core/Holder$Reference;
+
+accessible method net/minecraft/world/damagesource/DamageSource <init> (Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;)V
+
+accessible method net/minecraft/world/level/material/MapColor <init> (II)V
+
+accessible method net/minecraft/server/level/ChunkMap generator ()Lnet/minecraft/world/level/chunk/ChunkGenerator;
+
+accessible method net/minecraft/world/entity/projectile/arrow/AbstractArrow doPostHurtEffects (Lnet/minecraft/world/entity/LivingEntity;)V
+
+accessible field net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context decorationSetter Ljava/util/function/BiConsumer;
+
+accessible field net/minecraft/server/level/ServerBossEvent players Ljava/util/Set;
+accessible field net/minecraft/server/level/ServerBossEvent visible Z
+
+accessible field net/minecraft/world/level/block/entity/SkullBlockEntity owner Lnet/minecraft/world/item/component/ResolvableProfile;
+
+accessible class net/minecraft/client/renderer/item/CuboidItemModelWrapper
+
+accessible class net/minecraft/client/resources/model/cuboid/ItemModelGenerator$ItemLayerKey
+
+extendable class net/minecraft/world/level/block/grower/TreeGrower
+
+accessible field net/minecraft/world/level/block/entity/ChiseledBookShelfBlockEntity items Lnet/minecraft/core/NonNullList;

@@ -1,5 +1,6 @@
 package twilightforest.block;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.neoforged.neoforge.common.ItemAbilities;
 import twilightforest.tags.TFBlockTags;
 
 import java.util.stream.IntStream;
@@ -33,7 +33,7 @@ public class BerryBushBlock extends TFBushBlock implements BonemealableBlock {
 
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter getter, BlockPos pos) {
-		return player.getMainHandItem().canPerformAction(ItemAbilities.SHEARS_DIG) ? 0.2F : super.getDestroyProgress(state, player, getter, pos);
+		return player.getMainHandItem().is(ConventionalItemTags.SHEAR_TOOLS) ? 0.2F : super.getDestroyProgress(state, player, getter, pos);
 	}
 
 	@Override

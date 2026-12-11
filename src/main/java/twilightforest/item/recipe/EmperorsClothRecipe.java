@@ -42,10 +42,10 @@ public class EmperorsClothRecipe extends CustomRecipe {
 		for (int i = 0; i < input.size(); i++) {
 			ItemStack stack = input.getItem(i);
 			if (!stack.isEmpty()) {
-				if (stack.is(TFItems.EMPERORS_CLOTH.get()) && !foundCloth) {
+				if (stack.is(TFItems.EMPERORS_CLOTH.value()) && !foundCloth) {
 					foundCloth = true;
 				} else if (!foundItem) {
-					if (stack.is(TFItemTags.EMPERORS_CLOTH_APPLICABLE) && stack.getCraftingRemainder() == null && stack.get(TFDataComponents.EMPERORS_CLOTH) == null) {
+					if (stack.is(TFItemTags.EMPERORS_CLOTH_APPLICABLE) && stack.getCraftingRemainder() == null && stack.get(TFDataComponents.EMPERORS_CLOTH.value()) == null) {
 						foundItem = true;
 					} else {
 						return false;
@@ -70,7 +70,7 @@ public class EmperorsClothRecipe extends CustomRecipe {
 		}
 
 		ItemStack copy = item.copy();
-		copy.set(TFDataComponents.EMPERORS_CLOTH, Unit.INSTANCE);
+		copy.set(TFDataComponents.EMPERORS_CLOTH.value(), Unit.INSTANCE);
 		armorUtil.updateEmperorsClothEquippable(copy);
 		return copy;
 	}

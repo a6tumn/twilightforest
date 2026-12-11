@@ -40,12 +40,12 @@ public class MoonwormShot extends TFThrowable {
 
 	@SuppressWarnings("this-escape")
 	public MoonwormShot(EntityType<? extends MoonwormShot> type, Level level, LivingEntity thrower) {
-		super(type, level, thrower, new ItemStack(TFBlocks.MOONWORM));
+		super(type, level, thrower, new ItemStack(TFBlocks.MOONWORM.value()));
 		this.shootFromRotation(thrower, thrower.getXRot(), thrower.getYRot(), 0F, 1.5F, 1.0F);
 	}
 
 	public MoonwormShot(Level level, double x, double y, double z) {
-		super(TFEntities.MOONWORM_SHOT.get(), level, x, y, z, new ItemStack(TFBlocks.MOONWORM));
+		super(TFEntities.MOONWORM_SHOT.value(), level, x, y, z, new ItemStack(TFBlocks.MOONWORM.value()));
 	}
 
 	@Override
@@ -80,8 +80,8 @@ public class MoonwormShot extends TFThrowable {
 		BlockPos pos = result.getBlockPos().relative(result.getDirection());
 		BlockState currentState = this.level().getBlockState(pos);
 		if (currentState.canBeReplaced() && !currentState.is(BlockTags.FIRE) && MoonwormBlock.canSurvive(this.level(), pos, result.getDirection()) && !currentState.is(Blocks.LAVA)) {
-			this.level().setBlockAndUpdate(pos, TFBlocks.MOONWORM.get().defaultBlockState().setValue(DirectionalBlock.FACING, result.getDirection()));
-			this.level().playSound(null, result.getBlockPos(), TFSounds.MOONWORM_SQUISH.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+			this.level().setBlockAndUpdate(pos, TFBlocks.MOONWORM.value().defaultBlockState().setValue(DirectionalBlock.FACING, result.getDirection()));
+			this.level().playSound(null, result.getBlockPos(), TFSounds.MOONWORM_SQUISH.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 		} else {
 			if (this.level() instanceof ServerLevel serverLevel) {
 				LootParams ctx = new LootParams.Builder(serverLevel).withParameter(LootContextParams.THIS_ENTITY, this).withParameter(LootContextParams.ORIGIN, this.position()).withParameter(LootContextParams.DAMAGE_SOURCE, this.damageSources().fall()).create(LootContextParamSets.ENTITY);
@@ -90,7 +90,7 @@ public class MoonwormShot extends TFThrowable {
 					squish.spawnAtLocation(serverLevel, squish.getItem());
 				});
 			}
-			this.level().playSound(null, pos, TFSounds.BUG_SQUISH.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+			this.level().playSound(null, pos, TFSounds.BUG_SQUISH.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
 			this.gameEvent(GameEvent.ENTITY_DIE);
 		}
 	}
@@ -99,7 +99,7 @@ public class MoonwormShot extends TFThrowable {
 	protected void onHitEntity(EntityHitResult result) {
 		super.onHitEntity(result);
 		if (result.getEntity() instanceof Player player && !player.hasItemInSlot(EquipmentSlot.HEAD)) {
-			player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TFBlocks.MOONWORM.get()));
+			player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TFBlocks.MOONWORM.value()));
 		} else {
 			result.getEntity().hurt(TFDamageTypes.getIndirectEntityDamageSource(this.level(), TFDamageTypes.MOONWORM, this, this.getOwner()), this.random.nextInt(3) == 0 ? 1 : 0);
 			if (this.level() instanceof ServerLevel serverLevel) {
@@ -109,7 +109,7 @@ public class MoonwormShot extends TFThrowable {
 					squish.spawnAtLocation(serverLevel, squish.getItem());
 				});
 			}
-			this.level().playSound(null, this.blockPosition(), TFSounds.BUG_SQUISH.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+			this.level().playSound(null, this.blockPosition(), TFSounds.BUG_SQUISH.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
 			this.gameEvent(GameEvent.ENTITY_DIE);
 		}
 	}
@@ -125,6 +125,6 @@ public class MoonwormShot extends TFThrowable {
 
 	@Override
 	protected Item getDefaultItem() {
-		return TFBlocks.MOONWORM.asItem();
+		return TFBlocks.MOONWORM.value().asItem();
 	}
 }

@@ -1,9 +1,12 @@
 package twilightforest.block;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
@@ -25,7 +28,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 import twilightforest.init.TFParticleType;
 import twilightforest.network.SpawnFallenLeafFromPacket;
@@ -124,7 +126,7 @@ public class FallenLeavesBlock extends TFPlantBlock {
 					return;
 			}
 
-			level.addParticle(ColorParticleOption.create(TFParticleType.FALLEN_LEAF.get(), level.getClientLeafTintColor(pos)), pos.getX() + random.nextFloat(), pos.getY() + dist - 0.25F, pos.getZ() + random.nextFloat(), 0.0D, 0.0D, 0.0D);
+			level.addParticle(ColorParticleOption.create(TFParticleType.FALLEN_LEAF.value(), level.getClientLeafTintColor(pos)), pos.getX() + random.nextFloat(), pos.getY() + dist - 0.25F, pos.getZ() + random.nextFloat(), 0.0D, 0.0D, 0.0D);
 		}
 	}
 
@@ -138,7 +140,7 @@ public class FallenLeavesBlock extends TFPlantBlock {
 		if (!(entity instanceof LivingEntity) || entity.getKnownSpeed().horizontalDistanceSqr() == 0 || movement.horizontalDistanceSqr() == 0 || !level.getRandom().nextBoolean())
 			return;
 		if (level.isClientSide()) {
-			level.addParticle(ColorParticleOption.create(TFParticleType.FALLEN_LEAF.get(), level.getClientLeafTintColor(pos)),
+			level.addParticle(ColorParticleOption.create(TFParticleType.FALLEN_LEAF.value(), level.getClientLeafTintColor(pos)),
 				pos.getX() + level.getRandom().nextFloat(),
 				pos.getY() + ((2F / 16F) * (state.getValue(LAYERS) - 1)),
 				pos.getZ() + level.getRandom().nextFloat(),
@@ -147,7 +149,9 @@ public class FallenLeavesBlock extends TFPlantBlock {
 				(level.getRandom().nextFloat() * -0.5F) * movement.z()
 			);
 		} else if (level instanceof ServerLevel) {
-			PacketDistributor.sendToPlayersTrackingEntity(entity, new SpawnFallenLeafFromPacket(pos.immutable(), movement));
+			SpawnFallenLeafFromPacket packet = new SpawnFallenLeafFromPacket(pos.immutable(), movement);
+			for (ServerPlayer serverPlayer : PlayerLookup.tracking(entity))
+				ServerPlayNetworking.send(serverPlayer, packet);
 		}
 	}
 }

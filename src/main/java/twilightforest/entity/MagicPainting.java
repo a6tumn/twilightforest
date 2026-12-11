@@ -38,14 +38,14 @@ import java.util.List;
 import java.util.Optional;
 
 public class MagicPainting extends HangingEntity {
-	private static final EntityDataAccessor<Holder<MagicPaintingVariant>> MAGIC_PAINTING_VARIANT = SynchedEntityData.defineId(MagicPainting.class, TFDataSerializers.MAGIC_PAINTING_VARIANT.value());
+	private static final EntityDataAccessor<Holder<MagicPaintingVariant>> MAGIC_PAINTING_VARIANT = SynchedEntityData.defineId(MagicPainting.class, TFDataSerializers.MAGIC_PAINTING_VARIANT);
 
 	public MagicPainting(EntityType<? extends MagicPainting> entityType, Level level) {
 		super(entityType, level);
 	}
 
 	private MagicPainting(Level level, BlockPos pos) {
-		super(TFEntities.MAGIC_PAINTING.get(), level, pos);
+		super(TFEntities.MAGIC_PAINTING.value(), level, pos);
 	}
 
 	@Override
@@ -200,8 +200,8 @@ public class MagicPainting extends HangingEntity {
 
 	@Override
 	public ItemStack getPickResult() {
-		ItemStack itemStack = new ItemStack(TFItems.MAGIC_PAINTING.get());
-		itemStack.set(TFDataComponents.MAGIC_PAINTING_VARIANT, this.getVariant());
+		ItemStack itemStack = new ItemStack(TFItems.MAGIC_PAINTING.value());
+		itemStack.set(TFDataComponents.MAGIC_PAINTING_VARIANT.value(), this.getVariant());
 		return itemStack;
 	}
 

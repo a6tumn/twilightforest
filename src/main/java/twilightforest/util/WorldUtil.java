@@ -29,7 +29,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import twilightforest.fabric.util.ServerAccess;
 import twilightforest.init.TFDimension;
 import twilightforest.util.landmarks.LegacyLandmarkPlacements;
 import twilightforest.world.components.structures.placements.LandmarkGridPlacement;
@@ -48,15 +48,15 @@ public final class WorldUtil {
 	}
 
 	public static long getOverworldSeed() {
-		return Objects.requireNonNull(ServerLifecycleHooks.getCurrentServer()).overworld().getSeed();
+		return Objects.requireNonNull(ServerAccess.get()).overworld().getSeed();
 	}
 
 	public static RegistryAccess getRegistryAccess() {
-		return Objects.requireNonNull(ServerLifecycleHooks.getCurrentServer()).registryAccess();
+		return Objects.requireNonNull(ServerAccess.get()).registryAccess();
 	}
 
 	public static Difficulty getDifficulty() {
-		return Objects.requireNonNull(ServerLifecycleHooks.getCurrentServer()).getWorldData().getDifficulty();
+		return Objects.requireNonNull(ServerAccess.get()).getWorldData().getDifficulty();
 	}
 
 	/**

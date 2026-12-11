@@ -1,6 +1,7 @@
 package twilightforest.block;
 
 import com.google.common.collect.Iterables;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -43,7 +44,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TFCommon;
 import twilightforest.block.entity.CandelabraBlockEntity;
@@ -180,19 +180,19 @@ public class CandelabraBlock extends BaseEntityBlock implements LightableBlock, 
 				}
 				return InteractionResult.CONSUME;
 			}
-		} else if (stack.is(Tags.Items.DUSTS_REDSTONE) && state.getValue(LIGHTING) == Lighting.NORMAL) {
+		} else if (stack.is(ConventionalItemTags.REDSTONE_DUSTS) && state.getValue(LIGHTING) == Lighting.NORMAL) {
 			level.setBlockAndUpdate(pos, state.setValue(LIGHTING, Lighting.DIM));
 			stack.consume(1, player);
-			level.playSound(null, pos, TFSounds.CANDELABRA_LIGHT.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+			level.playSound(null, pos, TFSounds.CANDELABRA_LIGHT.value(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
 			if (level.isClientSide()) {
-				this.eruptFlameParticles(TFParticleType.DIM_FLAME.get(), level, pos, state);
+				this.eruptFlameParticles(TFParticleType.DIM_FLAME.value(), level, pos, state);
 			}
 			return InteractionResult.SUCCESS;
 		} else if ((stack.is(TFItemTags.SCEPTERS) || stack.is(TFItems.EXANIMATE_ESSENCE)) && (state.getValue(LIGHTING) == Lighting.NORMAL || state.getValue(LIGHTING) == Lighting.NONE) && getCandleCount(state) > 0) {
 			level.setBlockAndUpdate(pos, state.setValue(LIGHTING, Lighting.OMINOUS));
-			level.playSound(null, pos, TFSounds.CANDELABRA_OMINOUS.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+			level.playSound(null, pos, TFSounds.CANDELABRA_OMINOUS.value(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
 			if (level.isClientSide()) {
-				this.eruptFlameParticles(TFParticleType.OMINOUS_FLAME.get(), level, pos, state);
+				this.eruptFlameParticles(TFParticleType.OMINOUS_FLAME.value(), level, pos, state);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -417,12 +417,12 @@ public class CandelabraBlock extends BaseEntityBlock implements LightableBlock, 
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 		if (level.getBlockEntity(pos) instanceof CandelabraBlockEntity candelabra && candelabra.getCandles() != CandelabraData.EMPTY) {
 			ItemStack itemstack = new ItemStack(this);
 			itemstack.applyComponents(candelabra.collectComponents());
 			return itemstack;
 		}
-		return super.getCloneItemStack(level, pos, state, includeData, player);
+		return super.getCloneItemStack(level, pos, state, includeData);
 	}
 }

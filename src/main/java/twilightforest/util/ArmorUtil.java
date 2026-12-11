@@ -26,7 +26,7 @@ public class ArmorUtil {
 
 			ItemStack stack = entity.getItemBySlot(slot);
 
-			if (!stack.isEmpty() && stack.get(TFDataComponents.EMPERORS_CLOTH) != null) {
+			if (!stack.isEmpty() && stack.get(TFDataComponents.EMPERORS_CLOTH.value()) != null) {
 				shroudedArmor++;
 			}
 
@@ -42,7 +42,7 @@ public class ArmorUtil {
 		if (equippable == null)
 			return;
 
-		if (stack.has(TFDataComponents.EMPERORS_CLOTH)) {
+		if (stack.has(TFDataComponents.EMPERORS_CLOTH.value())) {
 			if (equippable.assetId().filter(TFEquipmentAssets.HIDDEN::equals).isPresent())
 				return;
 

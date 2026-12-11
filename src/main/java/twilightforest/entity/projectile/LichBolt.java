@@ -31,7 +31,7 @@ public class LichBolt extends TFThrowable {
 	}
 
 	public LichBolt(Level level, LivingEntity owner) {
-		super(TFEntities.LICH_BOLT.get(), level, owner, new ItemStack(Items.ENDER_PEARL)); //necessary because ItemStack is required
+		super(TFEntities.LICH_BOLT.value(), level, owner, new ItemStack(Items.ENDER_PEARL)); //necessary because ItemStack is required
 	}
 
 	@Override
@@ -45,7 +45,7 @@ public class LichBolt extends TFThrowable {
 		float s2 = ((this.random.nextFloat() * 0.5F) + 0.5F) * 0.80F;
 		float s3 = ((this.random.nextFloat() * 0.5F) + 0.5F) * 0.69F;
 
-		this.makeTrail(ColorParticleOption.create(TFParticleType.MAGIC_EFFECT.get(), s1, s2, s3), 5);
+		this.makeTrail(ColorParticleOption.create(TFParticleType.MAGIC_EFFECT.value(), s1, s2, s3), 5);
 	}
 
 	@Override
@@ -113,7 +113,7 @@ public class LichBolt extends TFThrowable {
 
 		if (!this.level().isClientSide()) {
 			if (hit instanceof LivingEntity) {
-				hit.hurt(TFDamageTypes.getIndirectEntityDamageSource(this.level(), TFDamageTypes.LICH_BOLT, this, this.getOwner(), TFEntities.LICH.get()), 6);
+				hit.hurt(TFDamageTypes.getIndirectEntityDamageSource(this.level(), TFDamageTypes.LICH_BOLT, this, this.getOwner(), TFEntities.LICH.value()), 6);
 			}
 			this.level().broadcastEntityEvent(this, EntityEvent.DEATH);
 			this.discard();

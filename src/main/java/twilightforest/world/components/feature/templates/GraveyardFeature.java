@@ -20,7 +20,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
-import net.neoforged.neoforge.event.EventHooks;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TFCommon;
@@ -173,9 +172,9 @@ public record GraveyardFeature() implements Feature {
 							TFLootTables.generateChestContents(worldGenLevel, placement.offset(chestloc), TFLootTables.GRAVEYARD);
 							worldGenLevel.setBlock(placement.offset(chestloc).below(), Blocks.MOSSY_COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
 						}
-						Wraith wraith = new Wraith(TFEntities.WRAITH.get(), worldGenLevel.getLevel());
+						Wraith wraith = new Wraith(TFEntities.WRAITH.value(), worldGenLevel.getLevel());
 						wraith.setPos(placement.getX(), placement.getY(), placement.getZ());
-						EventHooks.finalizeMobSpawn(wraith, worldGenLevel, worldGenLevel.getCurrentDifficultyAt(placement), EntitySpawnReason.STRUCTURE, null);
+						wraith.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(placement), EntitySpawnReason.STRUCTURE, null);
 						worldGenLevel.addFreshEntity(wraith);
 					}
 				}
@@ -193,7 +192,7 @@ public record GraveyardFeature() implements Feature {
 						if (worldGenLevel.setBlock(p, Blocks.SPAWNER.defaultBlockState(), Block.UPDATE_ALL)) {
 							SpawnerBlockEntity ms = (SpawnerBlockEntity) worldGenLevel.getBlockEntity(p);
 							if (ms != null)
-								ms.setEntityId(TFEntities.RISING_ZOMBIE.get(), randomSource);
+								ms.setEntityId(TFEntities.RISING_ZOMBIE.value(), randomSource);
 						}
 					}
 				}
@@ -228,7 +227,7 @@ public record GraveyardFeature() implements Feature {
 
 		@Override
 		public MapCodec<? extends StructureProcessor> codec() {
-			return TFStructureProcessors.WEB.get();
+			return TFStructureProcessors.WEB.value();
 		}
 
 		@Override

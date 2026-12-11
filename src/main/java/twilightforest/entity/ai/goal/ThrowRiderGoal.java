@@ -1,5 +1,7 @@
 package twilightforest.entity.ai.goal;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -8,8 +10,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.network.PacketDistributor;
 import twilightforest.components.entity.YetiThrowAttachment;
 import twilightforest.events.HostileMountEvents;
 import twilightforest.init.TFDataAttachments;
@@ -28,7 +28,7 @@ public class ThrowRiderGoal extends MeleeAttackGoal {
 	public boolean canUse() {
 		return this.mob.getPassengers().isEmpty() &&
 			this.mob.getTarget() != null &&
-			!this.mob.getTarget().is(Tags.EntityTypes.BOSSES) &&
+			!this.mob.getTarget().is(ConventionalEntityTypeTags.BOSSES) &&
 			super.canUse();
 	}
 
@@ -85,12 +85,12 @@ public class ThrowRiderGoal extends MeleeAttackGoal {
 			rider.push(throwVec.x(), throwVec.y(), throwVec.z());
 
 			if (rider instanceof Player player) {
-				YetiThrowAttachment attachment = rider.getData(TFDataAttachments.YETI_THROWING);
+				YetiThrowAttachment attachment = rider.getAttachedOrCreate(TFDataAttachments.YETI_THROWING);
 				attachment.setThrown(player, true, this.mob);
 			}
 
 			if (rider instanceof ServerPlayer server) {
-				PacketDistributor.sendToPlayer(server, new MovePlayerPacket(throwVec.x(), throwVec.y(), throwVec.z()));
+				ServerPlayNetworking.send(server, new MovePlayerPacket(throwVec.x(), throwVec.y(), throwVec.z()));
 			}
 		}
 		super.stop();

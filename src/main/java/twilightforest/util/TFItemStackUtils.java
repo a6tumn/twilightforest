@@ -57,8 +57,8 @@ public class TFItemStackUtils {
 				String propertyValueString = blockItemStateProperties.properties().get(KeepsakeCasketBlock.BREAKAGE.getName());
 
 				persistentTag.putInt(CharmEvents.CASKET_DAMAGE_TAG, StringUtils.isNumeric(propertyValueString) ? Integer.parseInt(propertyValueString) : 0);
-			} else if (stack.has(TFDataComponents.CASKET_DAMAGE)) {
-				persistentTag.putInt(CharmEvents.CASKET_DAMAGE_TAG, stack.getOrDefault(TFDataComponents.CASKET_DAMAGE, 0));
+			} else if (stack.has(TFDataComponents.CASKET_DAMAGE.value())) {
+				persistentTag.putInt(CharmEvents.CASKET_DAMAGE_TAG, stack.getOrDefault(TFDataComponents.CASKET_DAMAGE.value(), 0));
 			}
 			stack.shrink(1);
 			return true;

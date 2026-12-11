@@ -42,22 +42,22 @@ public class MazeSlime extends Slime {
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return this.isTiny() ? TFSounds.MAZE_SLIME_HURT_SMALL.get() : TFSounds.MAZE_SLIME_HURT.get();
+		return this.isTiny() ? TFSounds.MAZE_SLIME_HURT_SMALL.value() : TFSounds.MAZE_SLIME_HURT.value();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return this.isTiny() ? TFSounds.MAZE_SLIME_DEATH_SMALL.get() : TFSounds.MAZE_SLIME_DEATH.get();
+		return this.isTiny() ? TFSounds.MAZE_SLIME_DEATH_SMALL.value() : TFSounds.MAZE_SLIME_DEATH.value();
 	}
 
 	@Override
 	protected SoundEvent getSquishSound() {
-		return this.isTiny() ? TFSounds.MAZE_SLIME_SQUISH_SMALL.get() : TFSounds.MAZE_SLIME_SQUISH.get();
+		return this.isTiny() ? TFSounds.MAZE_SLIME_SQUISH_SMALL.value() : TFSounds.MAZE_SLIME_SQUISH.value();
 	}
 
 	@Override
 	protected SoundEvent getJumpSound() {
-		return this.isTiny() ? TFSounds.MAZE_SLIME_SQUISH_SMALL.get() : TFSounds.MAZE_SLIME_SQUISH.get();
+		return this.isTiny() ? TFSounds.MAZE_SLIME_SQUISH_SMALL.value() : TFSounds.MAZE_SLIME_SQUISH.value();
 	}
 
 	@Override
@@ -67,7 +67,7 @@ public class MazeSlime extends Slime {
 
 	@Override
 	protected ParticleOptions getParticleType() {
-		return new BlockParticleOption(ParticleTypes.BLOCK, TFBlocks.MAZESTONE_BRICK.get().defaultBlockState());
+		return new BlockParticleOption(ParticleTypes.BLOCK, TFBlocks.MAZESTONE_BRICK.value().defaultBlockState());
 	}
 
 	@Override

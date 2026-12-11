@@ -59,7 +59,7 @@ public class PlayerHelper {
 				if (holder == null)
 					return false;
 
-				AdvancementProgress progress = manager.progress.get(holder);
+				AdvancementProgress progress = manager.progress().get(holder);
 				return progress != null && progress.isDone();
 			}
 		} else {
@@ -86,7 +86,7 @@ public class PlayerHelper {
 					AdvancementHolder adv = manager.get(advancementLocation);
 					if (adv == null)
 						return false;
-					AdvancementProgress progress = manager.progress.get(adv);
+					AdvancementProgress progress = manager.progress().get(adv);
 					return progress != null && progress.isDone();
 				}
 			} else {

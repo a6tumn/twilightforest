@@ -12,7 +12,6 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.common.CommonHooks;
 import twilightforest.inventory.UncraftingContainer;
 import twilightforest.inventory.InventoryUtil;
 import twilightforest.inventory.UncraftingMenu;
@@ -49,7 +48,7 @@ public class UncraftingResultSlot extends ResultSlot {
 		//clear the temp map, just in case
 		this.tempRemainderMap.clear();
 
-		for (RecipeHolder<CraftingRecipe> recipe : server.recipeAccess().recipeMap().getRecipesFor(RecipeType.CRAFTING, this.assemblyMatrix.asCraftInput(), server).toList()) {
+		for (RecipeHolder<CraftingRecipe> recipe : server.recipeAccess().recipes.getRecipesFor(RecipeType.CRAFTING, this.assemblyMatrix.asCraftInput(), server).toList()) {
 			if (ItemStack.isSameItemSameComponents(recipe.value().assemble(this.assemblyMatrix.asCraftInput()), stack)) {
 				combined = false;
 				break;
@@ -83,9 +82,7 @@ public class UncraftingResultSlot extends ResultSlot {
 		CraftingInput input = positioned.input();
 		int i = positioned.left();
 		int j = positioned.top();
-		CommonHooks.setCraftingPlayer(player);
 		NonNullList<ItemStack> remainingItems = server.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, player.level()).map(holder -> holder.value().getRemainingItems(this.assemblyMatrix.asCraftInput())).orElse(null);
-		CommonHooks.setCraftingPlayer(null);
 
 		for (int k = 0; k < input.height(); k++) {
 			for (int l = 0; l < input.width(); l++) {

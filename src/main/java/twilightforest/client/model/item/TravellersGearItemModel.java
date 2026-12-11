@@ -60,7 +60,7 @@ public class TravellersGearItemModel implements ItemModel {
 	public void update(ItemStackRenderState state, ItemStack stack, ItemModelResolver resolver, ItemDisplayContext context, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
 		this.baseModel.update(state, stack, resolver, context, level, owner, seed);
 
-		if (stack.has(TFDataComponents.IS_TRAVELLERS_GEAR) && level != null) {
+		if (stack.has(TFDataComponents.IS_TRAVELLERS_GEAR.value()) && level != null) {
 			List<Holder.Reference<TravellersModifier>> modifiers = TravellersModifiersManager.findAllInsertableModifiers(level, stack);
 			if (!modifiers.isEmpty()) {
 				String key = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + this.getModifiersSuffix(modifiers);

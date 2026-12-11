@@ -36,7 +36,7 @@ public class TravellersVestGlovesMergeRecipe extends CustomRecipe {
 		if (pair.isEmpty())
 			return false;
 		ItemStack vest = pair.get().vest();
-		return !vest.has(TFDataComponents.TRAVELLERS_HAS_GLOVES);
+		return !vest.has(TFDataComponents.TRAVELLERS_HAS_GLOVES.value());
 	}
 
 	@Override
@@ -46,7 +46,7 @@ public class TravellersVestGlovesMergeRecipe extends CustomRecipe {
 			return ItemStack.EMPTY;
 
 		ItemStack vest = pair.get().vest().copy();
-		vest.set(TFDataComponents.TRAVELLERS_HAS_GLOVES, Unit.INSTANCE);
+		vest.set(TFDataComponents.TRAVELLERS_HAS_GLOVES.value(), Unit.INSTANCE);
 		return vest;
 	}
 
@@ -60,8 +60,8 @@ public class TravellersVestGlovesMergeRecipe extends CustomRecipe {
 		if (items.size() != 2)
 			return Optional.empty();
 
-		Optional<ItemStack> vest = items.stream().filter(s -> s.is(TFItems.TRAVELLERS_VEST.get())).findFirst();
-		Optional<ItemStack> gloves = items.stream().filter(s -> s.is(TFItems.TRAVELLERS_GLOVES.get())).findFirst();
+		Optional<ItemStack> vest = items.stream().filter(s -> s.is(TFItems.TRAVELLERS_VEST.value())).findFirst();
+		Optional<ItemStack> gloves = items.stream().filter(s -> s.is(TFItems.TRAVELLERS_GLOVES.value())).findFirst();
 
 		return vest.flatMap(w -> gloves.map(b -> new InputPair(w, b)));
 	}
