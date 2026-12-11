@@ -1,5 +1,6 @@
 package twilightforest.item;
 
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -27,12 +28,10 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jspecify.annotations.Nullable;
 import twilightforest.init.TFBiomes;
-import twilightforest.init.TFDataMaps;
 import twilightforest.init.TFItems;
 import twilightforest.item.mapdata.MapDataManager;
 import twilightforest.item.mapdata.TFMagicMapData;
 import twilightforest.tags.TFStructureTags;
-import twilightforest.util.datamaps.MagicMapBiomeColor;
 import twilightforest.util.landmarks.LandmarkUtil;
 import twilightforest.util.landmarks.LegacyLandmarkPlacements;
 import twilightforest.world.components.structures.util.LandmarkStructure;
@@ -43,6 +42,29 @@ import java.util.function.Consumer;
 
 // [VanillaCopy] super everything, but with appropriate redirections to our own datastructures. finer details noted
 public class MagicMapItem extends MapItem {
+
+	public static final Map<ResourceKey<Biome>, Pair<MapColor, Integer>> MAGIC_MAP_BIOME_COLOR = Map.ofEntries(
+		Map.entry(TFBiomes.FOREST, Pair.of(MapColor.PLANT, 1)),
+		Map.entry(TFBiomes.DENSE_FOREST, Pair.of(MapColor.PLANT, 0)),
+		Map.entry(TFBiomes.LAKE, Pair.of(MapColor.WATER, 3)),
+		Map.entry(TFBiomes.STREAM, Pair.of(MapColor.WATER, 1)),
+		Map.entry(TFBiomes.SWAMP, Pair.of(MapColor.DIAMOND, 3)),
+		Map.entry(TFBiomes.FIRE_SWAMP, Pair.of(MapColor.NETHER, 1)),
+		Map.entry(TFBiomes.CLEARING, Pair.of(MapColor.GRASS, 2)),
+		Map.entry(TFBiomes.OAK_SAVANNAH, Pair.of(MapColor.GRASS, 0)),
+		Map.entry(TFBiomes.HIGHLANDS, Pair.of(MapColor.DIRT, 0)),
+		Map.entry(TFBiomes.THORNLANDS, Pair.of(MapColor.WOOD, 3)),
+		Map.entry(TFBiomes.FINAL_PLATEAU, Pair.of(MapColor.COLOR_LIGHT_GRAY, 2)),
+		Map.entry(TFBiomes.FIREFLY_FOREST, Pair.of(MapColor.EMERALD, 1)),
+		Map.entry(TFBiomes.DARK_FOREST, Pair.of(MapColor.COLOR_GREEN, 3)),
+		Map.entry(TFBiomes.DARK_FOREST_CENTER, Pair.of(MapColor.COLOR_ORANGE, 3)),
+		Map.entry(TFBiomes.SNOWY_FOREST, Pair.of(MapColor.SNOW, 1)),
+		Map.entry(TFBiomes.GLACIER, Pair.of(MapColor.ICE, 1)),
+		Map.entry(TFBiomes.MUSHROOM_FOREST, Pair.of(MapColor.COLOR_ORANGE, 0)),
+		Map.entry(TFBiomes.DENSE_MUSHROOM_FOREST, Pair.of(MapColor.COLOR_PINK, 0)),
+		Map.entry(TFBiomes.ENCHANTED_FOREST, Pair.of(MapColor.COLOR_CYAN, 2)),
+		Map.entry(TFBiomes.SPOOKY_FOREST, Pair.of(MapColor.COLOR_PURPLE, 0))
+	);
 
 	public static final String STR_ID = "magicmap";
 
@@ -139,10 +161,10 @@ public class MagicMapItem extends MapItem {
 						Holder<Biome> downBiome = biomes[xPixel * biomesPerPixel + (zPixel * biomesPerPixel + 1) * 128 * biomesPerPixel];
 						biome = overBiome != null && overBiome.is(TFBiomes.STREAM) ? overBiome : downBiome != null && downBiome.is(TFBiomes.STREAM) ? downBiome : biome;
 
-						MagicMapBiomeColor colorBrightness = this.getMapColorPerBiome(biome);
+						Pair<MapColor, Integer> colorBrightness = this.getMapColorPerBiome(biome);
 
-						MapColor mapcolor = colorBrightness.color();
-						int brightness = colorBrightness.brightness();
+						MapColor mapcolor = colorBrightness.getFirst();
+						int brightness = colorBrightness.getSecond();
 
 						if (xPixelDist * xPixelDist + zPixelDist * zPixelDist < viewRadiusPixels * viewRadiusPixels && (!shouldFuzz || (xPixel + zPixel & 1) != 0)) {
 							byte orgPixel = data.colors[xPixel + zPixel * 128];
@@ -178,9 +200,9 @@ public class MagicMapItem extends MapItem {
 		return type.value().assetId() + "_" + x + "_" + z;
 	}
 
-	private MagicMapBiomeColor getMapColorPerBiome(Holder<Biome> biome) {
-		MagicMapBiomeColor color = biome.getData(TFDataMaps.MAGIC_MAP_BIOME_COLOR);
-		return color != null ? color : new MagicMapBiomeColor(MapColor.COLOR_MAGENTA);
+	private Pair<MapColor, Integer> getMapColorPerBiome(Holder<Biome> biome) {
+		Pair<MapColor, Integer> color = MAGIC_MAP_BIOME_COLOR.get(biome.unwrapKey().orElseThrow());
+		return color != null ? color : Pair.of(MapColor.COLOR_MAGENTA, 1);
 	}
 
 	@Override

@@ -85,7 +85,6 @@ import twilightforest.item.FieryArmorItem;
 import twilightforest.item.YetiArmorItem;
 import twilightforest.network.SyncQuestsPacket;
 import twilightforest.network.WipeOreMeterPacket;
-import twilightforest.util.datamaps.EntityTransformation;
 import twilightforest.util.entities.EntityUtil;
 import twilightforest.util.entities.OminousFireDamageSource;
 import twilightforest.world.components.structures.SpawnIndexProvider;
@@ -136,8 +135,6 @@ public class EntityEvents {
 
 	private void ominousFireConversion(LivingEntity entity, DamageSource damageSource) {
 		if (damageSource.is(TFDamageTypes.OMINOUS_FIRE)) {
-			EntityTransformation dataMap = entity.getType().builtInRegistryHolder().getData(TFDataMaps.OMINOUS_FIRE);
-
 			if (entity instanceof ServerPlayer player) {
 				Zombie zombie = EntityTypes.ZOMBIE.create(player.level(), EntitySpawnReason.CONVERSION);
 				zombie.setAttached(TFDataAttachments.ZOMBIFIED_PLAYER, player.getGameProfile());
@@ -147,8 +144,11 @@ public class EntityEvents {
 				zombie.setBaby(false);
 				zombie.finalizeSpawn(player.level(), player.level().getCurrentDifficultyAt(player.blockPosition()), EntitySpawnReason.CONVERSION, null);
 				player.level().addFreshEntity(zombie);
-			} else if (dataMap != null && entity.level() instanceof ServerLevel) {
-				EntityUtil.convertEntity(entity, dataMap.result());
+			} else if (entity.level() instanceof ServerLevel) {
+				EntityType<?> result = OminousFireBlock.OMINOUS_FIRE.get(entity.getType());
+				if (result != null) {
+					EntityUtil.convertEntity(entity, result);
+				}
 			}
 		}
 	}

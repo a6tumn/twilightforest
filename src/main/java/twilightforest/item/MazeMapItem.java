@@ -4,6 +4,7 @@ import com.google.common.collect.HashMultiset;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
+import com.mojang.datafixers.util.Either;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockItemTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -11,6 +12,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockItemTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,6 +24,7 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -29,17 +34,28 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jspecify.annotations.Nullable;
-import twilightforest.init.TFDataMaps;
 import twilightforest.init.TFItems;
 import twilightforest.item.mapdata.MapDataManager;
 import twilightforest.item.mapdata.TFMazeMapData;
-import twilightforest.util.datamaps.OreMapOreColor;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
 // [VanillaCopy] super everything, but with appropriate redirections to our own datastructures. finer details noted
 public class MazeMapItem extends MapItem {
+
+	public static final Map<Either<TagKey<Block>, Block>, MapColor> ORE_MAP_ORE_COLOR = Map.ofEntries(
+		Map.entry(Either.left(BlockTags.COPPER_ORES), MapColor.COLOR_ORANGE),
+		Map.entry(Either.left(BlockItemTags.COAL_ORES.block()), MapColor.COLOR_BLACK),
+		Map.entry(Either.left(BlockTags.IRON_ORES),MapColor.RAW_IRON),
+		Map.entry(Either.left(BlockItemTags.LAPIS_ORES.block()), MapColor.LAPIS),
+		Map.entry(Either.left(BlockTags.GOLD_ORES), MapColor.GOLD),
+		Map.entry(Either.left(BlockItemTags.REDSTONE_ORES.block()), MapColor.COLOR_RED),
+		Map.entry(Either.left(BlockItemTags.DIAMOND_ORES.block()), MapColor.DIAMOND),
+		Map.entry(Either.left(BlockItemTags.EMERALD_ORES.block()), MapColor.EMERALD),
+		Map.entry(Either.right(Blocks.ANCIENT_DEBRIS), MapColor.TERRACOTTA_BROWN)
+	);
 
 	public static final String STR_ID = "mazemap";
 	private static final int YSEARCH = 3;
@@ -171,9 +187,18 @@ public class MazeMapItem extends MapItem {
 
 									if (this.mapOres) {
 										// recolor ores
-										OreMapOreColor color = state.typeHolder().getData(TFDataMaps.ORE_MAP_ORE_COLOR);
+										MapColor color = ORE_MAP_ORE_COLOR.get(Either.right(state.getBlock()));
+										if (color == null) {
+											for (var entry : ORE_MAP_ORE_COLOR.entrySet()) {
+												if (entry.getKey().left().isPresent() && state.is(entry.getKey().left().get())) {
+													color = entry.getValue();
+													break;
+												}
+											}
+										}
+
 										if (color != null) {
-											multiset.add(color.color(), 1000);
+											multiset.add(color, 1000);
 										} else if (!state.isAir() && state.is(ConventionalBlockItemTags.ORES.block())) {
 											multiset.add(MapColor.COLOR_PINK, 1000);
 										}

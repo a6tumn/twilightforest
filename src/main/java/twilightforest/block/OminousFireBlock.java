@@ -6,6 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -18,7 +20,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import twilightforest.init.TFDamageTypes;
 import twilightforest.init.TFItems;
 
+import java.util.Map;
+
 public class OminousFireBlock extends BaseFireBlock {
+	public static final Map<EntityType<?>, EntityType<?>> OMINOUS_FIRE = Map.of(
+		EntityTypes.VILLAGER, EntityTypes.ZOMBIE_VILLAGER,
+		EntityTypes.PIGLIN, EntityTypes.ZOMBIFIED_PIGLIN,
+		EntityTypes.HORSE, EntityTypes.ZOMBIE_HORSE
+	);
 
 	public OminousFireBlock(BlockBehaviour.Properties properties) {
 		super(properties, 1.0F);

@@ -1,20 +1,36 @@
 package twilightforest.world.components.processors;
 
+import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jspecify.annotations.Nullable;
-import twilightforest.init.TFDataMaps;
 import twilightforest.init.TFStructureProcessors;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
 public final class InfestBlocksProcessor implements StructureProcessor {
 	public static final InfestBlocksProcessor INSTANCE = new InfestBlocksProcessor();
 	public static final MapCodec<InfestBlocksProcessor> CODEC = MapCodec.unit(() -> INSTANCE);
+
+	private static final Supplier<Map<Block, BlockState>> CONVERSIONS = Suppliers.memoize(() -> Util.make(new HashMap<>(), map -> {
+		map.put(Blocks.STONE, Blocks.INFESTED_STONE.defaultBlockState());
+		map.put(Blocks.COBBLESTONE, Blocks.INFESTED_COBBLESTONE.defaultBlockState());
+		map.put(Blocks.STONE_BRICKS, Blocks.INFESTED_STONE_BRICKS.defaultBlockState());
+		map.put(Blocks.MOSSY_STONE_BRICKS, Blocks.INFESTED_MOSSY_STONE_BRICKS.defaultBlockState());
+		map.put(Blocks.CRACKED_STONE_BRICKS, Blocks.INFESTED_CRACKED_STONE_BRICKS.defaultBlockState());
+		map.put(Blocks.CHISELED_STONE_BRICKS, Blocks.INFESTED_CHISELED_STONE_BRICKS.defaultBlockState());
+	}));
 
 	private InfestBlocksProcessor() {
 	}
@@ -26,9 +42,7 @@ public final class InfestBlocksProcessor implements StructureProcessor {
 		// We use nextBoolean in other processors so this lets us re-seed deterministically
 		random.setSeed(random.nextLong() * 2);
 
-		BlockState replacement = modifiedBlockInfo.state()
-			.typeHolder()
-			.getData(TFDataMaps.INFESTED_CONVERSION);
+		BlockState replacement = CONVERSIONS.get().get(modifiedBlockInfo.state().getBlock());
 
 		if (replacement == null || random.nextFloat() > 1/12f)
 			return modifiedBlockInfo;

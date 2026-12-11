@@ -15,7 +15,6 @@ import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.level.block.Block;
 import twilightforest.config.TFConfig;
 import twilightforest.tags.TFItemTags;
-import twilightforest.init.TFDataMaps;
 import twilightforest.init.TFItems;
 import twilightforest.init.TFRecipes;
 import twilightforest.inventory.UncraftingMenu;
