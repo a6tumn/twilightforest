@@ -94,9 +94,11 @@ public class HollowTreeTrunk extends HollowTreePiece {
 		this.dungeonLootTable = ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(tag.getStringOr("dungeon_loot_table", "")));
 
 		ResourceKey<EntityType<?>> dungeonMonster = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.parse(tag.getStringOr("dungeon_monster", "")));
+		@SuppressWarnings("unchecked")
+		Holder<EntityType<?>> defaultDungeonMonster = (Holder<EntityType<?>>) (Holder<?>) HollowTreePiece.DEFAULT_DUNGEON_MONSTER;
 		this.dungeonMonster = context.registryAccess().get(Registries.ENTITY_TYPE)
 			.<Holder<EntityType<?>>>flatMap(reg -> reg.value().get(dungeonMonster))
-			.orElse(HollowTreePiece.DEFAULT_DUNGEON_MONSTER);
+			.orElse(defaultDungeonMonster);
 	}
 
 	/**

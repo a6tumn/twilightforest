@@ -21,7 +21,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -42,8 +41,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.ItemAbility;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TFCommon;
 import twilightforest.block.entity.CandelabraBlockEntity;
@@ -78,7 +75,11 @@ public class CandelabraBlock extends BaseEntityBlock implements LightableBlock, 
 	private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
 	public CandelabraBlock(Properties properties) {
-		super(properties);
+		super(properties.lightLevel(state -> switch (state.getValue(LIGHTING)) {
+			case DIM, OMINOUS -> 2 * getCandleCount(state);
+			case NORMAL -> 5 * getCandleCount(state);
+			default -> 0;
+		}));
 		BlockState state = this.getStateDefinition().any().setValue(LIGHTING, Lighting.NONE).setValue(FACING, Direction.NORTH).setValue(ON_WALL, false).setValue(LIGHTING, Lighting.NONE).setValue(WATERLOGGED, false);
 
 		for (BooleanProperty booleanproperty : CANDLES) {
@@ -99,16 +100,6 @@ public class CandelabraBlock extends BaseEntityBlock implements LightableBlock, 
 
 	public static boolean canSurvive(LevelReader reader, BlockPos pos, boolean onWall, Direction facing) {
 		return canSupportCenter(reader, onWall ? pos.relative(facing) : pos.below(), Direction.UP);
-	}
-
-	@Override
-	public int getLightEmission(BlockState state, BlockGetter getter, BlockPos pos) {
-		int candleCount = getCandleCount(state);
-		return switch (state.getValue(LIGHTING)) {
-			case DIM, OMINOUS -> 2 * candleCount;
-			case NORMAL -> 5 * candleCount;
-			default -> 0;
-		};
 	}
 
 	@Override
@@ -137,17 +128,6 @@ public class CandelabraBlock extends BaseEntityBlock implements LightableBlock, 
 		} else {
 			return state.getValue(FACING).getAxis() == Direction.Axis.X ? CANDLES_X : CANDLES_Z;
 		}
-	}
-
-	@Nullable
-	@Override
-	public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility itemAbility, boolean simulate) {
-		if (ItemAbilities.FIRESTARTER_LIGHT == itemAbility) {
-			if (this.canBeLit(state)) {
-				return state.setValue(LIGHTING, Lighting.NORMAL);
-			}
-		}
-		return super.getToolModifiedState(state, context, itemAbility, simulate);
 	}
 
 	@Override

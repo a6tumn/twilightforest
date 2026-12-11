@@ -32,7 +32,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.util.ConcatenatedListView;
 import org.jspecify.annotations.Nullable;
 import twilightforest.block.entity.spawner.SinisterSpawnerBlockEntity;
 import twilightforest.block.entity.spawner.SinisterSpawnerLogic;
@@ -41,6 +40,7 @@ import twilightforest.init.TFBlocks;
 import twilightforest.init.TFItems;
 import twilightforest.init.TFParticleType;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -142,7 +142,9 @@ public class SinisterSpawnerBlock extends BaseEntityBlock implements TooltipBloc
 			LootTable lootTable = entity.getLootTable();
 			if (lootTable != null) {
 				LootParams params = paramBuilder.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);
-				return ConcatenatedListView.of(drops, lootTable.getRandomItems(params));
+				drops = new ArrayList<>(drops);
+				drops.addAll(lootTable.getRandomItems(params));
+				return List.copyOf(drops);
 			}
 		}
 

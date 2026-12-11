@@ -1,5 +1,12 @@
 package twilightforest.block;
 
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -32,14 +39,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 import twilightforest.block.entity.BrazierBlockEntity;
 import twilightforest.enums.BrazierLight;
@@ -69,7 +68,7 @@ public class BrazierBlock extends BaseEntityBlock {
 	@Nullable
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return createTickerHelper(type, TFBlockEntities.BRAZIER.get(), BrazierBlockEntity::tick);
+		return createTickerHelper(type, TFBlockEntities.BRAZIER.value(), BrazierBlockEntity::tick);
 	}
 
 	@Override
@@ -141,7 +140,7 @@ public class BrazierBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult result) {
 		if (state.is(this) && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
-			if (state.getValue(LIGHT) != BrazierLight.FULL && stack.canPerformAction(ItemAbilities.FIRESTARTER_LIGHT)) {
+			if (state.getValue(LIGHT) != BrazierLight.FULL && (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE))) {
 				level.setBlock(pos, state.cycle(LIGHT), 11);
 				level.getBlockState(pos.below()).cycle(LIGHT);
 				if (stack.is(Items.FLINT_AND_STEEL)) {
@@ -155,20 +154,25 @@ public class BrazierBlock extends BaseEntityBlock {
 			}
 
 			if (state.getValue(LIGHT).isLit()) {
-				if (FluidUtil.getFirstStackContained(stack).is(Fluids.WATER)) {
-					ItemAccess access = ItemAccess.forPlayerInteraction(player, hand);
-					ResourceHandler<FluidResource> handler = access.oneByOne().getCapability(Capabilities.Fluid.ITEM);
-					try (Transaction tx = Transaction.openRoot()) {
-						if (handler != null && handler.extract(handler.getResource(0), FluidType.BUCKET_VOLUME, tx) == FluidType.BUCKET_VOLUME) {
-							level.setBlock(pos, state.setValue(LIGHT, BrazierLight.OFF), 11);
-							level.setBlock(pos.below(), level.getBlockState(pos.below()).setValue(LIGHT, BrazierLight.OFF), 11);
-							level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS);
-							player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-							tx.commit();
-							return InteractionResult.SUCCESS;
-						} else {
-							return InteractionResult.FAIL;
+				Storage<FluidVariant> storage = ContainerItemContext.ofPlayerHand(player, hand).find(FluidStorage.ITEM);
+				if (storage != null) {
+					for (StorageView<FluidVariant> view : storage.nonEmptyViews()) {
+						FluidVariant fluid = view.getResource();
+						if (fluid.getFluid() == Fluids.WATER) {
+							try (Transaction tx = Transaction.openOuter()) {
+								if (view.extract(fluid, FluidConstants.BUCKET, tx) == FluidConstants.BUCKET) {
+									level.setBlock(pos, state.setValue(LIGHT, BrazierLight.OFF), 11);
+									level.setBlock(pos.below(), level.getBlockState(pos.below()).setValue(LIGHT, BrazierLight.OFF), 11);
+									level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS);
+									player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+									tx.commit();
+									return InteractionResult.SUCCESS;
+								} else {
+									return InteractionResult.FAIL;
+								}
+							}
 						}
+						break;
 					}
 				}
 			}

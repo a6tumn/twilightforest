@@ -1,6 +1,7 @@
 package twilightforest.entity.boss.bar;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +24,7 @@ public class ServerTFBossBar extends ServerBossEvent {
 	@Override
 	public void addPlayer(ServerPlayer player) {
 		if (this.players.add(player) && this.visible) {
-			player.connection.send(new TFBossBarPacket.AddTFBossBarPacket(this));
+			player.connection.send(new ClientboundCustomPayloadPacket(new TFBossBarPacket.AddTFBossBarPacket(this)));
 		}
 	}
 
@@ -34,7 +35,7 @@ public class ServerTFBossBar extends ServerBossEvent {
 			setDirty();
 			for (ServerPlayer player : players) {
 				if (visible) {
-					player.connection.send(new TFBossBarPacket.AddTFBossBarPacket(this));
+					player.connection.send(new ClientboundCustomPayloadPacket(new TFBossBarPacket.AddTFBossBarPacket(this)));
 				} else {
 					player.connection.send(ClientboundBossEventPacket.createRemovePacket(getId()));
 				}
@@ -53,6 +54,6 @@ public class ServerTFBossBar extends ServerBossEvent {
 			change = true;
 		}
 		if (change)
-			this.players.forEach(serverPlayer -> serverPlayer.connection.send(new TFBossBarPacket.UpdateTFBossBarStylePacket(this, allowLerp)));
+			this.players.forEach(serverPlayer -> serverPlayer.connection.send(new ClientboundCustomPayloadPacket(new TFBossBarPacket.UpdateTFBossBarStylePacket(this, allowLerp))));
 	}
 }

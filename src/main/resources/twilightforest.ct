@@ -178,3 +178,11 @@ accessible method net/minecraft/world/level/levelgen/Beardifier getBeardContribu
 accessible field net/minecraft/client/player/ClientInput moveVector Lnet/minecraft/world/phys/Vec2;
 
 accessible field net/minecraft/world/level/biome/BiomeManager biomeZoomSeed J
+
+accessible class net/minecraft/client/resources/model/ModelBakery$InternerImpl
+
+accessible method net/minecraft/world/level/BaseSpawner setNextSpawnData (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/SpawnData;)V
+
+accessible field net/minecraft/world/level/block/entity/SignBlockEntity frontText Lnet/minecraft/world/level/block/entity/SignText;
+
+accessible method net/minecraft/world/entity/LivingEntity breakItem (Lnet/minecraft/world/item/ItemStack;)V
