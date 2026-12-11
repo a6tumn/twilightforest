@@ -8,13 +8,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelData;
 import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.components.entity.FortificationShieldAttachment;
 import twilightforest.config.TFConfig;
+import twilightforest.fabric.TFEvents;
 import twilightforest.init.TFDataAttachments;
 import twilightforest.init.TFDimension;
 import twilightforest.world.NoReturnTeleporter;
@@ -25,9 +28,30 @@ public class CapabilityEvents {
 
 	@PostConstruct
 	private void setup() {
+		TFEvents.ENTITY_TICK.register(this::updateShields);
+		TFEvents.PLAYER_TICK.register(this::updatePlayerCaps);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::absorbShieldHits);
 		ServerPlayerEvents.AFTER_RESPAWN.register(this::spawnInTFIfNecessary);
 		ServerPlayerEvents.JOIN.register(this::playerLogsIn);
+	}
+
+	private void updateShields(Entity entity) {
+		if (entity instanceof LivingEntity living && !living.level().isClientSide() && living.hasAttached(TFDataAttachments.FORTIFICATION_SHIELDS)) {
+			entity.getAttachedOrCreate(TFDataAttachments.FORTIFICATION_SHIELDS).tick(living);
+		}
+	}
+
+	private void updatePlayerCaps(Player player) {
+		if (player.getAttachedOrCreate(TFDataAttachments.FEATHER_FAN)) {
+			player.setIgnoreFallDamageFromCurrentImpulse(true, player.position());
+			player.currentImpulseImpactPos = player.position();
+
+			if (player.onGround() || player.isSwimming() || player.isInWater()) {
+				player.setAttached(TFDataAttachments.FEATHER_FAN, false);
+			}
+		}
+		player.getAttachedOrCreate(TFDataAttachments.YETI_THROWING).tick(player);
+		player.getAttachedOrCreate(TFDataAttachments.TF_PORTAL_COOLDOWN).tick(player);
 	}
 
 	private boolean absorbShieldHits(LivingEntity entity, DamageSource source, float amount) {

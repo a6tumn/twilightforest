@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import twilightforest.fabric.hooks.CapabilityEventHooks;
+import twilightforest.fabric.TFEvents;
 
 @Mixin(Entity.class)
 abstract class EntityMixin {
@@ -20,6 +20,6 @@ abstract class EntityMixin {
 		allow = 1
 	)
 	private void tf$rideTick(CallbackInfo ci) {
-		CapabilityEventHooks.updateShields((Entity) (Object) this);
+		TFEvents.ENTITY_TICK.invoker().entityTick((Entity) (Object) this);
 	}
 }

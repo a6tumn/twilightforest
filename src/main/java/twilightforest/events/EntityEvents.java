@@ -55,9 +55,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -74,6 +74,7 @@ import twilightforest.block.entity.SkullChestBlockEntity;
 import twilightforest.components.entity.MultiplayerInclusivityAttachment;
 import twilightforest.components.item.SkullCandles;
 import twilightforest.config.TFConfig;
+import twilightforest.fabric.TFEvents;
 import twilightforest.tags.TFEntityTypeTags;
 import twilightforest.enchantment.ApplyFrostedEffect;
 import twilightforest.entity.passive.quest.ram.QuestingRamCurrentContext;
@@ -118,7 +119,7 @@ public class EntityEvents {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(this::entityHurts);
 		PlayerBlockBreakEvents.BEFORE.register(this::onCasketBreak);
 		bus.addListener(this::reduceFrostedEffectIfOnFire);
-		bus.addListener(this::onParryProjectile);
+		TFEvents.PROJECTILE_IMPACT.register(this::onParryProjectile);
 		BlockEvents.USE_ITEM_ON.register(this::createSkullCandle);
 		bus.addListener(this::addCloudJumpParticles);
 		bus.addListener(this::structureSpecialSpawns);
@@ -247,21 +248,20 @@ public class EntityEvents {
 	}
 
 	// Parrying
-	private void onParryProjectile(ProjectileImpactEvent event) {
-		final Projectile projectile = event.getProjectile();
-
+	private boolean onParryProjectile(Projectile projectile, HitResult ray) {
 		if (!projectile.level().isClientSide() && !SHIELD_PARRY_MOD_LOADED && (TFConfig.parryNonTwilightAttacks || projectile instanceof ITFProjectile)) {
-			if (event.getRayTraceResult() instanceof EntityHitResult result) {
+			if (ray instanceof EntityHitResult result) {
 				Entity entity = result.getEntity();
 
 				if (entity instanceof LivingEntity entityBlocking) {
 					if (entityBlocking.isBlocking() && entityBlocking.getUseItem().getUseDuration(entityBlocking) - entityBlocking.getUseItemRemainingTicks() <= TFConfig.shieldParryTicks) {
 						projectile.deflect(ProjectileDeflection.AIM_DEFLECT, entityBlocking, EntityReference.of(entityBlocking), true, 1.0F);
-						event.setCanceled(true);
+						return false;
 					}
 				}
 			}
 		}
+		return true;
 	}
 
 	/**

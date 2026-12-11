@@ -35,15 +35,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.block.GiantBlock;
 import twilightforest.components.entity.GiantPickaxeMiningAttachment;
+import twilightforest.fabric.TFEvents;
 import twilightforest.init.TFDataAttachments;
 import twilightforest.init.TFItems;
 import twilightforest.item.*;
@@ -59,7 +60,7 @@ public class ToolEvents {
 
 	@PostConstruct
 	private void setup() {
-		bus.addListener(this::onEnderBowHit);
+		TFEvents.PROJECTILE_IMPACT.register(this::onEnderBowHit);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::fieryToolSetFire);
 		bus.addListener(this::doKnightmetalToolLogic);
 		bus.addListener(this::addExtraAxeChargingDamage);
@@ -69,14 +70,13 @@ public class ToolEvents {
 		CommonLifecycleEvents.TAGS_LOADED.register(this::refreshOreMagnetCache);
 	}
 
-	private void onEnderBowHit(ProjectileImpactEvent evt) {
-		Projectile arrow = evt.getProjectile();
-		if (arrow.getOwner() instanceof Player player
-			&& evt.getRayTraceResult() instanceof EntityHitResult result
+	private boolean onEnderBowHit(Projectile projectile, HitResult ray) {
+		if (projectile.getOwner() instanceof Player player
+			&& ray instanceof EntityHitResult result
 			&& result.getEntity() instanceof LivingEntity living
-			&& arrow.getOwner() != result.getEntity() && !result.getEntity().is(ConventionalEntityTypeTags.BOSSES)) {
+			&& projectile.getOwner() != result.getEntity() && !result.getEntity().is(ConventionalEntityTypeTags.BOSSES)) {
 
-			if (arrow.getPersistentData().contains(EnderBowItem.KEY)) {
+			if (projectile.getAttachedOrCreate(TFDataAttachments.FABRIC_ENDER_ARROW)) {
 				double sourceX = player.getX(), sourceY = player.getY(), sourceZ = player.getZ();
 				float sourceYaw = player.getYRot(), sourcePitch = player.getXRot();
 				Entity playerVehicle = player.getVehicle();
@@ -102,6 +102,7 @@ public class ToolEvents {
 				living.playSound(SoundEvents.CHORUS_FRUIT_TELEPORT, 1.0F, 1.0F);
 			}
 		}
+		return true;
 	}
 
 	private boolean fieryToolSetFire(LivingEntity entity, DamageSource source, float amount) {

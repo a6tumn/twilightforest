@@ -2,6 +2,8 @@ package twilightforest.events;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
@@ -34,7 +36,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
@@ -47,6 +48,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.components.entity.SlimySolesAttachment;
+import twilightforest.fabric.TFEvents;
 import twilightforest.init.*;
 import twilightforest.init.custom.TravellersModifiersManager;
 import twilightforest.inventory.InventoryUtil;
@@ -70,8 +72,8 @@ public class TravellersGearEvents {
 
 	@PostConstruct
 	private void setup() {
-		bus.addListener(this::magnetizeArrows);
-		bus.addListener(this::performPerfectDodge);
+		TFEvents.PROJECTILE_IMPACT.register(this::magnetizeArrows);
+		TFEvents.PROJECTILE_IMPACT.register(this::performPerfectDodge);
 		bus.addListener(this::reduceSlimySolesFallDamage);
 		bus.addListener(this::tickMovementModifiers);
 		bus.addListener(this::performStealth);
@@ -89,19 +91,18 @@ public class TravellersGearEvents {
 		ServerPlayerEvents.COPY_FROM.register(this::keepAttachmentsOnDeath);
 	}
 
-	private void magnetizeArrows(ProjectileImpactEvent event) {
-		Projectile projectile = event.getProjectile();
+	private boolean magnetizeArrows(Projectile projectile, HitResult ray) {
 		Entity entity = projectile.getOwner();
-		if (!(entity instanceof LivingEntity livingEntity) || !event.getRayTraceResult().getType().equals(HitResult.Type.BLOCK) || projectile.tickCount >= 200)
-			return;
+		if (!(entity instanceof LivingEntity livingEntity) || !ray.getType().equals(HitResult.Type.BLOCK) || projectile.tickCount >= 200)
+			return true;
 
 		if (!TravellersModifiersManager.isModifierActive(livingEntity, TravellersModifiersManager.ARROW_MAGNETISM_MODIFIER)
 			|| !(projectile instanceof AbstractArrow arrow) || projectile.level().isClientSide())
-			return;
+			return true;
 
 		if (!(livingEntity instanceof Player player)) {
 			projectile.discard();
-			return;
+			return true;
 		}
 		AbstractArrow.Pickup pickup = arrow.pickup;
 		if (!player.hasInfiniteMaterials() && pickup.equals(AbstractArrow.Pickup.ALLOWED)) {
@@ -110,29 +111,27 @@ public class TravellersGearEvents {
 		}
 		if (pickup.equals(AbstractArrow.Pickup.ALLOWED) || pickup.equals(AbstractArrow.Pickup.CREATIVE_ONLY) && player.isCreative())
 			projectile.discard();
+
+		return true;
 	}
 
-	private void performPerfectDodge(ProjectileImpactEvent event) {
-		HitResult rayResult = event.getRayTraceResult();
-		if (!(rayResult instanceof EntityHitResult entityHitResult) || !(entityHitResult.getEntity() instanceof LivingEntity livingEntity))
-			return;
-		Projectile projectile = event.getProjectile();
+	private boolean performPerfectDodge(Projectile projectile, HitResult ray) {
+		if (!(ray instanceof EntityHitResult entityHitResult) || !(entityHitResult.getEntity() instanceof LivingEntity livingEntity))
+			return true;
 		if (projectile.getOwner() == livingEntity)
-			return;
+			return true;
 		ItemStack chest = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
 		Float probability = chest.get(TFDataComponents.PERFECT_DODGE_PROBABILITY.value());
 		Level level = livingEntity.level();
 		if (!TravellersModifiersManager.isModifierActive(livingEntity, chest, TravellersModifiersManager.PERFECT_DODGE_MODIFIER) || probability == null)
-			return;
+			return true;
 		if (level.isClientSide()) {
-			event.setCanceled(true); // always cancel on the client side because the game sends a damage packet when it hits the player
-			return;
+			return false; // always cancel on the client side because the game sends a damage packet when it hits the player
 		}
 		if (probability <= level.getRandom().nextFloat())
-			return;
+			return true;
 		Vec3 hitPosition = projectile.position();
 		level.playSound(null, hitPosition.x(), hitPosition.y(), hitPosition.z(), TFSounds.PERFECT_DODGE.value(), livingEntity.getSoundSource(), 1.5F, livingEntity.getVoicePitch());
-		event.setCanceled(true);
 		ParticlePacket particlePacket = new ParticlePacket();
 		for (int particleNumber = 0; particleNumber < 20; particleNumber++) {
 			Vec3 particleVelocity = new Vec3(
@@ -143,7 +142,11 @@ public class TravellersGearEvents {
 			ParticleOptions type = TFParticleType.PERFECT_DODGE.value();
 			particlePacket.queueParticle(type, false, false, hitPosition, particleVelocity);
 		}
-		PacketDistributor.sendToPlayersTrackingEntityAndSelf(livingEntity, particlePacket);
+		for (ServerPlayer serverPlayer : PlayerLookup.tracking(livingEntity))
+			ServerPlayNetworking.send(serverPlayer, particlePacket);
+		if (livingEntity instanceof ServerPlayer serverPlayer)
+			ServerPlayNetworking.send(serverPlayer, particlePacket);
+		return false;
 	}
 
 	private void reduceSlimySolesFallDamage(LivingFallEvent event) {

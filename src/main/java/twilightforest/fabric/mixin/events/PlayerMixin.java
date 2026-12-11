@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import twilightforest.fabric.hooks.CapabilityEventHooks;
+import twilightforest.fabric.TFEvents;
 
 @Mixin(Player.class)
 abstract class PlayerMixin {
@@ -16,6 +16,6 @@ abstract class PlayerMixin {
 		allow = 1
 	)
 	private void tf$tick(CallbackInfo ci) {
-		CapabilityEventHooks.updatePlayerCaps((Player) (Object) this);
+		TFEvents.PLAYER_TICK.invoker().playerTick((Player) (Object) this);
 	}
 }
