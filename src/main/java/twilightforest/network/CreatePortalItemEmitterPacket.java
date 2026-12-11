@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import twilightforest.TFCommon;
 import twilightforest.client.particle.emitter.PortalItemEmitter;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 public record CreatePortalItemEmitterPacket(int entityID, int lifetime) implements CustomPacketPayload {
 

@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import twilightforest.TFCommon;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.init.TFDataComponents;
 import twilightforest.init.TFItems;
 

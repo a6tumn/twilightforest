@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import twilightforest.TFCommon;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.item.mapdata.MapDataManager;
 import twilightforest.item.mapdata.TFMagicMapData;
 

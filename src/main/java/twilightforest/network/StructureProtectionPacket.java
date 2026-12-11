@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import twilightforest.TFCommon;
 import twilightforest.client.renderer.TFWeatherRenderer;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.init.TFDimension;
 import twilightforest.util.Codecs;
 

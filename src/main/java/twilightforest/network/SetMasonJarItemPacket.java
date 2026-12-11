@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 import twilightforest.TFCommon;
 import twilightforest.block.entity.MasonJarBlockEntity;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 public record SetMasonJarItemPacket(BlockPos pos, boolean empty, ItemStack stack, int rotation) implements CustomPacketPayload {
 	public static final Type<SetMasonJarItemPacket> TYPE = new Type<>(TFCommon.prefix("set_mason_jar_item"));

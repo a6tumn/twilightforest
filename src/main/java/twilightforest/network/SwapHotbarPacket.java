@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import twilightforest.TFCommon;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.item.travellers_gear.TravellersArmorBeltItem;
 
 public class SwapHotbarPacket implements CustomPacketPayload {

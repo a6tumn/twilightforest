@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStackTemplate;
 import twilightforest.TFCommon;
 import twilightforest.client.MissingAdvancementToast;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 public record MissingAdvancementToastPacket(Component title, ItemStackTemplate icon) implements CustomPacketPayload {
 

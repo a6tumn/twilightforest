@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import twilightforest.TFCommon;
 import twilightforest.components.item.ItemDisplayContents;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.init.TFDataComponents;
 import twilightforest.init.TFSounds;
 import twilightforest.init.custom.TravellersModifiersManager;

@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import twilightforest.TFCommon;
 import twilightforest.entity.ProtectionBox;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.init.TFParticleType;
 
 import java.util.ArrayList;

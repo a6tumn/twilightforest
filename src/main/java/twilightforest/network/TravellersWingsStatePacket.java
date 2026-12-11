@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import twilightforest.TFCommon;
 import twilightforest.components.entity.TravellersWingsAttachment;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.init.TFDataAttachments;
 
 public class TravellersWingsStatePacket implements CustomPacketPayload {

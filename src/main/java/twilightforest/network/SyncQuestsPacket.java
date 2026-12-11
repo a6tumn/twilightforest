@@ -7,7 +7,7 @@ import twilightforest.TFCommon;
 import tamaized.beanification.Autowired;
 import twilightforest.entity.passive.quest.ram.QuestingRamContext;
 import twilightforest.entity.passive.quest.ram.QuestingRamCurrentContext;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 public record SyncQuestsPacket(QuestingRamContext ram) implements CustomPacketPayload {
 

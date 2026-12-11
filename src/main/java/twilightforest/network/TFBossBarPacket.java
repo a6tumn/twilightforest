@@ -11,7 +11,7 @@ import net.minecraft.world.BossEvent;
 import twilightforest.TFCommon;
 import twilightforest.entity.boss.bar.ClientTFBossBar;
 import twilightforest.entity.boss.bar.ServerTFBossBar;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 import java.util.UUID;
 

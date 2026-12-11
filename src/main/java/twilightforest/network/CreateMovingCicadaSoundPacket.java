@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import twilightforest.TFCommon;
 import twilightforest.client.MovingCicadaSoundInstance;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 public record CreateMovingCicadaSoundPacket(int entityID) implements CustomPacketPayload {
 

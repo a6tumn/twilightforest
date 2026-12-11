@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import twilightforest.TFCommon;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.item.travellers_gear.TravellersGearLogic;
 
 public record PerformSidestepPacket(boolean isLeftStepSide) implements CustomPacketPayload {

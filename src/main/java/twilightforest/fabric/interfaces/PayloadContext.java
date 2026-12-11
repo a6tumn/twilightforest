@@ -1,4 +1,4 @@
-package twilightforest.fabric.util;
+package twilightforest.fabric.interfaces;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

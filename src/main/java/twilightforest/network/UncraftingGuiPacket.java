@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.inventory.UncraftingMenu;
 
 public record UncraftingGuiPacket(int operationType) implements CustomPacketPayload {

@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import twilightforest.TFCommon;
 import twilightforest.client.event.LockedBiomeToastHandler;
 import twilightforest.client.renderer.TFWeatherRenderer;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 public record EnforceProgressionStatusPacket(boolean enforce) implements CustomPacketPayload {
 

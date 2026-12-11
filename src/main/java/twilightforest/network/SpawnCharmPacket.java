@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import twilightforest.TFCommon;
 import twilightforest.config.TFConfig;
 import twilightforest.entity.CharmEffect;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 import twilightforest.init.TFEntities;
 
 public record SpawnCharmPacket(ItemStack charm, ResourceKey<SoundEvent> event, int entityId) implements CustomPacketPayload {

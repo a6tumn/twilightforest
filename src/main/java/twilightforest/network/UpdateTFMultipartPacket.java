@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TFCommon;
 import twilightforest.entity.TFPart;
-import twilightforest.fabric.util.PayloadContext;
+import twilightforest.fabric.interfaces.PayloadContext;
 
 import java.util.*;
 import java.util.function.Function;
