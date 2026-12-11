@@ -51,9 +51,6 @@ public class ClientRegistrationEvents {
 		bus.addListener(this::registerMapDecorators);
 		bus.addListener(this::registerCustomRenderData);
 
-		bus.addListener(ColorHandler::registerBlockColors);
-		bus.addListener(ColorHandler::registerItemColors);
-
 		bus.addListener(OverlayHandler::registerOverlays);
 	}
 

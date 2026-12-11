@@ -45,6 +45,7 @@ import twilightforest.client.BakedMultiPartRenderers;
 import twilightforest.client.MagicPaintingAtlasInfo;
 import twilightforest.client.TextureGeneratorReloadListener;
 import twilightforest.client.UncraftingScreen;
+import twilightforest.client.event.ColorHandler;
 import twilightforest.client.model.TFModelLayers;
 import twilightforest.client.model.armor.*;
 import twilightforest.client.model.block.BrazierModel;
@@ -89,6 +90,8 @@ public final class TFClient implements ClientModInitializer {
 	@SuppressWarnings("unchecked, rawtypes")
 	public void onInitializeClient() {
 		TFKeyBinds.register();
+		ColorHandler.registerBlockColors();
+		ColorHandler.registerItemColors();
 
 		ClientPlayNetworking.registerGlobalReceiver(AreaProtectionPacket.TYPE, (payload, context) -> AreaProtectionPacket.handle(payload, PayloadContext.ofClient(context)));
 		ClientPlayNetworking.registerGlobalReceiver(CreateMovingCicadaSoundPacket.TYPE, (payload, context) -> CreateMovingCicadaSoundPacket.handle(payload, PayloadContext.ofClient(context)));
