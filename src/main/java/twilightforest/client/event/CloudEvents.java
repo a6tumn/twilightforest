@@ -9,6 +9,8 @@ import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -32,16 +34,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.PrepareRenderBuffersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Component;
-import tamaized.beanification.connector.fml.EventBusPostConstruct;
-import tamaized.beanification.connector.fml.RequiresDist;
+import tamaized.beanification.PostConstruct;
+import tamaized.beanification.connector.fabric.RequiresEnv;
 import twilightforest.block.CloudBlock;
 import twilightforest.client.renderer.TFWeatherRenderer;
 import twilightforest.config.TFConfig;
@@ -52,7 +51,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Component
-@RequiresDist(Dist.CLIENT)
+@RequiresEnv(EnvType.CLIENT)
 public class CloudEvents {
 
 	private final List<PrecipitationRenderHelper> RENDER_HELPER = new ArrayList<>();
@@ -60,9 +59,9 @@ public class CloudEvents {
 	private @Nullable AbstractTexture rainTexture;
 	private @Nullable AbstractTexture snowTexture;
 
-	@EventBusPostConstruct(EventBusPostConstruct.Bus.GAME)
-	private void setup(IEventBus bus) {
-		bus.addListener(this::prepareTextures);
+	@PostConstruct
+	private void setup() {
+		ClientTickEvents.END_CLIENT_TICK.register(this::tickWeatherEffects);
 		bus.addListener(this::renderPrecipitationClassic);
 		bus.addListener(this::renderPrecipitationOit);
 		bus.addListener(this::tickWeatherEffects);
@@ -71,13 +70,11 @@ public class CloudEvents {
 	record PrecipitationRenderHelper(BlockPos cloudPos, Biome.Precipitation precipitation, float precipitationLevel, int rainOnY) {
 	}
 
-	private void tickWeatherEffects(ClientTickEvent.Post event) {
-		Minecraft mc = Minecraft.getInstance();
-
-		if (!mc.isPaused()) {
-			if (mc.level != null && TFConfig.getClientCloudBlockPrecipitationDistance() > 0) { // Semi vanilla copy of the weather tick, but made to work with cloud blocks instead
-				Vec3 vec3 = mc.gameRenderer.mainCamera().position();
-				if (mc.level.getGameTime() % 10L == 0L) {
+	private void tickWeatherEffects(Minecraft client) {
+		if (!client.isPaused()) {
+			if (client.level != null && TFConfig.getClientCloudBlockPrecipitationDistance() > 0) { // Semi vanilla copy of the weather tick, but made to work with cloud blocks instead
+				Vec3 vec3 = client.gameRenderer.mainCamera().position();
+				if (client.level.getGameTime() % 10L == 0L) {
 					RENDER_HELPER.clear();
 
 					double camX = vec3.x();
@@ -88,7 +85,7 @@ public class CloudEvents {
 					int floorY = Mth.floor(camY);
 					int floorZ = Mth.floor(camZ);
 
-					int renderDistance = mc.options.weatherRadius().get();
+					int renderDistance = client.options.weatherRadius().get();
 					int precipitationDistance = TFConfig.getClientCloudBlockPrecipitationDistance();
 					BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
@@ -98,19 +95,19 @@ public class CloudEvents {
 							for (int roofY = floorY - renderDistance; roofY < floorY + precipitationDistance + renderDistance; roofY++) {
 								boolean skipLoop = roofY == lastBadYLevel + 1; // Cloud can't rain if there is an invalid blockState right below it, so might as well skip the loop
 								pos.set(roofX, roofY, roofZ);
-								if (Heightmap.Types.MOTION_BLOCKING.isOpaque().test(mc.level.getBlockState(pos)))
+								if (Heightmap.Types.MOTION_BLOCKING.isOpaque().test(client.level.getBlockState(pos)))
 									lastBadYLevel = roofY; // Check if we skip next loop
 								if (skipLoop)
 									continue;
 
-								if (mc.level.getBlockState(pos).getBlock() instanceof CloudBlock cloudBlock) {
-									Pair<Biome.Precipitation, Float> precipitationRainLevelPair = cloudBlock.getCurrentPrecipitation(pos, mc.level, mc.level.getRainLevel(1.0F));
+								if (client.level.getBlockState(pos).getBlock() instanceof CloudBlock cloudBlock) {
+									Pair<Biome.Precipitation, Float> precipitationRainLevelPair = cloudBlock.getCurrentPrecipitation(pos, client.level, client.level.getRainLevel(1.0F));
 									if (precipitationRainLevelPair.getLeft() == Biome.Precipitation.NONE)
 										continue; // No rain no gain
 
 									int highestRainyBlock = roofY;
 									for (int y = roofY - 1; y > roofY - precipitationDistance; y--) {
-										if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(mc.level.getBlockState(pos.atY(y))))
+										if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(client.level.getBlockState(pos.atY(y))))
 											highestRainyBlock = y;
 										else
 											break;
@@ -127,12 +124,12 @@ public class CloudEvents {
 				}
 
 				if (!RENDER_HELPER.isEmpty()) {
-					RandomSource randomsource = RandomSource.create(mc.level.getGameTime() * 312987231L);
+					RandomSource randomsource = RandomSource.create(client.level.getGameTime() * 312987231L);
 					BlockPos particlePos = null;
-					int weatherRadius = mc.options.weatherRadius().get();
+					int weatherRadius = client.options.weatherRadius().get();
 					int weatherDiameter = 2 * weatherRadius + 1;
 					int weatherArea = weatherDiameter * weatherDiameter;
-					int particleCount = (int) (0.225F * weatherArea) / (mc.options.particles().get() == ParticleStatus.DECREASED ? 2 : 1);
+					int particleCount = (int) (0.225F * weatherArea) / (client.options.particles().get() == ParticleStatus.DECREASED ? 2 : 1);
 
 					boolean yetToMakeASound = true;
 					BlockPos camPos = BlockPos.containing(vec3);
@@ -147,34 +144,34 @@ public class CloudEvents {
 							for (Vec2i vec2 : particleChecks) {
 								if (vec2.x == helper.cloudPos().getX() && vec2.z == helper.cloudPos().getZ()) {
 									BlockPos highestRainyPos = helper.cloudPos().atY(helper.rainOnY());
-									if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(mc.level.getBlockState(highestRainyPos.below())))
+									if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(client.level.getBlockState(highestRainyPos.below())))
 										continue;
 
-									if (yetToMakeASound && particlePos != null && randomsource.nextInt(3) < mc.level.rainSoundTime++) {
-										mc.level.rainSoundTime = 0;
-										if (particlePos.getY() > camPos.getY() + 1 && mc.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, camPos).getY() > Mth.floor((float) camPos.getY())) {
-											mc.level.playLocalSound(particlePos, SoundEvents.WEATHER_RAIN_ABOVE, SoundSource.WEATHER, 0.1F, 0.5F, false);
+									if (yetToMakeASound && particlePos != null && randomsource.nextInt(3) < client.level.rainSoundTime++) {
+										client.level.rainSoundTime = 0;
+										if (particlePos.getY() > camPos.getY() + 1 && client.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, camPos).getY() > Mth.floor((float) camPos.getY())) {
+											client.level.playLocalSound(particlePos, SoundEvents.WEATHER_RAIN_ABOVE, SoundSource.WEATHER, 0.1F, 0.5F, false);
 										} else {
-											mc.level.playLocalSound(particlePos, SoundEvents.WEATHER_RAIN, SoundSource.WEATHER, 0.2F, 1.0F, false);
+											client.level.playLocalSound(particlePos, SoundEvents.WEATHER_RAIN, SoundSource.WEATHER, 0.2F, 1.0F, false);
 										}
 										yetToMakeASound = false;
 									}
 
-									if (highestRainyPos.getY() > mc.level.getMinY() && highestRainyPos.getY() <= camPos.getY() + 10 && highestRainyPos.getY() >= camPos.getY() - 10) {
+									if (highestRainyPos.getY() > client.level.getMinY() && highestRainyPos.getY() <= camPos.getY() + 10 && highestRainyPos.getY() >= camPos.getY() - 10) {
 										particlePos = highestRainyPos.below();
-										if (mc.options.particles().get() == ParticleStatus.MINIMAL)
+										if (client.options.particles().get() == ParticleStatus.MINIMAL)
 											break;
 
 										double particleX = randomsource.nextDouble();
 										double particleZ = randomsource.nextDouble();
-										BlockState blockstate = mc.level.getBlockState(particlePos);
-										FluidState fluidstate = mc.level.getFluidState(particlePos);
-										VoxelShape voxelshape = blockstate.getCollisionShape(mc.level, particlePos);
+										BlockState blockstate = client.level.getBlockState(particlePos);
+										FluidState fluidstate = client.level.getFluidState(particlePos);
+										VoxelShape voxelshape = blockstate.getCollisionShape(client.level, particlePos);
 										double voxelMax = voxelshape.max(Direction.Axis.Y, particleX, particleZ);
-										double fluidMax = fluidstate.getHeight(mc.level, particlePos);
+										double fluidMax = fluidstate.getHeight(client.level, particlePos);
 										double particleY = Math.max(voxelMax, fluidMax);
 										ParticleOptions particleoptions = !fluidstate.is(FluidTags.LAVA) && !blockstate.is(Blocks.MAGMA_BLOCK) && !CampfireBlock.isLitCampfire(blockstate) ? ParticleTypes.RAIN : ParticleTypes.SMOKE;
-										mc.level.addParticle(particleoptions, (double) particlePos.getX() + particleX, (double) particlePos.getY() + particleY, (double) particlePos.getZ() + particleZ, 0.0D, 0.0D, 0.0D);
+										client.level.addParticle(particleoptions, (double) particlePos.getX() + particleX, (double) particlePos.getY() + particleY, (double) particlePos.getZ() + particleZ, 0.0D, 0.0D, 0.0D);
 									}
 								}
 							}

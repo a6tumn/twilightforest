@@ -6,14 +6,24 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -32,8 +42,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import tamaized.beanification.PostConstruct;
 import tamaized.beanification.connector.fabric.RequiresEnv;
 import twilightforest.TFCommon;
@@ -89,22 +97,22 @@ public class ClientGameEvents {
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> ScreenEvents.remove(screen).register(this::clearEntityRenderUtilMap));
 		bus.addListener(this::endAuroraFrame);
 		bus.addListener(this::killVignette);
-		bus.addListener(this::removeHostileMountHealth);
+		HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, hudElement -> (graphics, deltaTracker) -> this.removeHostileMountHealth(hudElement, graphics, deltaTracker));
 		bus.addListener(this::renderAurora);
 		bus.addListener(this::renderCustomBossbars);
-		bus.addListener(this::renderGiantBlockOutlines);
+		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register(this::renderGiantBlockOutlines);
 		bus.addListener(this::shakeCamera);
-		bus.addListener(this::translateBookAuthor);
+		ItemTooltipCallback.EVENT.register(this::translateBookAuthor);
 		bus.addListener(this::updateBowFOV);
 
 		bus.addListener(FogHandler::colorFog);
 
-		bus.addListener(LockedBiomeToastHandler::tickLockedToastLogic);
+		ClientTickEvents.END_CLIENT_TICK.register(LockedBiomeToastHandler::tickLockedToastLogic);
 
-		bus.addListener(TFSkyRenderer::extractLevelRender);
-		bus.addListener(TFWeatherRenderer::extractUrGhastRain);
+		LevelExtractionEvents.END_EXTRACTION.register(TFSkyRenderer::extractLevelRender);
+		LevelExtractionEvents.END_EXTRACTION.register(TFWeatherRenderer::extractUrGhastRain);
 
-		bus.addListener(MapDataManager::clearCache);
+		ClientPlayConnectionEvents.DISCONNECT.register(MapDataManager::clearCache);
 	}
 
 	private void customizeSplashes(Minecraft client, Screen screen, int scaledWidth, int scaledHeight) {
@@ -127,12 +135,11 @@ public class ClientGameEvents {
 	/**
 	 * Stop the game from rendering the mount health for unfriendly creatures
 	 */
-	private void removeHostileMountHealth(RenderGuiLayerEvent.Pre event) {
-		if (VanillaGuiLayers.VEHICLE_HEALTH == event.getName()) {
-			if (HostileMountEvents.isRidingUnfriendly(Objects.requireNonNull(Minecraft.getInstance().player))) {
-				event.setCanceled(true);
-			}
+	private void removeHostileMountHealth(HudElement hudElement, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+		if (HostileMountEvents.isRidingUnfriendly(Objects.requireNonNull(Minecraft.getInstance().player))) {
+			return;
 		}
+		hudElement.extractRenderState(graphics, deltaTracker);
 	}
 
 	private void renderAurora(RenderLevelStageEvent.AfterWeather event) {
@@ -271,53 +278,48 @@ public class ClientGameEvents {
 		}
 	}
 
-	private void translateBookAuthor(ItemTooltipEvent event) {
-		ItemStack stack = event.getItemStack();
+	private void translateBookAuthor(ItemStack stack, Item.TooltipContext tooltipContext, TooltipFlag tooltipFlag, List<Component> lines) {
 		if (stack.getItem() instanceof WrittenBookItem && stack.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
-			if (stack.has(TFDataComponents.TRANSLATABLE_BOOK)) {
-				List<Component> components = event.getToolTip();
-				for (int i = 0; i < components.size(); i++) {
-					Component component = components.get(i);
+			if (stack.has(TFDataComponents.TRANSLATABLE_BOOK.value())) {
+				for (int i = 0; i < lines.size(); i++) {
+					Component component = lines.get(i);
 					if (component.toString().contains("book.byAuthor")) {
-						components.set(i, (Component.translatable("book.byAuthor", Component.translatable(TFCommon.ID + ".book.author"))).withStyle(component.getStyle()));
+						lines.set(i, (Component.translatable("book.byAuthor", Component.translatable(TFCommon.ID + ".book.author"))).withStyle(component.getStyle()));
 					}
 				}
 			}
 		}
 	}
 
-	private void renderGiantBlockOutlines(ExtractBlockOutlineRenderStateEvent event) {
-		BlockPos pos = event.getBlockPos();
-		BlockState state = event.getCamera().entity().level().getBlockState(pos);
+	private boolean renderGiantBlockOutlines(LevelRenderContext context, BlockOutlineRenderState blockOutlineRenderState) {
+		BlockPos pos = blockOutlineRenderState.pos();
+		BlockState state = Minecraft.getInstance().level.getBlockState(pos);
 
 		if (state.getBlock() instanceof MiniatureStructureBlock) {
-			event.setCanceled(true);
-			return;
+			return false;
 		}
 
-		event.addCustomRenderer((blockOutlineRenderState, submitNodeCollector, poseStack, _) -> {
-			LocalPlayer player = Minecraft.getInstance().player;
-			if (player != null && (player.getMainHandItem().getItem() instanceof GiantPickItem || (player.getMainHandItem().getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof GiantBlock))) {
-				if (!state.isAir() && player.level().getWorldBorder().isWithinBounds(pos)) {
-					BlockPos offsetPos = new BlockPos(pos.getX() & ~0b11, pos.getY() & ~0b11, pos.getZ() & ~0b11);
-					Vec3 xyz = Vec3.atLowerCornerOf(offsetPos).subtract(event.getCamera().position());
-					int outlineColor = blockOutlineRenderState.highContrast() ? 0xff_57_ff_e1 : 0x66_00_00_00;
-					poseStack.pushPose();
-					poseStack.translate(xyz.x(), xyz.y(), xyz.z());
-					submitNodeCollector.submitShapeOutline(
-						poseStack,
-						GIANT_BLOCK,
-						RenderTypes.lines(),
-						outlineColor,
-						Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth,
-						blockOutlineRenderState.isTranslucent()
-					);
-					poseStack.popPose();
-				}
-				return true;
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player != null && (player.getMainHandItem().getItem() instanceof GiantPickItem || (player.getMainHandItem().getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof GiantBlock))) {
+			if (!state.isAir() && player.level().getWorldBorder().isWithinBounds(pos)) {
+				BlockPos offsetPos = new BlockPos(pos.getX() & ~0b11, pos.getY() & ~0b11, pos.getZ() & ~0b11);
+				Vec3 xyz = Vec3.atLowerCornerOf(offsetPos).subtract(context.levelState().cameraRenderState.pos);
+				int outlineColor = blockOutlineRenderState.highContrast() ? 0xff_57_ff_e1 : 0x66_00_00_00;
+				context.poseStack().pushPose();
+				context.poseStack().translate(xyz.x(), xyz.y(), xyz.z());
+				context.submitNodeCollector().submitShapeOutline(
+					context.poseStack(),
+					GIANT_BLOCK,
+					RenderTypes.lines(),
+					outlineColor,
+					Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth,
+					blockOutlineRenderState.isTranslucent()
+				);
+				context.poseStack().popPose();
 			}
 			return false;
-		});
+		}
+		return true;
 	}
 
 	private void renderCustomBossbars(CustomizeGuiOverlayEvent.BossEventProgress event) {
