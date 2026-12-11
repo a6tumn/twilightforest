@@ -6,7 +6,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 
 @Mixin(FireworkRocketEntity.class)
 abstract class FireworkRocketEntityMixin extends Projectile {
@@ -16,7 +16,7 @@ abstract class FireworkRocketEntityMixin extends Projectile {
 
 	@Override
 	protected void onHit(HitResult hitResult) {
-		if (hitResult.getType() == HitResult.Type.MISS || TFEvents.PROJECTILE_IMPACT.invoker().projectileImpact(this, hitResult))
+		if (hitResult.getType() == HitResult.Type.MISS || TFCommonEvents.PROJECTILE_IMPACT.invoker().projectileImpact(this, hitResult))
 			super.onHit(hitResult);
 	}
 }

@@ -44,7 +44,7 @@ import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.block.GiantBlock;
 import twilightforest.components.entity.GiantPickaxeMiningAttachment;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 import twilightforest.init.TFDataAttachments;
 import twilightforest.init.TFItems;
 import twilightforest.item.*;
@@ -60,7 +60,7 @@ public class ToolEvents {
 
 	@PostConstruct
 	private void setup() {
-		TFEvents.PROJECTILE_IMPACT.register(this::onEnderBowHit);
+		TFCommonEvents.PROJECTILE_IMPACT.register(this::onEnderBowHit);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::fieryToolSetFire);
 		bus.addListener(this::doKnightmetalToolLogic);
 		bus.addListener(this::addExtraAxeChargingDamage);

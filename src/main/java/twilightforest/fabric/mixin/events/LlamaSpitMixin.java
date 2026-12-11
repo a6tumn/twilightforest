@@ -8,7 +8,7 @@ import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 
 @Mixin(LlamaSpit.class)
 public class LlamaSpitMixin {
@@ -26,7 +26,7 @@ public class LlamaSpitMixin {
 		HitResult hitResult,
 		Operation<ProjectileDeflection> original
 	) {
-		return (hitResult.getType() == HitResult.Type.MISS || !TFEvents.PROJECTILE_IMPACT.invoker().projectileImpact(instance, hitResult))
+		return (hitResult.getType() == HitResult.Type.MISS || !TFCommonEvents.PROJECTILE_IMPACT.invoker().projectileImpact(instance, hitResult))
 			? null  // Return value is never used
 			: original.call(instance, hitResult);
 	}

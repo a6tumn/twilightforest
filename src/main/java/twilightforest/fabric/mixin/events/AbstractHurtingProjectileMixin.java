@@ -10,7 +10,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingPr
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 
 @Mixin(AbstractHurtingProjectile.class)
 abstract class AbstractHurtingProjectileMixin {
@@ -33,7 +33,7 @@ abstract class AbstractHurtingProjectileMixin {
 		@Share(value = "impacted", namespace = "tf") LocalBooleanRef impacted
 	) {
 		AbstractHurtingProjectile self = (AbstractHurtingProjectile) (Object) this;
-		impacted.set(original && TFEvents.PROJECTILE_IMPACT.invoker().projectileImpact(self, hitResult));
+		impacted.set(original && TFCommonEvents.PROJECTILE_IMPACT.invoker().projectileImpact(self, hitResult));
 		return impacted.get();
 	}
 

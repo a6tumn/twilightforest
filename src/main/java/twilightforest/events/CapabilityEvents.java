@@ -17,7 +17,7 @@ import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.components.entity.FortificationShieldAttachment;
 import twilightforest.config.TFConfig;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 import twilightforest.init.TFDataAttachments;
 import twilightforest.init.TFDimension;
 import twilightforest.world.NoReturnTeleporter;
@@ -28,8 +28,8 @@ public class CapabilityEvents {
 
 	@PostConstruct
 	private void setup() {
-		TFEvents.ENTITY_TICK.register(this::updateShields);
-		TFEvents.PLAYER_TICK.register(this::updatePlayerCaps);
+		TFCommonEvents.ENTITY_TICK.register(this::updateShields);
+		TFCommonEvents.PLAYER_TICK.register(this::updatePlayerCaps);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::absorbShieldHits);
 		ServerPlayerEvents.AFTER_RESPAWN.register(this::spawnInTFIfNecessary);
 		ServerPlayerEvents.JOIN.register(this::playerLogsIn);

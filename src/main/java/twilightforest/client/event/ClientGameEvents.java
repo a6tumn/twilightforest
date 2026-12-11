@@ -55,6 +55,7 @@ import twilightforest.client.renderer.TFSkyRenderer;
 import twilightforest.client.renderer.TFWeatherRenderer;
 import twilightforest.client.renderer.entity.MagicPaintingRenderer;
 import twilightforest.config.TFConfig;
+import twilightforest.fabric.TFClientEvents;
 import twilightforest.item.mapdata.MapDataManager;
 import twilightforest.tags.TFItemTags;
 import twilightforest.entity.boss.bar.ClientTFBossBar;
@@ -95,8 +96,8 @@ public class ClientGameEvents {
 		ClientTickEvents.END_CLIENT_TICK.register(this::clientTick);
 		ScreenEvents.AFTER_INIT.register(this::customizeSplashes);
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> ScreenEvents.remove(screen).register(this::clearEntityRenderUtilMap));
-		bus.addListener(this::endAuroraFrame);
-		bus.addListener(this::killVignette);
+		TFClientEvents.RENDER_FRAME_POST.register(this::endAuroraFrame);
+		TFClientEvents.RENDER_FRAME_PRE.register(this::killVignette);
 		HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, hudElement -> (graphics, deltaTracker) -> this.removeHostileMountHealth(hudElement, graphics, deltaTracker));
 		bus.addListener(this::renderAurora);
 		bus.addListener(this::renderCustomBossbars);
@@ -173,11 +174,11 @@ public class ClientGameEvents {
 		}
 	}
 
-	private void endAuroraFrame(RenderFrameEvent.Post event) {
+	private void endAuroraFrame() {
 		auroraRenderer.endFrame();
 	}
 
-	private void killVignette(RenderFrameEvent.Pre event) {
+	private void killVignette() {
 		Minecraft minecraft = Minecraft.getInstance();
 		// only fire if we're in the twilight forest
 		if (minecraft.level != null && TFDimension.DIMENSION_KEY.equals(minecraft.level.dimension())) {

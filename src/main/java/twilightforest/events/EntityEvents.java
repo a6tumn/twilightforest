@@ -74,7 +74,7 @@ import twilightforest.block.entity.SkullChestBlockEntity;
 import twilightforest.components.entity.MultiplayerInclusivityAttachment;
 import twilightforest.components.item.SkullCandles;
 import twilightforest.config.TFConfig;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 import twilightforest.tags.TFEntityTypeTags;
 import twilightforest.enchantment.ApplyFrostedEffect;
 import twilightforest.entity.passive.quest.ram.QuestingRamCurrentContext;
@@ -118,7 +118,7 @@ public class EntityEvents {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(this::entityHurts);
 		PlayerBlockBreakEvents.BEFORE.register(this::onCasketBreak);
 		bus.addListener(this::reduceFrostedEffectIfOnFire);
-		TFEvents.PROJECTILE_IMPACT.register(this::onParryProjectile);
+		TFCommonEvents.PROJECTILE_IMPACT.register(this::onParryProjectile);
 		BlockEvents.USE_ITEM_ON.register(this::createSkullCandle);
 		bus.addListener(this::addCloudJumpParticles);
 		bus.addListener(this::structureSpecialSpawns);

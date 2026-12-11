@@ -173,3 +173,7 @@ extendable class net/minecraft/world/level/block/grower/TreeGrower
 accessible field net/minecraft/world/level/block/entity/ChiseledBookShelfBlockEntity items Lnet/minecraft/core/NonNullList;
 
 accessible method net/minecraft/world/level/levelgen/Beardifier getBeardContribution (IIII)F
+
+accessible field net/minecraft/client/player/ClientInput moveVector Lnet/minecraft/world/phys/Vec2;
+
+accessible field net/minecraft/world/level/biome/BiomeManager biomeZoomSeed J

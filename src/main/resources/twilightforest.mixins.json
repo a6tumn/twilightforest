@@ -41,6 +41,10 @@
   ],
   "client": [
     "events.ClientLevelMixin",
+    "events.FirstPersonHandsAndItemsRendererMixin",
+    "events.KeyboardHandlerMixin",
+    "events.LocalPlayerMixin",
+    "events.MinecraftMixin",
     "extensions.FirstPersonHandsAndItemsMixin",
     "extensions.ItemFrameRendererMixin",
     "extensions.MinecraftMixin",

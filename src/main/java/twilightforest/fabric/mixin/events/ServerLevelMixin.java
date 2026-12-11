@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 
 @Mixin(ServerLevel.class)
 abstract class ServerLevelMixin {
@@ -24,6 +24,6 @@ abstract class ServerLevelMixin {
 		Entity entity,
 		CallbackInfo ci
 	) {
-		TFEvents.ENTITY_TICK.invoker().entityTick(entity);
+		TFCommonEvents.ENTITY_TICK.invoker().entityTick(entity);
 	}
 }

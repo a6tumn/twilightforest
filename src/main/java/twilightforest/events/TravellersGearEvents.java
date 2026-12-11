@@ -48,7 +48,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import tamaized.beanification.Component;
 import tamaized.beanification.PostConstruct;
 import twilightforest.components.entity.SlimySolesAttachment;
-import twilightforest.fabric.TFEvents;
+import twilightforest.fabric.TFCommonEvents;
 import twilightforest.init.*;
 import twilightforest.init.custom.TravellersModifiersManager;
 import twilightforest.inventory.InventoryUtil;
@@ -72,8 +72,8 @@ public class TravellersGearEvents {
 
 	@PostConstruct
 	private void setup() {
-		TFEvents.PROJECTILE_IMPACT.register(this::magnetizeArrows);
-		TFEvents.PROJECTILE_IMPACT.register(this::performPerfectDodge);
+		TFCommonEvents.PROJECTILE_IMPACT.register(this::magnetizeArrows);
+		TFCommonEvents.PROJECTILE_IMPACT.register(this::performPerfectDodge);
 		bus.addListener(this::reduceSlimySolesFallDamage);
 		bus.addListener(this::tickMovementModifiers);
 		bus.addListener(this::performStealth);
