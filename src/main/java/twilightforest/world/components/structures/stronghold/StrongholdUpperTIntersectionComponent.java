@@ -21,11 +21,11 @@ public class StrongholdUpperTIntersectionComponent extends StrongholdUpperCompon
 	);
 
 	public StrongholdUpperTIntersectionComponent(StructurePieceSerializationContext ctx, CompoundTag nbt) {
-		super(TFStructurePieceTypes.TFSUTI.get(), nbt);
+		super(TFStructurePieceTypes.TFSUTI.value(), nbt);
 	}
 
 	public StrongholdUpperTIntersectionComponent(int i, Direction facing, int x, int y, int z) {
-		super(TFStructurePieceTypes.TFSUTI.get(), i, facing, x, y, z);
+		super(TFStructurePieceTypes.TFSUTI.value(), i, facing, x, y, z);
 	}
 
 	@Override

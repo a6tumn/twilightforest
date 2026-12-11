@@ -20,11 +20,11 @@ public class StrongholdUpperRightTurnComponent extends StrongholdUpperComponent 
 	);
 
 	public StrongholdUpperRightTurnComponent(StructurePieceSerializationContext ctx, CompoundTag nbt) {
-		super(TFStructurePieceTypes.TFSURT.get(), nbt);
+		super(TFStructurePieceTypes.TFSURT.value(), nbt);
 	}
 
 	public StrongholdUpperRightTurnComponent(int i, Direction facing, int x, int y, int z) {
-		super(TFStructurePieceTypes.TFSURT.get(), i, facing, x, y, z);
+		super(TFStructurePieceTypes.TFSURT.value(), i, facing, x, y, z);
 	}
 
 	@Override

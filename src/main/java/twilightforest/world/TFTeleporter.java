@@ -85,7 +85,7 @@ public class TFTeleporter {
 			flag = false;
 			// Validate that the Portal still exists
 			LOGGER.debug("Using cache, validating. {}", blockpos);
-			if (blockpos == null || !destDim.getBlockState(blockpos).is(TFBlocks.TWILIGHT_PORTAL)) {
+			if (blockpos == null || !destDim.getBlockState(blockpos).is(TFBlocks.TWILIGHT_PORTAL.value())) {
 				// Portal was broken, we need to recreate it.
 				LOGGER.debug("Portal Invalid, recreating.");
 				blockpos = null;
@@ -134,7 +134,7 @@ public class TFTeleporter {
 	private static BlockPos getPortalPosition(ServerLevel destDim, BlockPos pos) {
 		PoiManager poiManager = destDim.getPoiManager();
 		int radius = 200;
-		return poiManager.getInSquare(type -> type.is(TFPOITypes.TWILIGHT_PORTAL.keyOrNull()), pos, radius, PoiManager.Occupancy.ANY)
+		return poiManager.getInSquare(type -> type.is(BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(TFPOITypes.TWILIGHT_PORTAL_KEY)), pos, radius, PoiManager.Occupancy.ANY)
 			.map(PoiRecord::getPos)
 			.filter(destDim.getWorldBorder()::isWithinBounds)
 			.sorted(Comparator.<BlockPos>comparingDouble(portalPos -> portalPos.distSqr(pos)).thenComparingInt(Vec3i::getY))
@@ -155,7 +155,7 @@ public class TFTeleporter {
 	}
 
 	private static boolean isPortal(BlockState state) {
-		return state.is(TFBlocks.TWILIGHT_PORTAL);
+		return state.is(TFBlocks.TWILIGHT_PORTAL.value());
 	}
 
 	// from the start point, builds a set of all directly adjacent non-portal blocks
@@ -492,7 +492,7 @@ public class TFTeleporter {
 		}
 
 		// portal in it
-		BlockState portal = TFBlocks.TWILIGHT_PORTAL.get().defaultBlockState().setValue(TFPortalBlock.DISALLOW_RETURN, (locked || !TFConfig.shouldReturnPortalBeUsable));
+		BlockState portal = TFBlocks.TWILIGHT_PORTAL.value().defaultBlockState().setValue(TFPortalBlock.DISALLOW_RETURN, (locked || !TFConfig.shouldReturnPortalBeUsable));
 
 		world.setBlock(pos, portal, Block.UPDATE_CLIENTS);
 		world.setBlock(pos.east(), portal, Block.UPDATE_CLIENTS);

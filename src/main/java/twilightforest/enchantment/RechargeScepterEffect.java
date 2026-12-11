@@ -31,7 +31,7 @@ public record RechargeScepterEffect() implements EnchantmentEntityEffect {
 
 	public static void applyRecharge(ServerLevel level, ItemStack item, Entity entity) {
 		if (entity instanceof Player player && item.getDamageValue() == item.getMaxDamage()) {
-			List<ComplexRepairRecipe> recipes = level.recipeAccess().recipeMap().byType(RecipeType.CRAFTING).stream().filter(holder -> holder.value() instanceof ComplexRepairRecipe).map(RecipeHolder::value).map(ComplexRepairRecipe.class::cast).toList();
+			List<ComplexRepairRecipe> recipes = level.recipeAccess().recipes.byType(RecipeType.CRAFTING).stream().filter(holder -> holder.value() instanceof ComplexRepairRecipe).map(RecipeHolder::value).map(ComplexRepairRecipe.class::cast).toList();
 			List<Integer> slotsToConsume = new ArrayList<>();
 			for (var recipe : recipes) {
 				if (recipe.getInput().test(item) && !recipe.getRepairItems().isEmpty()) {

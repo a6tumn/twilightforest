@@ -12,10 +12,10 @@ public class TowerwoodRandomBlockSelectorFactory {
 	public SimpleRandomBlockSelector make() {
 		return new SimpleRandomBlockSelector(
 			List.of(
-				Pair.of(TFBlocks.CRACKED_TOWERWOOD.get().defaultBlockState(), 0.1F),
-				Pair.of(TFBlocks.MOSSY_TOWERWOOD.get().defaultBlockState(), 0.1F),
-				Pair.of(TFBlocks.INFESTED_TOWERWOOD.get().defaultBlockState(), 0.025F),
-				Pair.of(TFBlocks.TOWERWOOD.get().defaultBlockState(), 0.775F)
+				Pair.of(TFBlocks.CRACKED_TOWERWOOD.value().defaultBlockState(), 0.1F),
+				Pair.of(TFBlocks.MOSSY_TOWERWOOD.value().defaultBlockState(), 0.1F),
+				Pair.of(TFBlocks.INFESTED_TOWERWOOD.value().defaultBlockState(), 0.025F),
+				Pair.of(TFBlocks.TOWERWOOD.value().defaultBlockState(), 0.775F)
 			)
 		);
 	}

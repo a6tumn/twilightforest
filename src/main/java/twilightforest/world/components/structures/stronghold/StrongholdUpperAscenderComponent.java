@@ -30,12 +30,12 @@ public class StrongholdUpperAscenderComponent extends StrongholdUpperComponent {
 	boolean exitTop;
 
 	public StrongholdUpperAscenderComponent(StructurePieceSerializationContext ctx, CompoundTag nbt) {
-		super(TFStructurePieceTypes.TFSUA.get(), nbt);
+		super(TFStructurePieceTypes.TFSUA.value(), nbt);
 		this.exitTop = nbt.getBooleanOr("exitTop", false);
 	}
 
 	public StrongholdUpperAscenderComponent(int i, Direction facing, int x, int y, int z) {
-		super(TFStructurePieceTypes.TFSUA.get(), i, facing, x, y, z);
+		super(TFStructurePieceTypes.TFSUA.value(), i, facing, x, y, z);
 	}
 
 	@Override
