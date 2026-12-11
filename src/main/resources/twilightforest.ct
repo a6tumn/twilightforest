@@ -171,3 +171,5 @@ accessible class net/minecraft/client/resources/model/cuboid/ItemModelGenerator$
 extendable class net/minecraft/world/level/block/grower/TreeGrower
 
 accessible field net/minecraft/world/level/block/entity/ChiseledBookShelfBlockEntity items Lnet/minecraft/core/NonNullList;
+
+accessible method net/minecraft/world/level/levelgen/Beardifier getBeardContribution (IIII)F
