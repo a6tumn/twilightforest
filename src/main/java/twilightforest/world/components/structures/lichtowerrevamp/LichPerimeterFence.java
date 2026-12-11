@@ -33,10 +33,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnorePr
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
 import org.jspecify.annotations.Nullable;
 import twilightforest.TFCommon;
 import twilightforest.block.WroughtIronFenceBlock;
+import twilightforest.fabric.interfaces.PieceBeardifierModifier;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFDataAttachments;
 import twilightforest.init.TFStructurePieceTypes;

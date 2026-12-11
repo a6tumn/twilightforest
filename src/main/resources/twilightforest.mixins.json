@@ -1,6 +1,7 @@
 {
   "package": "twilightforest.fabric.mixin",
   "mixins": [
+    "BeardifierMixin",
     "ChunkMapMixin",
     "PlayerMixin",
     "ServerLevelMixin",

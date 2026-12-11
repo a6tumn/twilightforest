@@ -21,8 +21,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.Lazy;
 import twilightforest.TFCommon;
+import twilightforest.fabric.util.Lazy;
 import twilightforest.init.TFBlocks;
 import twilightforest.util.ColorUtil;
 import twilightforest.world.components.structures.util.ProgressionPiece;
@@ -65,14 +65,14 @@ public abstract class TFStructureComponent extends StructurePiece implements Spa
 		.add(Blocks.LAVA)
 		.add(Blocks.WATER)
 		.add(Blocks.QUARTZ_STAIRS)
-		.add(TFBlocks.CASTLE_BRICK_STAIRS.get())
-		.add(TFBlocks.BLUE_FORCE_FIELD.get())
-		.add(TFBlocks.GREEN_FORCE_FIELD.get())
-		.add(TFBlocks.PINK_FORCE_FIELD.get())
-		.add(TFBlocks.VIOLET_FORCE_FIELD.get())
-		.add(TFBlocks.ORANGE_FORCE_FIELD.get())
-		.add(TFBlocks.BROWN_THORNS.get())
-		.add(TFBlocks.GREEN_THORNS.get())
+		.add(TFBlocks.CASTLE_BRICK_STAIRS.value())
+		.add(TFBlocks.BLUE_FORCE_FIELD.value())
+		.add(TFBlocks.GREEN_FORCE_FIELD.value())
+		.add(TFBlocks.PINK_FORCE_FIELD.value())
+		.add(TFBlocks.VIOLET_FORCE_FIELD.value())
+		.add(TFBlocks.ORANGE_FORCE_FIELD.value())
+		.add(TFBlocks.BROWN_THORNS.value())
+		.add(TFBlocks.GREEN_THORNS.value())
 		.add(Blocks.GRAVEL)
 		.build());
 

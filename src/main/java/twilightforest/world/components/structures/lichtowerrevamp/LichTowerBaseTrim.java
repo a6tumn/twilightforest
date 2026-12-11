@@ -5,8 +5,8 @@ import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
 import twilightforest.TFCommon;
+import twilightforest.fabric.interfaces.PieceBeardifierModifier;
 import twilightforest.init.TFStructurePieceTypes;
 import twilightforest.util.jigsaw.JigsawPlaceContext;
 import twilightforest.util.jigsaw.JigsawRecord;
@@ -15,13 +15,13 @@ import twilightforest.world.components.structures.util.SortablePiece;
 
 public final class LichTowerBaseTrim extends TwilightJigsawPiece implements PieceBeardifierModifier, SortablePiece {
 	public LichTowerBaseTrim(StructurePieceSerializationContext ctx, CompoundTag compoundTag) {
-		super(TFStructurePieceTypes.LICH_TOWER_BASE_TRIM.get(), compoundTag, ctx, readSettings(compoundTag));
+		super(TFStructurePieceTypes.LICH_TOWER_BASE_TRIM.value(), compoundTag, ctx, readSettings(compoundTag));
 
 		LichTowerUtil.addDefaultProcessors(this.placeSettings);
 	}
 
 	public LichTowerBaseTrim(StructureTemplateManager structureManager, JigsawPlaceContext jigsawContext) {
-		super(TFStructurePieceTypes.LICH_TOWER_BASE_TRIM.get(), 1, structureManager, TFCommon.prefix("lich_tower/central_trim"), jigsawContext);
+		super(TFStructurePieceTypes.LICH_TOWER_BASE_TRIM.value(), 1, structureManager, TFCommon.prefix("lich_tower/central_trim"), jigsawContext);
 
 		LichTowerUtil.addDefaultProcessors(this.placeSettings);
 	}
