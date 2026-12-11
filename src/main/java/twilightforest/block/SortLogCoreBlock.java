@@ -1,19 +1,25 @@
 package twilightforest.block;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.jspecify.annotations.Nullable;
+import tamaized.beanification.PostConstruct;
 import twilightforest.config.TFConfig;
 import twilightforest.init.TFDataAttachments;
 import twilightforest.init.TFParticleType;
@@ -29,6 +35,15 @@ import java.util.Map;
 
 public class SortLogCoreBlock extends SpecialMagicLogBlock {
 
+	@PostConstruct
+	private void setup() {
+		ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, level) -> {
+			BlockCapabilityDirectionalCache<Storage<ItemVariant>> cache = level.getAttached(TFDataAttachments.SORTING_CORE_CAPABILITY_CACHE);
+			if (cache != null)
+				cache.invalidate(blockEntity.getBlockPos());
+		});
+	}
+
 	public SortLogCoreBlock(Properties properties) {
 		super(properties);
 	}
@@ -40,22 +55,22 @@ public class SortLogCoreBlock extends SpecialMagicLogBlock {
 
 	@Override
 	void performTreeEffect(ServerLevel level, BlockPos pos, RandomSource rand) {
-		Map<List<ResourceHandler<ItemResource>>, Vec3> inputMap = new HashMap<>();
-		Map<ResourceHandler<ItemResource>, Vec3> outputMap = new HashMap<>();
+		Map<List<Storage<ItemVariant>>, Vec3> inputMap = new HashMap<>();
+		Map<Storage<ItemVariant>, Vec3> outputMap = new HashMap<>();
 
-		BlockCapabilityDirectionalCache<ResourceHandler<ItemResource>> capabilityCache = level.getData(TFDataAttachments.SORTING_CORE_CAPABILITY_CACHE);
+		BlockCapabilityDirectionalCache<Storage<ItemVariant>> capabilityCache = level.getAttachedOrCreate(TFDataAttachments.SORTING_CORE_CAPABILITY_CACHE);
 
 		for (BlockEntity blockEntity : WorldUtil.getLoadedBlockEntitiesInRange(level, pos, TFConfig.sortingCoreRange)) {
 			BlockPos blockPos = blockEntity.getBlockPos();
 			if (!blockPos.equals(pos)) {
-				List<ResourceHandler<ItemResource>> handlers = capabilityCache.getAllSides(level, blockPos);
+				List<Storage<ItemVariant>> handlers = capabilityCache.getAllSides(level, blockPos);
 				// Put it in the input if its within 2 blocks
 				if (Math.abs(blockPos.getX() - pos.getX()) <= 2 && Math.abs(blockPos.getY() - pos.getY()) <= 2 && Math.abs(blockPos.getZ() - pos.getZ()) <= 2) {
 					if (!handlers.isEmpty()) {
 						inputMap.put(handlers, Vec3.upFromBottomCenterOf(blockPos, 1.9D));
 					}
 				} else { // Output if its outside that range
-					for (ResourceHandler<ItemResource> handler : handlers) {
+					for (Storage<ItemVariant> handler : handlers) {
 						outputMap.put(handler, Vec3.upFromBottomCenterOf(blockPos, 1.9D));
 					}
 				}
@@ -65,9 +80,9 @@ public class SortLogCoreBlock extends SpecialMagicLogBlock {
 		List<Entity> alreadyUsedForInput = new ArrayList<>(); // Keep track of entities we already have for inputs, so we can skip over them when looking for outputs
 
 		level.getEntities((Entity) null, new AABB(pos).inflate(2), entity -> entity.isAlive() && entity.is(TFEntityTypeTags.SORTABLE_ENTITIES)).forEach(entity -> {
-			List<ResourceHandler<ItemResource>> handlers = new ArrayList<>();
+			List<Storage<ItemVariant>> handlers = new ArrayList<>();
 			for (Direction side : Direction.values()) {
-				ResourceHandler<ItemResource> handler = entity.getCapability(Capabilities.Item.ENTITY_AUTOMATION, side);
+				Storage<ItemVariant> handler = getEntityStorage(entity, side);
 				if (handler != null)
 					handlers.add(handler);
 			}
@@ -82,7 +97,7 @@ public class SortLogCoreBlock extends SpecialMagicLogBlock {
 
 		level.getEntities((Entity) null, new AABB(pos).inflate(16), entity -> entity.isAlive() && !alreadyUsedForInput.contains(entity) && entity.is(TFEntityTypeTags.SORTABLE_ENTITIES)).forEach(entity -> {
 			for (Direction side : Direction.values()) {
-				ResourceHandler<ItemResource> handler = entity.getCapability(Capabilities.Item.ENTITY_AUTOMATION, side);
+				Storage<ItemVariant> handler = getEntityStorage(entity, side);
 				if (handler != null)
 					outputMap.put(handler, entity.position().add(0D, entity.getBbHeight() + 0.9D, 0D));
 			}
@@ -91,35 +106,35 @@ public class SortLogCoreBlock extends SpecialMagicLogBlock {
 		if (outputMap.isEmpty())
 			return; // No output
 
-		for (Map.Entry<List<ResourceHandler<ItemResource>>, Vec3> inputHandlers : inputMap.entrySet()) {
+		for (Map.Entry<List<Storage<ItemVariant>>, Vec3> inputHandlers : inputMap.entrySet()) {
 			boolean transferred = false;
-			for (ResourceHandler<ItemResource> inputIItemHandler : inputHandlers.getKey()) {
-				for (int i = 0; i < inputIItemHandler.size(); i++) {
-					ItemResource itemResource = inputIItemHandler.getResource(i);
-					if (itemResource.isEmpty())
+			for (Storage<ItemVariant> inputIItemHandler : inputHandlers.getKey()) {
+				for (StorageView<ItemVariant> inputView : inputIItemHandler) {
+					ItemVariant itemResource = inputView.getResource();
+					if (itemResource.isBlank())
 						continue;
-					try (Transaction tx = Transaction.openRoot()) {
-						if (inputIItemHandler.extract(i, itemResource, 1, tx) == 0)
+					try (Transaction tx = Transaction.openOuter()) {
+						if (inputView.extract(itemResource, 1, tx) == 0)
 							continue;
-						Map<ResourceHandler<ItemResource>, Integer> outputCounts = new HashMap<>();
+						Map<Storage<ItemVariant>, Integer> outputCounts = new HashMap<>();
 
-						for (ResourceHandler<ItemResource> outputHandler : outputMap.keySet()) {
+						for (Storage<ItemVariant> outputHandler : outputMap.keySet()) {
 							int count = 0;
-							for (int j = 0; j < outputHandler.size(); j++) {
-								if (itemResource.equals(outputHandler.getResource(j)))
-									count += outputHandler.getAmountAsInt(j);
+							for (StorageView<ItemVariant> outputView : outputHandler) {
+								if (itemResource.equals(outputView.getResource()))
+									count += (int) outputView.getAmount();
 							}
 							if (count > 0)
 								outputCounts.put(outputHandler, count);
 						}
 
-						List<ResourceHandler<ItemResource>> sortedOutputs = outputCounts.entrySet().stream()
-							.sorted(Map.Entry.<ResourceHandler<ItemResource>, Integer>comparingByValue().reversed())
+						List<Storage<ItemVariant>> sortedOutputs = outputCounts.entrySet().stream()
+							.sorted(Map.Entry.<Storage<ItemVariant>, Integer>comparingByValue().reversed())
 							.map(Map.Entry::getKey)
 							.toList();
 
-						for (ResourceHandler<ItemResource> outputHandler : sortedOutputs) {
-							if (ResourceHandlerUtil.insertStacking(outputHandler, itemResource, 1, tx) == 1) {
+						for (Storage<ItemVariant> outputHandler : sortedOutputs) {
+							if (outputHandler.insert(itemResource, 1, tx) == 1) {
 								tx.commit();
 								transferred = true;
 
@@ -131,7 +146,8 @@ public class SortLogCoreBlock extends SpecialMagicLogBlock {
 								double y = diff.y - 1.75D + rand.nextDouble() * 0.5D;
 								double z = diff.z - 0.25D + rand.nextDouble() * 0.5D;
 								particlePacket.queueParticle(TFParticleType.SORTING_PARTICLE.value(), false, false, xyz, new Vec3(x, y, z).scale(1D / diff.length()));
-								PacketDistributor.sendToPlayersNear(level, null, xyz.x(), xyz.y(), xyz.z(), 64.0D, particlePacket);
+								for (ServerPlayer serverPlayer : PlayerLookup.around(level, new Vec3(xyz.x(), xyz.y(), xyz.z()), 64.0D))
+									ServerPlayNetworking.send(serverPlayer, particlePacket);
 								break;
 							}
 						}
@@ -143,5 +159,9 @@ public class SortLogCoreBlock extends SpecialMagicLogBlock {
 					break; // Again, since we only transfer once per source, break
 			}
 		}
+	}
+
+	private static @Nullable Storage<ItemVariant> getEntityStorage(Entity entity, @Nullable Direction direction) {
+		return entity instanceof Container container ? ContainerStorage.of(container, direction) : null;
 	}
 }
