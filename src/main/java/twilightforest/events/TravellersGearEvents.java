@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -37,9 +38,6 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import tamaized.beanification.Component;
@@ -71,16 +69,16 @@ public class TravellersGearEvents {
 	private void setup() {
 		TFCommonEvents.PROJECTILE_IMPACT.register(this::magnetizeArrows);
 		TFCommonEvents.PROJECTILE_IMPACT.register(this::performPerfectDodge);
-		bus.addListener(this::reduceSlimySolesFallDamage);
+		TFCommonEvents.LIVING_FALL.register(this::reduceSlimySolesFallDamage);
 		TFCommonEvents.PLAYER_TICK_PRE.register(this::tickMovementModifiers);
 		TFCommonEvents.PLAYER_TICK_POST.register(this::performStealth);
 		TFCommonEvents.PLAYER_TICK_PRE.register(this::disableHighStepWhileSneaking);
 		TFCommonEvents.ENTITY_TICK_POST.register(this::updateOtherModifiers);
-		bus.addListener(this::cancelSlimySolesJump);
+		TFCommonEvents.LIVING_JUMP.register(this::cancelSlimySolesJump);
 		bus.addListener(this::activateAndDeactivateTravellersModifiers);
 		bus.addListener(this::cancelCombiningTravellersGear);
 		bus.addListener(this::cancelPhantomSpawns);
-		bus.addListener(this::fireCraftingModifierTrigger);
+		TFCommonEvents.PLAYER_ITEM_CRAFTED.register(this::fireCraftingModifierTrigger);
 		bus.addListener(this::extractItemsFromSwapHotbarModifier);
 		bus.addListener(this::removeModifiersFromTravellersGear);
 		bus.addListener(this::stopDamagingTravellersGear);
@@ -146,34 +144,32 @@ public class TravellersGearEvents {
 		return false;
 	}
 
-	private void reduceSlimySolesFallDamage(LivingFallEvent event) {
-		LivingEntity livingEntity = event.getEntity();
-		ItemStack boots = livingEntity.getItemBySlot(EquipmentSlot.FEET);
+	private boolean reduceSlimySolesFallDamage(LivingEntity entity, double distance, float damageMultiplier) {
+		ItemStack boots = entity.getItemBySlot(EquipmentSlot.FEET);
 		Float coefficient = boots.get(TFDataComponents.SLIMY_SOLES_COEFFICIENT.value());
-		SlimySolesAttachment slimySolesAttachment = livingEntity.getAttachedOrCreate(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
-		if (!livingEntity.isShiftKeyDown() && TravellersModifiersManager.isModifierActive(livingEntity, boots, TravellersModifiersManager.SLIMY_SOLES_MODIFIER) && coefficient != null && (calculateFallDamage(event) > 0 || slimySolesAttachment.forceBounce)) {
-			event.setCanceled(true);
-			slimySolesAttachment.bounceVelocity = -livingEntity.getDeltaMovement().y() * Math.sqrt(coefficient);
+		SlimySolesAttachment slimySolesAttachment = entity.getAttachedOrCreate(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
+		if (!entity.isShiftKeyDown() && TravellersModifiersManager.isModifierActive(entity, boots, TravellersModifiersManager.SLIMY_SOLES_MODIFIER) && coefficient != null && (calculateFallDamage(entity, distance, damageMultiplier) > 0 || slimySolesAttachment.forceBounce)) {
+			slimySolesAttachment.bounceVelocity = -entity.getDeltaMovement().y() * Math.sqrt(coefficient);
 			slimySolesAttachment.doubleJumpBoostVelocity = slimySolesAttachment.bounceVelocity;
 			slimySolesAttachment.hasBounced = false;
-			livingEntity.setAttached(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
+			entity.setAttached(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
+			return false;
 		}
+		return true;
 	}
 
 	// [VanillaCopy]
-	private double calculateFallDamage(LivingFallEvent event) {
-		LivingEntity livingEntity = event.getEntity();
-		double safeFallDistance = livingEntity.getAttributeValue(Attributes.SAFE_FALL_DISTANCE);
-		double unsafeFallDistance = event.getDistance() - safeFallDistance;
-		return Mth.ceil(unsafeFallDistance * event.getDamageMultiplier() * livingEntity.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER));
+	private double calculateFallDamage(LivingEntity entity, double distance, float damageMultiplier) {
+		double safeFallDistance = entity.getAttributeValue(Attributes.SAFE_FALL_DISTANCE);
+		double unsafeFallDistance = distance - safeFallDistance;
+		return Mth.ceil(unsafeFallDistance * damageMultiplier * entity.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER));
 	}
 
-	private void cancelSlimySolesJump(LivingEvent.LivingJumpEvent event) {
-		LivingEntity livingEntity = event.getEntity();
-		SlimySolesAttachment slimySolesAttachment = livingEntity.getAttachedOrCreate(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
+	private void cancelSlimySolesJump(LivingEntity entity) {
+		SlimySolesAttachment slimySolesAttachment = entity.getAttachedOrCreate(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO);
 		slimySolesAttachment.bounceVelocity = 0;
 		slimySolesAttachment.forceBounce = false;
-		livingEntity.setAttached(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
+		entity.setAttached(TFDataAttachments.SLIMY_SOLES_BOUNCE_INFO, slimySolesAttachment);
 	}
 
 	private void tickMovementModifiers(Player player) {
@@ -380,19 +376,19 @@ public class TravellersGearEvents {
 		}
 	}
 
-	private void fireCraftingModifierTrigger(PlayerEvent.ItemCraftedEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player && event.getCrafting().has(TFDataComponents.IS_TRAVELLERS_GEAR)) {
+	private void fireCraftingModifierTrigger(Player player, ItemStack crafted, Container craftMatrix) {
+		if (player instanceof ServerPlayer serverPlayer && crafted.has(TFDataComponents.IS_TRAVELLERS_GEAR.value())) {
 			ItemStack compareStack = ItemStack.EMPTY;
-			for (int i = 0; i < event.getInventory().getContainerSize(); i++) {
-				if (event.getInventory().getItem(i).is(event.getCrafting().getItem()))
-					compareStack = event.getInventory().getItem(i);
+			for (int i = 0; i < craftMatrix.getContainerSize(); i++) {
+				if (craftMatrix.getItem(i).is(crafted.getItem()))
+					compareStack = craftMatrix.getItem(i);
 			}
 
 			if (!compareStack.isEmpty()) {
-				var oldMods = TravellersModifiersManager.findAllInsertableModifiers(player, compareStack);
-				TravellersModifiersManager.findAllInsertableModifiers(player, event.getCrafting()).stream()
+				var oldMods = TravellersModifiersManager.findAllInsertableModifiers(serverPlayer, compareStack);
+				TravellersModifiersManager.findAllInsertableModifiers(serverPlayer, crafted).stream()
 					.filter(modifier -> !oldMods.contains(modifier)).toList()
-						.forEach(modifier -> TFAdvancements.ADD_MODIFIER.value().trigger(player, modifier.key().identifier()));
+						.forEach(modifier -> TFAdvancements.ADD_MODIFIER.value().trigger(serverPlayer, modifier.key().identifier()));
 			}
 		}
 	}

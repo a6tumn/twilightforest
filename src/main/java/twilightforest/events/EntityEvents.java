@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -59,7 +60,6 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.*;
-import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -111,7 +111,7 @@ public class EntityEvents {
 	private void setup() {
 		ServerLivingEntityEvents.AFTER_DEATH.register(this::ominousFireConversion);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::zombifiedPlayerAttacks);
-		bus.addListener(this::alertPlayerCastleIsWIP);
+		TFCommonEvents.ADVANCEMENT_EARN.register(this::alertPlayerCastleIsWIP);
 		BlockEvents.USE_ITEM_ON.register(this::attachLeadToWroughtFence);
 		bus.addListener(this::attachLeadToWroughtFence);
 		bus.addListener(this::wipeOreMeterOnLeftClick);
@@ -128,7 +128,7 @@ public class EntityEvents {
 		ServerLivingEntityEvents.AFTER_DEATH.register(this::grantGroupAdvancementIfNeeded);
 		bus.addListener(this::lichBombsDontBlowUpItems);
 		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register(this::handleQuestSyncing);
-		bus.addListener(this::resetFlaskLogic);
+		TFCommonEvents.ADVANCEMENT_EARN.register(this::resetFlaskLogic);
 		ServerEntityEvents.ENTITY_LOAD.register(this::handleLeashPathingOverrides);
 		ServerEntityEvents.ENTITY_LOAD.register(this::stopEndermenFromGrabbingBlocksInTF);
 	}
@@ -161,9 +161,9 @@ public class EntityEvents {
 		return true;
 	}
 
-	private void alertPlayerCastleIsWIP(AdvancementEvent.AdvancementEarnEvent event) {
-		if (event.getAdvancement().id().equals(TFCommon.prefix("progression_end"))) {
-			event.getEntity().sendSystemMessage(Component.translatable("gui.twilightforest.progression_end.message", Component.translatable("gui.twilightforest.progression_end.discord").withStyle(style -> style.withColor(ChatFormatting.BLUE).applyFormat(ChatFormatting.UNDERLINE).withClickEvent(new ClickEvent.OpenUrl(URI.create("https://discord.experiment115.com/"))))));
+	private void alertPlayerCastleIsWIP(Player player, AdvancementHolder earned) {
+		if (earned.id().equals(TFCommon.prefix("progression_end"))) {
+			player.sendSystemMessage(Component.translatable("gui.twilightforest.progression_end.message", Component.translatable("gui.twilightforest.progression_end.discord").withStyle(style -> style.withColor(ChatFormatting.BLUE).applyFormat(ChatFormatting.UNDERLINE).withClickEvent(new ClickEvent.OpenUrl(URI.create("https://discord.experiment115.com/"))))));
 		}
 	}
 
@@ -497,10 +497,10 @@ public class EntityEvents {
 		ServerPlayNetworking.send(player, new SyncQuestsPacket(this.questingRamCurrentContext.getContext()));
 	}
 
-	private void resetFlaskLogic(AdvancementEvent.AdvancementEarnEvent event) {
-		for (var criteria : event.getAdvancement().value().criteria().entrySet()) {
+	private void resetFlaskLogic(Player player, AdvancementHolder earned) {
+		for (var criteria : earned.value().criteria().entrySet()) {
 			if (criteria.getValue().trigger() instanceof DrinkFromFlaskTrigger) {
-				event.getEntity().getData(TFDataAttachments.FLASK_DOSES).resetDoses();
+				player.getAttachedOrCreate(TFDataAttachments.FLASK_DOSES).resetDoses();
 				break;
 			}
 		}

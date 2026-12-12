@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -29,7 +30,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jspecify.annotations.Nullable;
 import tamaized.beanification.Autowired;
 import tamaized.beanification.Component;
@@ -39,6 +39,7 @@ import twilightforest.entity.passive.Bighorn;
 import twilightforest.entity.passive.DwarfRabbit;
 import twilightforest.entity.passive.Squirrel;
 import twilightforest.entity.passive.TinyBird;
+import twilightforest.fabric.TFCommonEvents;
 import twilightforest.fabric.mixin.accessors.MobAccessor;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFDataComponents;
@@ -60,7 +61,7 @@ public class MiscEvents {
 		BlockEvents.USE_ITEM_ON.register(this::addTomesToLecterns);
 		BlockEvents.USE_ITEM_ON.register(this::washOffCloth);
 		bus.addListener(EventPriority.HIGHEST, this::ignoreShroudedArmorWhileInvisible);
-		bus.addListener(this::playQueenRefillSound);
+		TFCommonEvents.PLAYER_ITEM_CRAFTED.register(this::playQueenRefillSound);
 	}
 
 	private void addPrey(Entity entity, ServerLevel level) {
@@ -141,9 +142,9 @@ public class MiscEvents {
 		event.modifyVisibility(Math.max(cover - armorUtil.getShroudedArmorPercentage(entity), 0.1F) / Math.max(cover, 0.1F));
 	}
 
-	private void playQueenRefillSound(PlayerEvent.ItemCraftedEvent event) {
-		if (event.getCrafting().is(TFItems.MOONWORM_QUEEN)) {
-			event.getEntity().level().playLocalSound(event.getEntity().blockPosition(), SoundEvents.CAMEL_EAT, SoundSource.PLAYERS, 0.75F, 1.5F + (event.getEntity().getRandom().nextFloat() * 0.25F), false);
+	private void playQueenRefillSound(Player player, ItemStack crafted, Container craftMatrix) {
+		if (crafted.is(TFItems.MOONWORM_QUEEN)) {
+			player.level().playLocalSound(player.blockPosition(), SoundEvents.CAMEL_EAT, SoundSource.PLAYERS, 0.75F, 1.5F + (player.getRandom().nextFloat() * 0.25F), false);
 		}
 	}
 }
