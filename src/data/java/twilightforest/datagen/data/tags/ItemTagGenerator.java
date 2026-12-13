@@ -36,6 +36,18 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 			}
 		}.run();
 
+		// FIXME 26.4
+		this.tag(TFItemTags.REPAIRS_IRONWOOD_ARMOR).add(TFItems.IRONWOOD_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_STEELEAF_ARMOR).add(TFItems.STEELEAF_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_NAGA_ARMOR).add(TFItems.NAGA_SCALE.key());
+		this.tag(TFItemTags.REPAIRS_FIERY_ARMOR).add(TFItems.FIERY_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_KNIGHTMETAL_ARMOR).add(TFItems.KNIGHTMETAL_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_PHANTOM_ARMOR).add(TFItems.KNIGHTMETAL_INGOT.key());
+		this.tag(TFItemTags.REPAIRS_ARCTIC_ARMOR).add(TFItems.ARCTIC_FUR.key());
+		this.tag(TFItemTags.REPAIRS_YETI_ARMOR).add(TFItems.ALPHA_YETI_FUR.key());
+		this.tag(TFItemTags.REPAIRS_TRAVELLERS_GEAR).add(TFItems.TANNED_LEATHER.key());
+		this.tag(TFItemTags.REPAIRS_GLASS_TOOLS).add(BlockItemIds.GLASS.item());
+
 		this.tag(ItemTags.BOATS).add(
 			TFItems.TWILIGHT_OAK_BOAT.key(), TFItems.CANOPY_BOAT.key(),
 			TFItems.MANGROVE_BOAT.key(), TFItems.DARK_BOAT.key(),

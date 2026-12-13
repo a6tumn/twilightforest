@@ -174,7 +174,7 @@ public class UncraftingScreen extends AbstractRecipeBookScreen<UncraftingMenu> {
 //		RenderSystem.enableDepthTest();
 	}
 
-	@Override
+	/*@Override // FIXME 26.4
 	protected void extractTooltip(GuiGraphicsExtractor graphics, int pX, int pY) {
 		UncraftingMenu container = this.menu;
 
@@ -206,7 +206,7 @@ public class UncraftingScreen extends AbstractRecipeBookScreen<UncraftingMenu> {
 		} else {
 			super.extractTooltip(graphics, pX, pY);
 		}
-	}
+	}*/
 
 	private static class CycleButton extends Button {
 		private final boolean up;

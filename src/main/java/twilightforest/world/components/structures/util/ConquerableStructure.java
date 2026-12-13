@@ -26,10 +26,10 @@ public abstract class ConquerableStructure extends LandmarkStructure implements 
 		super(decorationConfig, centerInChunk, structureIcon, structureSettings);
 	}
 
-	@Override
+	/*@Override // FIXME 26.4
 	public StructureStart generate(Holder<Structure> selected, ResourceKey<Level> dimension, RegistryAccess registryAccess, ChunkGenerator chunkGen, BiomeSource biomeSource, Climate.Sampler climateSampler, RandomState randomState, StructureTemplateManager templateManager, long seed, ChunkPos chunkPos, int references, LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> isValidBiome) {
 		return this.generateCustom(registryAccess, chunkGen, biomeSource, climateSampler, randomState, templateManager, seed, chunkPos, references, heightAccessor, isValidBiome);
-	}
+	}*/
 
 	// [VANILLA COPY] Structure.generate
 	//  StructureStart construction swapped for TFStructureStart construction

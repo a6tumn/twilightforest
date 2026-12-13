@@ -9,20 +9,18 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DispenserBlock;
 import tamaized.beanification.Autowired;
+import tamaized.beanification.BeanContext;
+import tamaized.beanification.Component;
 import tamaized.beanification.Configurable;
 import twilightforest.action.PeacockFeatherFanAction;
 
-@Configurable
+@Component
 public class FeatherFanDispenseBehavior implements DispenseBehavior {
 
-	public static final FeatherFanDispenseBehavior INSTANCE = new FeatherFanDispenseBehavior();
-	public static final MapCodec<FeatherFanDispenseBehavior> MAP_CODEC = MapCodec.unit(INSTANCE);
+	public static final MapCodec<FeatherFanDispenseBehavior> MAP_CODEC = MapCodec.unit(BeanContext.injectLazy(FeatherFanDispenseBehavior.class)); // FIXME 26.4
 
 	@Autowired
 	private PeacockFeatherFanAction peacockFeatherFanAction;
-
-	private FeatherFanDispenseBehavior() {
-	}
 
 	@Override
 	public DispenseResult execute(BlockSource source, ItemStack stack) {
