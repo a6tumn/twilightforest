@@ -2,6 +2,8 @@ package twilightforest.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,10 +46,6 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -65,7 +63,6 @@ import twilightforest.client.model.block.patch.PatchModelLoader;
 import twilightforest.client.model.item.TrollsteinnModel;
 import twilightforest.client.renderer.TFSkyRenderer;
 import twilightforest.client.renderer.entity.ShieldLayer;
-import twilightforest.compat.curios.CuriosCompat;
 import twilightforest.components.entity.TFPortalAttachment;
 import twilightforest.components.item.PotionFlaskComponent;
 import twilightforest.config.TFConfig;
@@ -79,12 +76,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-@EventBusSubscriber(modid = TwilightForestMod.ID, value = Dist.CLIENT)
 public class TFClientEvents {
 
-	@EventBusSubscriber(modid = TwilightForestMod.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 	public static class ModBusEvents {
-		@SubscribeEvent
 		public static void registerLoaders(ModelEvent.RegisterGeometryLoaders event) {
 			event.register(TwilightForestMod.prefix("patch"), PatchModelLoader.INSTANCE);
 			event.register(TwilightForestMod.prefix("giant_block"), GiantBlockModelLoader.INSTANCE);
@@ -93,10 +87,9 @@ public class TFClientEvents {
 			event.register(TwilightForestMod.prefix("noise_varying"), NoiseVaryingModelLoader.INSTANCE);
 		}
 
-		@SubscribeEvent
 		public static void modelBake(ModelEvent.ModifyBakingResult event) {
 			ItemProperties.register(TFItems.CUBE_OF_ANNIHILATION.get(), TwilightForestMod.prefix("thrown"), (stack, level, entity, idk) ->
-				stack.get(TFDataComponents.THROWN_PROJECTILE) != null ? 1 : 0);
+				stack.get(TFDataComponents.THROWN_PROJECTILE.get()) != null ? 1 : 0);
 
 			ItemProperties.register(TFItems.KNIGHTMETAL_SHIELD.get(), new ResourceLocation("blocking"), (stack, level, entity, idk) ->
 				entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
@@ -135,7 +128,7 @@ public class TFClientEvents {
 					int progress = OreMeterItem.getLoadProgress(stack);
 					return progress % 5 >= 2 + (int) (Math.random() * 2) && progress <= totalLoadTime - 15 ? 1 : 0;
 				}
-				return stack.has(TFDataComponents.ORE_DATA) ? 1 : 0;
+				return stack.has(TFDataComponents.ORE_DATA.get()) ? 1 : 0;
 			});
 
 			ItemProperties.register(TFItems.MOONWORM_QUEEN.get(), TwilightForestMod.prefix("alt"), (stack, level, entity, idk) -> {
@@ -207,22 +200,22 @@ public class TFClientEvents {
 				entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
 
 			ItemProperties.register(TFItems.BLOCK_AND_CHAIN.get(), TwilightForestMod.prefix("thrown"), (stack, level, entity, idk) ->
-				stack.get(TFDataComponents.THROWN_PROJECTILE) != null ? 1 : 0);
+				stack.get(TFDataComponents.THROWN_PROJECTILE.get()) != null ? 1 : 0);
 
 			ItemProperties.register(TFItems.EXPERIMENT_115.get(), Experiment115Item.THINK, (stack, level, entity, idk) ->
-				stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS) != null && stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS).equals("think") ? 1 : 0);
+				stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS.get()) != null && stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS.get()).equals("think") ? 1 : 0);
 
 			ItemProperties.register(TFItems.EXPERIMENT_115.get(), Experiment115Item.FULL, (stack, level, entity, idk) ->
-				stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS) != null && stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS).equals("full") ? 1 : 0);
+				stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS.get()) != null && stack.get(TFDataComponents.EXPERIMENT_115_VARIANTS.get()).equals("full") ? 1 : 0);
 
 			ItemProperties.register(TFItems.BRITTLE_FLASK.get(), TwilightForestMod.prefix("breakage"), (stack, level, entity, i) ->
-				stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY).breakage());
+				stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.get(), PotionFlaskComponent.EMPTY).breakage());
 
 			ItemProperties.register(TFItems.BRITTLE_FLASK.get(), TwilightForestMod.prefix("potion_level"), (stack, level, entity, i) ->
-				stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY).doses());
+				stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.get(), PotionFlaskComponent.EMPTY).doses());
 
 			ItemProperties.register(TFItems.GREATER_FLASK.get(), TwilightForestMod.prefix("potion_level"), (stack, level, entity, i) ->
-				stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS, PotionFlaskComponent.EMPTY).doses());
+				stack.getOrDefault(TFDataComponents.POTION_FLASK_CONTENTS.get(), PotionFlaskComponent.EMPTY).doses());
 
 			ItemProperties.register(TFItems.CRUMBLE_HORN.get(), TwilightForestMod.prefix("tooting"), (stack, world, entity, i) ->
 				entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
@@ -239,7 +232,6 @@ public class TFClientEvents {
 			models.put(new ModelResourceLocation("twilightforest", "trollsteinn", "inventory"), new TrollsteinnModel(oldModel));
 		}
 
-		@SubscribeEvent
 		public static void registerModels(ModelEvent.RegisterAdditional event) {
 			event.register(ShieldLayer.LOC);
 			event.register(new ModelResourceLocation(TwilightForestMod.prefix("trophy"), "inventory"));
@@ -252,7 +244,6 @@ public class TFClientEvents {
 			event.register(TwilightForestMod.prefix("block/casket_basalt"));
 		}
 
-		@SubscribeEvent
 		public static void registerDimEffects(RegisterDimensionSpecialEffectsEvent event) {
 			TFSkyRenderer.createStars();
 			event.register(TFDimension.DIMENSION_RENDERER, new TwilightForestRenderInfo(128.0F, false, DimensionSpecialEffects.SkyType.NONE, false, false));
@@ -262,7 +253,6 @@ public class TFClientEvents {
 	/**
 	 * Stop the game from rendering the mount health for unfriendly creatures
 	 */
-	@SubscribeEvent
 	public static void preOverlay(RenderGuiLayerEvent.Pre event) {
 		if (VanillaGuiLayers.VEHICLE_HEALTH == event.getName()) {
 			if (HostileMountEvents.isRidingUnfriendly(Minecraft.getInstance().player)) {
@@ -298,7 +288,6 @@ public class TFClientEvents {
 	/**
 	 * Render effects in first-person perspective and aurora
 	 */
-	@SubscribeEvent
 	public static void renderWorldLast(RenderLevelStageEvent event) {
 		if (Minecraft.getInstance().level == null) return;
 
@@ -330,7 +319,6 @@ public class TFClientEvents {
 	/**
 	 * On the tick, we kill the vignette
 	 */
-	@SubscribeEvent
 	public static void renderTick(RenderFrameEvent.Pre event) {
 		Minecraft minecraft = Minecraft.getInstance();
 		// only fire if we're in the twilight forest
@@ -360,68 +348,67 @@ public class TFClientEvents {
 	private static int aurora = 0;
 	private static int lastAurora = 0;
 
-	@SubscribeEvent
-	public static void clientTick(ClientTickEvent.Post event) {
-		Minecraft mc = Minecraft.getInstance();
-		float partial = mc.getFrameTime();
+	public static void clientTick() {
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			float partial = client.getFrameTime();
 
-		if (!mc.isPaused()) {
-			time++;
+			if (!client.isPaused()) {
+				time++;
 
-			rotationTickerI = (rotationTickerI >= 359 ? 0 : rotationTickerI + 1);
-			sineTickerI = (sineTickerI >= SINE_TICKER_BOUND ? 0 : sineTickerI + 1);
+				rotationTickerI = (rotationTickerI >= 359 ? 0 : rotationTickerI + 1);
+				sineTickerI = (sineTickerI >= SINE_TICKER_BOUND ? 0 : sineTickerI + 1);
 
-			rotationTicker = rotationTickerI + partial;
-			sineTicker = sineTicker + partial;
+				rotationTicker = rotationTickerI + partial;
+				sineTicker = sineTicker + partial;
 
-			lastAurora = aurora;
-			if (Minecraft.getInstance().level != null && Minecraft.getInstance().cameraEntity != null && !TFConfig.getValidAuroraBiomes(Minecraft.getInstance().level.registryAccess()).isEmpty()) {
-				RegistryAccess access = Minecraft.getInstance().level.registryAccess();
-				Holder<Biome> biome = Minecraft.getInstance().level.getBiome(Minecraft.getInstance().cameraEntity.blockPosition());
-				if (TFConfig.getValidAuroraBiomes(access).contains(access.registryOrThrow(Registries.BIOME).getKey(biome.value())))
-					aurora++;
-				else
-					aurora--;
-				aurora = Mth.clamp(aurora, 0, 60);
-			} else {
-				aurora = 0;
-			}
-		}
-
-		if (!mc.isPaused()) {
-			BugModelAnimationHelper.animate();
-
-			if (TFConfig.firstPersonEffects && mc.level != null && mc.player != null) {
-				HashSet<ChunkPos> chunksInRange = new HashSet<>();
-				for (int x = -16; x <= 16; x += 16) {
-					for (int z = -16; z <= 16; z += 16) {
-						chunksInRange.add(new ChunkPos((int) (mc.player.getX() + x) >> 4, (int) (mc.player.getZ() + z) >> 4));
-					}
+				lastAurora = aurora;
+				if (Minecraft.getInstance().level != null && Minecraft.getInstance().cameraEntity != null && !TFConfig.getValidAuroraBiomes(Minecraft.getInstance().level.registryAccess()).isEmpty()) {
+					RegistryAccess access = Minecraft.getInstance().level.registryAccess();
+					Holder<Biome> biome = Minecraft.getInstance().level.getBiome(Minecraft.getInstance().cameraEntity.blockPosition());
+					if (TFConfig.getValidAuroraBiomes(access).contains(access.registryOrThrow(Registries.BIOME).getKey(biome.value())))
+						aurora++;
+					else
+						aurora--;
+					aurora = Mth.clamp(aurora, 0, 60);
+				} else {
+					aurora = 0;
 				}
-				for (ChunkPos pos : chunksInRange) {
-					if (mc.level.getChunk(pos.x, pos.z, ChunkStatus.FULL, false) != null) {
-						List<BlockEntity> beanstalksInChunk = mc.level.getChunk(pos.x, pos.z).getBlockEntities().values().stream()
-							.filter(blockEntity -> blockEntity instanceof GrowingBeanstalkBlockEntity beanstalkBlock && beanstalkBlock.isBeanstalkRumbling())
-							.toList();
-						if (!beanstalksInChunk.isEmpty()) {
-							BlockEntity beanstalk = beanstalksInChunk.get(0);
-							Player player = mc.player;
-							intensity = (float) (1.0F - mc.player.distanceToSqr(Vec3.atCenterOf(beanstalk.getBlockPos())) / Math.pow(16, 2));
-							if (intensity > 0) {
-								player.moveTo(player.getX(), player.getY(), player.getZ(),
-									player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * intensity,
-									player.getXRot() + (player.getRandom().nextFloat() * 2.5F - 1.25F) * intensity);
-								intensity = 0.0F;
-								break;
+			}
+
+			if (!client.isPaused()) {
+				BugModelAnimationHelper.animate();
+
+				if (TFConfig.firstPersonEffects && client.level != null && client.player != null) {
+					HashSet<ChunkPos> chunksInRange = new HashSet<>();
+					for (int x = -16; x <= 16; x += 16) {
+						for (int z = -16; z <= 16; z += 16) {
+							chunksInRange.add(new ChunkPos((int) (client.player.getX() + x) >> 4, (int) (client.player.getZ() + z) >> 4));
+						}
+					}
+					for (ChunkPos pos : chunksInRange) {
+						if (client.level.getChunk(pos.x, pos.z, ChunkStatus.FULL, false) != null) {
+							List<BlockEntity> beanstalksInChunk = client.level.getChunk(pos.x, pos.z).getBlockEntities().values().stream()
+								.filter(blockEntity -> blockEntity instanceof GrowingBeanstalkBlockEntity beanstalkBlock && beanstalkBlock.isBeanstalkRumbling())
+								.toList();
+							if (!beanstalksInChunk.isEmpty()) {
+								BlockEntity beanstalk = beanstalksInChunk.get(0);
+								Player player = client.player;
+								intensity = (float) (1.0F - client.player.distanceToSqr(Vec3.atCenterOf(beanstalk.getBlockPos())) / Math.pow(16, 2));
+								if (intensity > 0) {
+									player.moveTo(player.getX(), player.getY(), player.getZ(),
+										player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * intensity,
+										player.getXRot() + (player.getRandom().nextFloat() * 2.5F - 1.25F) * intensity);
+									intensity = 0.0F;
+									break;
+								}
 							}
 						}
 					}
 				}
 			}
-		}
+		});
 	}
 
-	@SubscribeEvent
 	public static void camera(ViewportEvent.ComputeCameraAngles event) {
 		if (TFConfig.firstPersonEffects && !Minecraft.getInstance().isPaused() && intensity > 0 && Minecraft.getInstance().player != null) {
 			event.setYaw((float) Mth.lerp(event.getPartialTick(), event.getYaw(), event.getYaw() + (Minecraft.getInstance().player.getRandom().nextFloat() * 2F - 1F) * intensity));
@@ -436,28 +423,26 @@ public class TFClientEvents {
 	private static final MutableComponent NYI_TEXT = Component.translatable("misc.twilightforest.nyi").setStyle(Style.EMPTY.withColor(ChatFormatting.RED));
 	private static final MutableComponent EMPERORS_CLOTH_TOOLTIP = Component.translatable("item.twilightforest.emperors_cloth.desc").withStyle(ChatFormatting.GRAY);
 
-	@SubscribeEvent
-	public static void tooltipEvent(ItemTooltipEvent event) {
-		ItemStack item = event.getItemStack();
+	public static void tooltipEvent() {
+		ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipType, lines) -> {
+			if (stack.has(TFDataComponents.EMPERORS_CLOTH.get())) {
+				lines.add(1, EMPERORS_CLOTH_TOOLTIP);
+			}
 
-		if (item.has(TFDataComponents.EMPERORS_CLOTH)) {
-			event.getToolTip().add(1, EMPERORS_CLOTH_TOOLTIP);
-		}
+			if (!stack.is(ItemTagGenerator.WIP) && !stack.is(ItemTagGenerator.NYI)) return;
 
-		if (!item.is(ItemTagGenerator.WIP) && !item.is(ItemTagGenerator.NYI)) return;
-
-		if (item.is(ItemTagGenerator.WIP)) {
-			event.getToolTip().add(WIP_TEXT_0);
-			event.getToolTip().add(WIP_TEXT_1);
-		} else {
-			event.getToolTip().add(NYI_TEXT);
-		}
+			if (stack.is(ItemTagGenerator.WIP)) {
+				lines.add(WIP_TEXT_0);
+				lines.add(WIP_TEXT_1);
+			} else {
+				lines.add(NYI_TEXT);
+			}
+		});
 	}
 
 	/**
 	 * Zooms in the FOV while using a bow, just like vanilla does in the AbstractClientPlayer's getFieldOfViewModifier() method (1.18.2)
 	 */
-	@SubscribeEvent
 	public static void updateBowFOV(ComputeFovModifierEvent event) {
 		Player player = event.getPlayer();
 		if (player.isUsingItem()) {
@@ -470,10 +455,9 @@ public class TFClientEvents {
 		}
 	}
 
-	@SubscribeEvent
 	public static void unrenderHeadWithTrophies(RenderLivingEvent.Pre<?, ?> event) {
 		ItemStack stack = event.getEntity().getItemBySlot(EquipmentSlot.HEAD);
-		boolean visible = !(stack.getItem() instanceof TrophyItem) && !(stack.getItem() instanceof SkullCandleItem) && !areCuriosEquipped(event.getEntity());
+		boolean visible = !(stack.getItem() instanceof TrophyItem) && !(stack.getItem() instanceof SkullCandleItem);
 
 		if (!visible && event.getRenderer().getModel() instanceof HeadedModel headedModel) {
 			headedModel.getHead().visible = false;
@@ -483,14 +467,6 @@ public class TFClientEvents {
 		}
 	}
 
-	private static boolean areCuriosEquipped(LivingEntity entity) {
-		if (ModList.get().isLoaded("curios")) {
-			return CuriosCompat.isCurioEquippedAndVisible(entity, stack -> stack.getItem() instanceof TrophyItem) || CuriosCompat.isCurioEquippedAndVisible(entity, stack -> stack.getItem() instanceof SkullCandleItem);
-		}
-		return false;
-	}
-
-	@SubscribeEvent
 	public static void translateBookAuthor(ItemTooltipEvent event) {
 		ItemStack stack = event.getItemStack();
 		if (stack.getItem() instanceof WrittenBookItem && stack.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
@@ -508,7 +484,6 @@ public class TFClientEvents {
 
 	private static final VoxelShape GIANT_BLOCK = Shapes.box(0.0D, 0.0D, 0.0D, 4.0D, 4.0D, 4.0D);
 
-	@SubscribeEvent
 	public static void onRenderBlockHighlightEvent(RenderHighlightEvent.Block event) {
 		BlockPos pos = event.getTarget().getBlockPos();
 		BlockState state = event.getCamera().getEntity().level().getBlockState(pos);
@@ -530,7 +505,6 @@ public class TFClientEvents {
 		}
 	}
 
-	@SubscribeEvent
 	public static void onBossProgressRenderEvent(CustomizeGuiOverlayEvent.BossEventProgress event) {
 		if (event.getBossEvent() instanceof ClientTFBossBar bossEvent) {
 			event.setCanceled(true);
