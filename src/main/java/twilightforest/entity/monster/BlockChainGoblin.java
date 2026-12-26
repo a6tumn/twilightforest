@@ -290,7 +290,7 @@ public class BlockChainGoblin extends Monster {
 	}
 
 	@Override
-	public boolean isMultipartEntity() {
+	public boolean twilightforest$isMultipartEntity() {
 		return true;
 	}
 
@@ -304,7 +304,7 @@ public class BlockChainGoblin extends Monster {
 	 * We need to do this for the bounding boxes on the parts to become active
 	 */
 	@Override
-	public MultipartGenericsAreDumb[] getParts() {
+	public MultipartGenericsAreDumb[] twilightforest$getParts() {
 		return partsArray;
 	}
 }
