@@ -1,15 +1,13 @@
 package twilightforest.data.tags.compat;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import twilightforest.TwilightForestMod;
 import twilightforest.data.tags.ItemTagGenerator;
 import twilightforest.init.TFBlocks;
 import twilightforest.init.TFItems;
@@ -31,8 +29,8 @@ public class ModdedItemTagGenerator extends ItemTagsProvider {
 
 	public static final TagKey<Item> RANDOMIUM_BLACKLIST = createTagFor("randomium", "blacklist");
 
-	public ModdedItemTagGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> future, CompletableFuture<TagLookup<Block>> provider, ExistingFileHelper helper) {
-		super(output, future, provider, TwilightForestMod.ID, helper);
+	public ModdedItemTagGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> future, CompletableFuture<TagLookup<Block>> provider) {
+		super(output, future, provider);
 	}
 
 	@Override
@@ -112,6 +110,6 @@ public class ModdedItemTagGenerator extends ItemTagsProvider {
 	}
 
 	private static TagKey<Item> createTagFor(String modid, String tagName) {
-		return ItemTags.create(new ResourceLocation(modid, tagName));
+		return TagKey.create(Registries.ITEM, new ResourceLocation(modid, tagName));
 	}
 }

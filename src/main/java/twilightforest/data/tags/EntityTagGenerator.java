@@ -1,5 +1,6 @@
 package twilightforest.data.tags;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -7,9 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import org.jetbrains.annotations.Nullable;
 import twilightforest.TwilightForestMod;
 import twilightforest.data.tags.compat.ModdedEntityTagGenerator;
 import twilightforest.init.TFEntities;
@@ -25,8 +23,8 @@ public class EntityTagGenerator extends ModdedEntityTagGenerator {
 	public static final TagKey<EntityType<?>> SORTABLE_ENTITIES = create(TwilightForestMod.prefix("sortable_entities"));
 	public static final TagKey<EntityType<?>> MULTIPLAYER_INCLUSIVE_ENTITIES = create(TwilightForestMod.prefix("multiplayer_inclusive_entities"));
 
-	public EntityTagGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> provider, @Nullable ExistingFileHelper helper) {
-		super(output, provider, helper);
+	public EntityTagGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+		super(output, provider);
 	}
 
 	@Override
@@ -117,7 +115,7 @@ public class EntityTagGenerator extends ModdedEntityTagGenerator {
 		this.tag(LICH_POPPABLES)
 			.addTag(EntityTypeTags.SKELETONS)
 			.add(EntityType.ZOMBIE, EntityType.ENDERMAN, EntityType.SPIDER, EntityType.CREEPER, TFEntities.SWARM_SPIDER.get())
-			.remove(Tags.EntityTypes.BOSSES);
+			.remove(ConventionalEntityTypeTags.BOSSES);
 
 		this.tag(LIFEDRAIN_DROPS_NO_FLESH).addTag(EntityTypeTags.SKELETONS).addTag(EntityTypeTags.FROG_FOOD).add(
 			EntityType.BLAZE,
@@ -163,7 +161,7 @@ public class EntityTagGenerator extends ModdedEntityTagGenerator {
 			TFEntities.PLATEAU_BOSS.get()
 		);
 
-		this.tag(Tags.EntityTypes.BOSSES).addTag(BOSSES);
+		this.tag(ConventionalEntityTypeTags.BOSSES).addTag(BOSSES);
 		this.tag(EntityTypeTags.ARTHROPOD).add(
 			TFEntities.CARMINITE_BROODLING.get(),
 			TFEntities.FIRE_BEETLE.get(),

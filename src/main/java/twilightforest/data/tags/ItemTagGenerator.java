@@ -1,6 +1,9 @@
 package twilightforest.data.tags;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -10,8 +13,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import twilightforest.TwilightForestMod;
 import twilightforest.data.tags.compat.ModdedItemTagGenerator;
 import twilightforest.init.TFBlocks;
@@ -83,8 +84,8 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 	public static final TagKey<Item> REPAIRS_GIANT_TOOLS = create("repairs_giant_tools");
 	public static final TagKey<Item> REPAIRS_ICE_TOOLS = create("repairs_ice_tools");
 
-	public ItemTagGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> future, CompletableFuture<TagLookup<Block>> provider, ExistingFileHelper helper) {
-		super(output, future, provider, helper);
+	public ItemTagGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> future, CompletableFuture<TagLookup<Block>> provider) {
+		super(output, future, provider);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -113,7 +114,6 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 
 		this.copy(BlockTags.WOODEN_FENCES, ItemTags.WOODEN_FENCES);
 		this.copy(BlockTags.FENCE_GATES, ItemTags.FENCE_GATES);
-		this.copy(Tags.Blocks.FENCE_GATES_WOODEN, Tags.Items.FENCE_GATES_WOODEN);
 
 		this.copy(BlockTags.WOODEN_SLABS, ItemTags.WOODEN_SLABS);
 		this.copy(BlockTags.SLABS, ItemTags.SLABS);
@@ -128,7 +128,7 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		this.copy(BlockTags.CEILING_HANGING_SIGNS, ItemTags.HANGING_SIGNS);
 		this.copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
 
-		this.copy(Tags.Blocks.CHESTS_WOODEN, Tags.Items.CHESTS_WOODEN);
+		this.copy(ConventionalBlockTags.WOODEN_CHESTS, ConventionalItemTags.WOODEN_CHESTS);
 
 		this.copy(BlockTagGenerator.STORAGE_BLOCKS_ARCTIC_FUR, STORAGE_BLOCKS_ARCTIC_FUR);
 		this.copy(BlockTagGenerator.STORAGE_BLOCKS_CARMINITE, STORAGE_BLOCKS_CARMINITE);
@@ -137,7 +137,7 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		this.copy(BlockTagGenerator.STORAGE_BLOCKS_KNIGHTMETAL, STORAGE_BLOCKS_KNIGHTMETAL);
 		this.copy(BlockTagGenerator.STORAGE_BLOCKS_STEELEAF, STORAGE_BLOCKS_STEELEAF);
 
-		this.tag(Tags.Items.STORAGE_BLOCKS)
+		this.tag(ConventionalItemTags.STORAGE_BLOCKS)
 			.addTag(STORAGE_BLOCKS_FIERY).addTag(STORAGE_BLOCKS_ARCTIC_FUR)
 			.addTag(STORAGE_BLOCKS_CARMINITE).addTag(STORAGE_BLOCKS_IRONWOOD)
 			.addTag(STORAGE_BLOCKS_KNIGHTMETAL).addTag(STORAGE_BLOCKS_STEELEAF);
@@ -146,7 +146,6 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		this.copy(BlockTagGenerator.BANISTERS, BANISTERS);
 
 		this.tag(PAPER).add(Items.PAPER);
-		this.tag(Tags.Items.FEATHERS).add(TFItems.RAVEN_FEATHER.get());
 
 		this.tag(FIERY_VIAL).add(TFItems.FIERY_BLOOD.get(), TFItems.FIERY_TEARS.get());
 
@@ -157,17 +156,17 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		this.tag(KNIGHTMETAL_INGOTS).add(TFItems.KNIGHTMETAL_INGOT.get());
 		this.tag(STEELEAF_INGOTS).add(TFItems.STEELEAF_INGOT.get());
 
-		this.tag(Tags.Items.GEMS).addTag(CARMINITE_GEMS);
+		this.tag(ConventionalItemTags.GEMS).addTag(CARMINITE_GEMS);
 
-		this.tag(Tags.Items.INGOTS)
+		this.tag(ConventionalItemTags.INGOTS)
 			.addTag(IRONWOOD_INGOTS).addTag(FIERY_INGOTS)
 			.addTag(KNIGHTMETAL_INGOTS).addTag(STEELEAF_INGOTS);
 
 		this.tag(RAW_MATERIALS_IRONWOOD).add(TFItems.RAW_IRONWOOD.get());
 		this.tag(RAW_MATERIALS_KNIGHTMETAL).add(TFItems.ARMOR_SHARD_CLUSTER.get());
-		this.tag(Tags.Items.RAW_MATERIALS).addTag(RAW_MATERIALS_IRONWOOD).addTag(RAW_MATERIALS_KNIGHTMETAL);
+		this.tag(ConventionalItemTags.RAW_MATERIALS).addTag(RAW_MATERIALS_IRONWOOD).addTag(RAW_MATERIALS_KNIGHTMETAL);
 
-		this.tag(PORTAL_ACTIVATOR).addTag(Tags.Items.GEMS_DIAMOND);
+		this.tag(PORTAL_ACTIVATOR).addTag(ConventionalItemTags.DIAMOND_GEMS);
 
 		this.tag(ItemTags.BOATS).add(
 			TFItems.TWILIGHT_OAK_BOAT.get(), TFItems.CANOPY_BOAT.get(),
@@ -222,13 +221,13 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		);
 
 		this.tag(KOBOLD_PACIFICATION_BREADS).add(Items.BREAD);
-		this.tag(BOAR_TEMPT_ITEMS).addTag(Tags.Items.CROPS_CARROT).addTag(Tags.Items.CROPS_POTATO).addTag(Tags.Items.CROPS_BEETROOT);
-		this.tag(DEER_TEMPT_ITEMS).addTag(Tags.Items.CROPS_WHEAT);
-		this.tag(DWARF_RABBIT_TEMPT_ITEMS).addTag(Tags.Items.CROPS_CARROT).add(Items.GOLDEN_CARROT).add(Items.DANDELION);
+		this.tag(BOAR_TEMPT_ITEMS).addTag(ConventionalItemTags.CROPS_CARROT).addTag(ConventionalItemTags.CROPS_POTATO).addTag(ConventionalItemTags.CROPS_BEETROOT);
+		this.tag(DEER_TEMPT_ITEMS).addTag(ConventionalItemTags.CROPS_WHEAT);
+		this.tag(DWARF_RABBIT_TEMPT_ITEMS).addTag(ConventionalItemTags.CROPS_CARROT).add(Items.GOLDEN_CARROT).add(Items.DANDELION);
 		this.tag(PENGUIN_TEMPT_ITEMS).addTag(ItemTags.FISHES);
-		this.tag(RAVEN_TEMPT_ITEMS).addTag(Tags.Items.SEEDS);
-		this.tag(SQUIRREL_TEMPT_ITEMS).addTag(Tags.Items.SEEDS);
-		this.tag(TINY_BIRD_TEMPT_ITEMS).addTag(Tags.Items.SEEDS);
+		this.tag(RAVEN_TEMPT_ITEMS).addTag(ConventionalItemTags.SEEDS);
+		this.tag(SQUIRREL_TEMPT_ITEMS).addTag(ConventionalItemTags.SEEDS);
+		this.tag(TINY_BIRD_TEMPT_ITEMS).addTag(ConventionalItemTags.SEEDS);
 
 		this.tag(ItemTags.MUSIC_DISCS).add(
 			TFItems.MUSIC_DISC_FINDINGS.get(),
@@ -251,7 +250,7 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 			TFItems.TRANSFORMATION_POWDER.get());
 
 		this.tag(BANNED_UNCRAFTABLES).add(TFBlocks.GIANT_LOG.get().asItem());
-		this.tag(UNCRAFTING_IGNORES_COST).addTag(Tags.Items.RODS_WOODEN);
+		this.tag(UNCRAFTING_IGNORES_COST).addTag(ConventionalItemTags.WOODEN_RODS);
 
 		this.tag(KEPT_ON_DEATH).add(TFItems.TOWER_KEY.get(), TFItems.PHANTOM_HELMET.get(), TFItems.PHANTOM_CHESTPLATE.get());
 
@@ -329,8 +328,8 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		this.tag(ItemTags.AXES).add(TFItems.IRONWOOD_AXE.get(), TFItems.STEELEAF_AXE.get(), TFItems.KNIGHTMETAL_AXE.get());
 		this.tag(ItemTags.SHOVELS).add(TFItems.IRONWOOD_SHOVEL.get(), TFItems.STEELEAF_SHOVEL.get());
 		this.tag(ItemTags.HOES).add(TFItems.IRONWOOD_HOE.get(), TFItems.STEELEAF_HOE.get());
-		this.tag(Tags.Items.TOOLS_SHIELDS).add(TFItems.KNIGHTMETAL_SHIELD.get());
-		this.tag(Tags.Items.TOOLS_BOWS).add(TFItems.TRIPLE_BOW.get(), TFItems.SEEKER_BOW.get(), TFItems.ICE_BOW.get(), TFItems.ENDER_BOW.get());
+		this.tag(ConventionalItemTags.SHIELDS_TOOLS).add(TFItems.KNIGHTMETAL_SHIELD.get());
+		this.tag(ConventionalItemTags.BOWS_TOOLS).add(TFItems.TRIPLE_BOW.get(), TFItems.SEEKER_BOW.get(), TFItems.ICE_BOW.get(), TFItems.ENDER_BOW.get());
 
 		this.tag(ItemTags.CLUSTER_MAX_HARVESTABLES).add(
 			TFItems.IRONWOOD_PICKAXE.get(),
@@ -407,19 +406,19 @@ public class ItemTagGenerator extends ModdedItemTagGenerator {
 		this.tag(ItemTags.EQUIPPABLE_ENCHANTABLE).remove(TFItems.PHANTOM_HELMET.get(), TFItems.PHANTOM_CHESTPLATE.get());
 		this.tag(ItemTags.BREAKS_DECORATED_POTS).add(TFItems.BLOCK_AND_CHAIN.get());
 
-		this.tag(Tags.Items.FOODS_BERRIES).add(TFItems.TORCHBERRIES.get());
-		this.tag(Tags.Items.FOODS_RAW_MEATS).add(TFItems.RAW_VENISON.get(), TFItems.RAW_MEEF.get());
-		this.tag(Tags.Items.FOODS_COOKED_MEATS).add(TFItems.COOKED_VENISON.get(), TFItems.COOKED_MEEF.get(), TFItems.HYDRA_CHOP.get());
-		this.tag(Tags.Items.FOODS_SOUPS).add(TFItems.MEEF_STROGANOFF.get());
-		this.tag(Tags.Items.FOODS_EDIBLE_WHEN_PLACED).add(TFItems.EXPERIMENT_115.get());
+		this.tag(ConventionalItemTags.BERRIES_FOODS).add(TFItems.TORCHBERRIES.get());
+		this.tag(ConventionalItemTags.RAW_MEATS_FOODS).add(TFItems.RAW_VENISON.get(), TFItems.RAW_MEEF.get());
+		this.tag(ConventionalItemTags.COOKED_MEATS_FOODS).add(TFItems.COOKED_VENISON.get(), TFItems.COOKED_MEEF.get(), TFItems.HYDRA_CHOP.get());
+		this.tag(ConventionalItemTags.SOUPS_FOODS).add(TFItems.MEEF_STROGANOFF.get());
+		this.tag(ConventionalItemTags.EDIBLE_WHEN_PLACED_FOODS).add(TFItems.EXPERIMENT_115.get());
 	}
 
 	public static TagKey<Item> create(String tagName) {
-		return ItemTags.create(TwilightForestMod.prefix(tagName));
+		return TagKey.create(Registries.ITEM, TwilightForestMod.prefix(tagName));
 	}
 
 	public static TagKey<Item> makeCommonTag(String tagName) {
-		return ItemTags.create(new ResourceLocation("c", tagName));
+		return TagKey.create(Registries.ITEM, new ResourceLocation("c", tagName));
 	}
 
 	@Override
