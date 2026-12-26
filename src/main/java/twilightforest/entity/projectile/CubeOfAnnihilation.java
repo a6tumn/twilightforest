@@ -1,6 +1,9 @@
 package twilightforest.entity.projectile;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +24,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import twilightforest.data.tags.BlockTagGenerator;
 import twilightforest.init.TFItems;
 import twilightforest.init.TFParticleType;
@@ -139,7 +141,8 @@ public class CubeOfAnnihilation extends ThrowableProjectile {
 					}
 				}
 			}
-			PacketDistributor.sendToPlayersNear(server, null, pos.getX(), pos.getY(), pos.getZ(), 32.0D, particlePacket);
+			for (ServerPlayer serverPlayer : PlayerLookup.around(server, new Vec3i(pos.getX(), pos.getY(), pos.getZ()), 32.0D))
+				ServerPlayNetworking.send(serverPlayer, particlePacket);
 		}
 	}
 
