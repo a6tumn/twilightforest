@@ -7,3 +7,31 @@ inject-interface net/minecraft/core/Holder twilightforest/fabric/injections/TFHo
 inject-interface net/minecraft/world/entity/Entity twilightforest/fabric/injections/TFEntityExtension
 
 inject-interface net/minecraft/world/level/Level twilightforest/fabric/injections/TFLevelExtension
+
+# Access Wideners
+
+accessible field net/minecraft/world/entity/Entity dimensions Lnet/minecraft/world/entity/EntityDimensions;
+
+accessible method net/minecraft/world/entity/LivingEntity breakItem (Lnet/minecraft/world/item/ItemStack;)V
+
+accessible method net/minecraft/world/entity/monster/AbstractSkeleton getStepSound ()Lnet/minecraft/sounds/SoundEvent;
+
+accessible method net/minecraft/world/entity/animal/Sheep getOffspringColor (Lnet/minecraft/world/entity/animal/Animal;Lnet/minecraft/world/entity/animal/Animal;)Lnet/minecraft/world/item/DyeColor;
+
+accessible field net/minecraft/world/level/levelgen/carver/CaveCarverConfiguration floorLevel Lnet/minecraft/util/valueproviders/FloatProvider;
+
+accessible method net/minecraft/world/level/levelgen/carver/WorldCarver isDebugEnabled (Lnet/minecraft/world/level/levelgen/carver/CarverConfiguration;)Z
+extendable method net/minecraft/world/level/levelgen/carver/WorldCarver isDebugEnabled (Lnet/minecraft/world/level/levelgen/carver/CarverConfiguration;)Z
+
+accessible field net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context decorationSetter Ljava/util/function/BiConsumer;
+
+accessible field net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacer baseHeight I
+accessible field net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacer heightRandA I
+accessible field net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacer heightRandB I
+
+accessible class net/minecraft/world/entity/monster/Ghast$GhastLookGoal
+
+accessible field net/minecraft/server/level/ServerBossEvent players Ljava/util/Set;
+accessible field net/minecraft/server/level/ServerBossEvent visible Z
+
+accessible method net/minecraft/world/level/storage/loot/LootTable shuffleAndSplitItems (Lit/unimi/dsi/fastutil/objects/ObjectArrayList;ILnet/minecraft/util/RandomSource;)V
