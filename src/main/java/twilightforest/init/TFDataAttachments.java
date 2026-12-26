@@ -17,4 +17,8 @@ public class TFDataAttachments {
 	public static final AttachmentType<YetiThrowAttachment> YETI_THROWING = AttachmentRegistry.<YetiThrowAttachment>builder().initializer(YetiThrowAttachment::new).buildAndRegister(TwilightForestMod.prefix("yeti_throwing"));
 	public static final AttachmentType<MultiplayerInclusivityAttachment> MULTIPLAYER_FIGHT = AttachmentRegistry.<MultiplayerInclusivityAttachment>builder().initializer(MultiplayerInclusivityAttachment::new).buildAndRegister(TwilightForestMod.prefix("multiplayer_fight"));
 	public static final AttachmentType<TFPortalAttachment> TF_PORTAL_COOLDOWN = AttachmentRegistry.<TFPortalAttachment>builder().initializer(TFPortalAttachment::new).buildAndRegister(TwilightForestMod.prefix("tf_portal_cooldown"));
+
+	public static void register() {
+		TwilightForestMod.LOGGER.info("Registering AttachmentType(s)");
+	}
 }

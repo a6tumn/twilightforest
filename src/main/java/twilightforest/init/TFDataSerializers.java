@@ -5,6 +5,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import twilightforest.TFRegistries;
+import twilightforest.TwilightForestMod;
 import twilightforest.entity.MagicPaintingVariant;
 import twilightforest.entity.passive.DwarfRabbitVariant;
 import twilightforest.entity.passive.TinyBirdVariant;
@@ -18,7 +19,8 @@ public class TFDataSerializers {
 	public static final EntityDataSerializer<Holder<TinyBirdVariant>> TINY_BIRD_VARIANT = EntityDataSerializer.forValueType(ByteBufCodecs.holderRegistry(TFRegistries.Keys.TINY_BIRD_VARIANT));
 	public static final EntityDataSerializer<Holder<MagicPaintingVariant>> MAGIC_PAINTING_VARIANT = EntityDataSerializer.forValueType(ByteBufCodecs.holderRegistry(TFRegistries.Keys.MAGIC_PAINTINGS));
 
-	public static void init() {
+	public static void register() {
+		TwilightForestMod.LOGGER.info("Registering EntityDataSerializer(s)");
 		EntityDataSerializers.registerSerializer(STRING_LIST);
 		EntityDataSerializers.registerSerializer(DWARF_RABBIT_VARIANT);
 		EntityDataSerializers.registerSerializer(TINY_BIRD_VARIANT);

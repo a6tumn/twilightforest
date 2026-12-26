@@ -18,11 +18,7 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.InterModComms;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.IBlockCapabilityProvider;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -43,8 +39,6 @@ import org.jetbrains.annotations.Nullable;
 import twilightforest.block.entity.TFChestBlockEntity;
 import twilightforest.client.TFClientSetup;
 import twilightforest.command.TFCommand;
-import twilightforest.compat.curios.CuriosCompat;
-import twilightforest.compat.top.TopCompat;
 import twilightforest.config.ConfigSetup;
 import twilightforest.data.custom.stalactites.entry.Stalactite;
 import twilightforest.dispenser.TFDispenserBehaviors;
@@ -65,7 +59,6 @@ import twilightforest.world.components.structures.StructureSpeleothemConfig;
 
 import java.util.Locale;
 
-@Mod(TwilightForestMod.ID)
 public final class TwilightForestMod {
 
 	public static final String ID = "twilightforest";
@@ -92,45 +85,45 @@ public final class TwilightForestMod {
 		NeoForge.EVENT_BUS.addListener(this::registerCommands);
 		NeoForge.EVENT_BUS.addListener(Stalactite::reloadStalactites);
 
-		TFItems.ITEMS.register(bus);
-		TFStats.STATS.register(bus);
-		TFLoot.NUMBERS.register(bus);
-		TFBlocks.BLOCKS.register(bus);
-		TFPOITypes.POIS.register(bus);
-		TFSounds.SOUNDS.register(bus);
-		TFLoot.FUNCTIONS.register(bus);
-		TFLoot.CONDITIONS.register(bus);
-		TFEntities.ENTITIES.register(bus);
-		TFFeatures.FEATURES.register(bus);
-		TFCreativeTabs.TABS.register(bus);
+		TFItems.ITEMS.register();
+		TFStats.STATS.register();
+		TFLoot.NUMBERS.register();
+		TFBlocks.BLOCKS.register();
+		TFPOITypes.register();
+		TFSounds.SOUNDS.register();
+		TFLoot.FUNCTIONS.register();
+		TFLoot.CONDITIONS.register();
+		TFEntities.ENTITIES.register();
+		TFFeatures.FEATURES.register();
+		TFCreativeTabs.TABS.register();
 		TFLoot.CONDITIONALS.register(bus);
-		TFEntities.SPAWN_EGGS.register(bus);
-		TFMenuTypes.CONTAINERS.register(bus);
-		TFRecipes.RECIPE_TYPES.register(bus);
-		TFAdvancements.TRIGGERS.register(bus);
-		TFMobEffects.MOB_EFFECTS.register(bus);
-		Enforcements.ENFORCEMENTS.register(bus);
-		TFCaveCarvers.CARVER_TYPES.register(bus);
-		TFEnchantments.ENCHANTMENTS.register(bus);
-		TFDataComponents.COMPONENTS.register(bus);
-		TFRecipes.RECIPE_SERIALIZERS.register(bus);
-		TFParticleType.PARTICLE_TYPES.register(bus);
-		TFBlockEntities.BLOCK_ENTITIES.register(bus);
+		TFEntities.SPAWN_EGGS.register();
+		TFMenuTypes.CONTAINERS.register();
+		TFRecipes.RECIPE_TYPES.register();
+		TFAdvancements.TRIGGERS.register();
+		TFMobEffects.MOB_EFFECTS.register();
+		Enforcements.ENFORCEMENTS.register();
+		TFCaveCarvers.CARVER_TYPES.register();
+		TFEnchantments.ENCHANTMENTS.register();
+		TFDataComponents.COMPONENTS.register();
+		TFRecipes.RECIPE_SERIALIZERS.register();
+		TFParticleType.PARTICLE_TYPES.register();
+		TFBlockEntities.BLOCK_ENTITIES.register();
 		TFLootModifiers.LOOT_MODIFIERS.register(bus);
-		TFArmorMaterials.ARMOR_MATERIALS.register(bus);
-		TFStructureTypes.STRUCTURE_TYPES.register(bus);
-		TFFeatureModifiers.TRUNK_PLACERS.register(bus);
-		BiomeLayerTypes.BIOME_LAYER_TYPES.register(bus);
-		TFDataAttachments.ATTACHMENT_TYPES.register(bus);
-		TFDataSerializers.DATA_SERIALIZERS.register(bus);
-		TFFeatureModifiers.FOLIAGE_PLACERS.register(bus);
-		TFFeatureModifiers.TREE_DECORATORS.register(bus);
-		TFFeatureModifiers.PLACEMENT_MODIFIERS.register(bus);
-		TFDensityFunctions.DENSITY_FUNCTION_TYPES.register(bus);
-		TFStructureProcessors.STRUCTURE_PROCESSORS.register(bus);
-		TFStructurePieceTypes.STRUCTURE_PIECE_TYPES.register(bus);
-		ChunkBlanketProcessors.CHUNK_BLANKETING_TYPES.register(bus);
-		TFStructurePlacementTypes.STRUCTURE_PLACEMENT_TYPES.register(bus);
+		TFArmorMaterials.ARMOR_MATERIALS.register();
+		TFStructureTypes.STRUCTURE_TYPES.register();
+		TFFeatureModifiers.TRUNK_PLACERS.register();
+		BiomeLayerTypes.BIOME_LAYER_TYPES.register();
+		TFDataAttachments.register();
+		TFDataSerializers.register();
+		TFFeatureModifiers.FOLIAGE_PLACERS.register();
+		TFFeatureModifiers.TREE_DECORATORS.register();
+		TFFeatureModifiers.PLACEMENT_MODIFIERS.register();
+		TFDensityFunctions.DENSITY_FUNCTION_TYPES.register();
+		TFStructureProcessors.STRUCTURE_PROCESSORS.register();
+		TFStructurePieceTypes.STRUCTURE_PIECE_TYPES.register();
+		ChunkBlanketProcessors.CHUNK_BLANKETING_TYPES.register();
+		TFStructurePlacementTypes.STRUCTURE_PLACEMENT_TYPES.register();
 
 		TFRemapper.addRegistryAliases();
 
@@ -147,16 +140,7 @@ public final class TwilightForestMod {
 		bus.addListener(ConfigSetup::reloadConfigs);
 		NeoForge.EVENT_BUS.addListener(ConfigSetup::syncUncraftingConfig);
 
-		if (ModList.get().isLoaded("curios")) loadCuriosCompat(bus);
-
 		BiomeGrassColors.init();
-	}
-
-	private static void loadCuriosCompat(IEventBus bus) {
-		NeoForge.EVENT_BUS.addListener(CuriosCompat::keepCurios);
-		bus.addListener(CuriosCompat::registerCuriosCapabilities);
-		bus.addListener(CuriosCompat::registerCurioRenderers);
-		bus.addListener(CuriosCompat::registerCurioLayers);
 	}
 
 	private void registerGenericItemHandlers(RegisterCapabilitiesEvent event) {
@@ -210,10 +194,6 @@ public final class TwilightForestMod {
 	public void createDataMaps(RegisterDataMapTypesEvent event) {
 		event.register(TFDataMaps.CRUMBLE_HORN);
 		event.register(TFDataMaps.TRANSFORMATION_POWDER);
-	}
-
-	public void sendIMCs(InterModEnqueueEvent evt) {
-		if (ModList.get().isLoaded("theoneprobe")) InterModComms.sendTo("theoneprobe", "getTheOneProbe", TopCompat::new);
 	}
 
 	public void setupPackets(RegisterPayloadHandlersEvent event) {
